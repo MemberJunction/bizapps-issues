@@ -23,7 +23,10 @@
     "change": "changeset",
     "version": "changeset version",
     "version:prepare": "changeset version && node ci/sync-mj-app-version.mjs && pnpm install --lockfile-only",
-    "test:integration": "node test-harnesses/integration.mjs"
+    "test:integration": "node test-harnesses/integration.mjs",
+    "test:integration:live": "node test-harnesses/integration-live.mjs",
+    "seed:showcase": "node scripts/seed-more-cheese-issues.mjs",
+    "screenshots:refresh": "node scripts/capture-readme-screenshots.mjs"
   },
   "repository": {
     "type": "git",
