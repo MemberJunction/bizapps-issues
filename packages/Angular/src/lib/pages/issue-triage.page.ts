@@ -161,7 +161,10 @@ export class IssueTriagePageComponent implements OnInit {
 
                 this.CriticalCount = this.TriageIssues.filter(i => i.Severity === 'Critical' && !i.ResolvedAt).length;
                 this.HighCount = this.TriageIssues.filter(i => i.Severity === 'High' && !i.ResolvedAt).length;
-                this.UntriagedCount = this.TriageIssues.filter(i => !i.StatusName || i.StatusName.toLowerCase() === 'reported').length;
+                this.UntriagedCount = this.TriageIssues.filter(i => {
+                    const st = (i.StatusName || '').trim().toLowerCase();
+                    return !st || st === 'new' || st === 'reported';
+                }).length;
             }
         } catch (e) {
             console.error('[IssueTriage] Failed to load triage issues:', e);

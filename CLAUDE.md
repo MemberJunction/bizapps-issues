@@ -2087,3 +2087,12 @@ All code in `bizapps-issues` (`@mj-biz-apps/issues-entities`, `issues-core`, `is
 5. **RLS-safe two-step entity reads (zero raw SQL subqueries):**
    - When filtering records by membership, assignment, or cross-entity relationships where RLS may apply, issue a first-class `RunView` against the scoping/junction entity first, then query the target entity with chunked `ID IN (...)` predicates (with an empty fast-path when step 1 returns zero IDs). Never embed raw SQL subqueries against base views inside `ExtraFilter`.
 
+
+---
+
+## More Cheese (ICF) Showcase, Live Integration & README Screenshots
+
+- **Seed script**: `pnpm run seed:showcase` (`scripts/seed-more-cheese-issues.mjs`) — idempotent International Cheese Federation (ICF) dataset over live `MJAPI` GraphQL (`claire.dubois@morecheese.org` presenter + multi-persona accounts).
+- **Live integration suite**: `pnpm run test:integration:live` (`test-harnesses/integration-live.mjs`) — live CRUD, server-enforced `IssueNumber`/timestamps/comments, multi-persona GraphQL wire permissions, and live-LLM Chief of Staff verification.
+- **Screenshot refresh skill**: `.claude/skills/refresh-readme-screenshots/SKILL.md` (mirrored in `.agents/skills/refresh-readme-screenshots/SKILL.md`) and `docs/README_SCREENSHOTS_PLAYBOOK.md`. Run `pnpm run screenshots:refresh` after UI updates.
+- **Public showcase guide**: `docs/SHOWCASE_GUIDE.md`.
