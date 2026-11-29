@@ -1,5 +1,5 @@
 ---
-"@mj-biz-apps/issues-ng": patch
+"@mj-biz-apps/issues-ng": minor
 ---
 
-Fix Untriaged / New issue counter on Triage & SLA Command to recognize the default `New` lifecycle status alongside `Reported`.
+Bind `Get Records` / `Get Record` actions on the Issues Chief of Staff skill and fix Untriaged / New issue counter on Triage & SLA Command to recognize the default `New` lifecycle status alongside `Reported`.
