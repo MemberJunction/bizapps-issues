@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Metadata, RunView } from '@memberjunction/core';
 import { EscapeSQLString } from '@memberjunction/global';
-import { MJPageLayoutComponent } from '@memberjunction/ng-ui-components';
 import {
     MJBadgeComponent,
     MJCardBodyDirective,
@@ -33,9 +32,11 @@ import {
 
 const MY_ISSUES_CSS = `
 :host {
-    display: block;
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
+    min-height: 0;
 }
 
 .mji-my-issues {
@@ -201,7 +202,6 @@ const MY_ISSUES_CSS = `
     imports: [
         CommonModule,
         FormsModule,
-        MJPageLayoutComponent,
         MJSurfaceComponent,
         MJCardComponent,
         MJCardHeaderDirective,
@@ -216,8 +216,7 @@ const MY_ISSUES_CSS = `
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <mj-page-layout>
-            <div class="mji-my-issues">
+        <div class="mji-my-issues">
                 <!-- 1. Header Card -->
                 <mj-surface Level="bare" [Frameless]="true" Padding="none">
                     <mj-card Level="base" Elevation="none" Padding="md" Gap="sm" class="mji-header-card">
@@ -309,8 +308,7 @@ const MY_ISSUES_CSS = `
                         (Close)="SelectedIssue = null">
                     </bizapps-issue-detail-panel>
                 }
-            </div>
-        </mj-page-layout>
+        </div>
     `,
     styles: [MY_ISSUES_CSS],
 })

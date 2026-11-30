@@ -78,7 +78,7 @@ describe('IssuesDashboardPageComponent', () => {
         TestBed.resetTestingModule();
     });
 
-    it('renders mj-page-layout, bare/frameless/no-padding mj-surface regions, and 5 mj-stat-tile KPIs with accurate counts', async () => {
+    it('renders bare/frameless/no-padding mj-surface regions without nested mj-page-layout and renders 5 mj-stat-tile KPIs with accurate counts', async () => {
         const sampleRows: IssueSimpleRow[] = [
             makeIssueRow({ ID: 'i-1', Severity: 'Critical', Status: 'Triaged', ResolvedAt: null }),
             makeIssueRow({ ID: 'i-2', IssueNumber: 'COLD-1', Severity: 'High', Status: 'Reported', AppScope: 'Cold-Chain', ResolvedAt: null }),
@@ -99,7 +99,7 @@ describe('IssuesDashboardPageComponent', () => {
         fixture.detectChanges();
 
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('mj-page-layout')).not.toBeNull();
+        expect(host.querySelector('mj-page-layout')).toBeNull();
 
         const surfaces = Array.from(host.querySelectorAll('mj-surface'));
         expect(surfaces.length).toBeGreaterThanOrEqual(3);

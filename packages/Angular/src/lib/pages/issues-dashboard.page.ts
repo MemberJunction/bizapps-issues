@@ -2,7 +2,6 @@ import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject }
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RunView } from '@memberjunction/core';
-import { MJPageLayoutComponent } from '@memberjunction/ng-ui-components';
 import {
     MJBadgeComponent,
     MJCardBodyDirective,
@@ -49,9 +48,11 @@ export interface IssueKPIs {
 
 const DASHBOARD_CSS = `
 :host {
-    display: block;
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
+    min-height: 0;
 }
 
 .mji-dashboard {
@@ -311,7 +312,6 @@ const DASHBOARD_CSS = `
     imports: [
         CommonModule,
         FormsModule,
-        MJPageLayoutComponent,
         MJSurfaceComponent,
         MJCardComponent,
         MJCardHeaderDirective,
@@ -329,8 +329,7 @@ const DASHBOARD_CSS = `
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <mj-page-layout>
-            <div class="mji-dashboard">
+        <div class="mji-dashboard">
                 <!-- 1. Header Toolbar & Quick Stats -->
                 <mj-surface Level="bare" [Frameless]="true" Padding="none">
                     <mj-card Level="base" Elevation="none" Padding="md" Gap="md" class="mji-header-card">
@@ -521,8 +520,7 @@ const DASHBOARD_CSS = `
                         (Cancel)="ShowNewDialog = false">
                     </bizapps-issue-edit-panel>
                 }
-            </div>
-        </mj-page-layout>
+        </div>
     `,
     styles: [DASHBOARD_CSS],
 })

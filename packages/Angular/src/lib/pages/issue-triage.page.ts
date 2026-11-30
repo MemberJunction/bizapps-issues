@@ -2,7 +2,6 @@ import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject }
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RunView } from '@memberjunction/core';
-import { MJPageLayoutComponent } from '@memberjunction/ng-ui-components';
 import {
     MJBadgeComponent,
     MJCardBodyDirective,
@@ -33,9 +32,11 @@ import {
 
 const TRIAGE_CSS = `
 :host {
-    display: block;
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
+    min-height: 0;
 }
 
 .mji-triage-page {
@@ -186,7 +187,6 @@ const TRIAGE_CSS = `
     imports: [
         CommonModule,
         FormsModule,
-        MJPageLayoutComponent,
         MJSurfaceComponent,
         MJCardComponent,
         MJCardHeaderDirective,
@@ -202,8 +202,7 @@ const TRIAGE_CSS = `
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <mj-page-layout>
-            <div class="mji-triage-page">
+        <div class="mji-triage-page">
                 <!-- 1. Triage Header -->
                 <mj-surface Level="bare" [Frameless]="true" Padding="none">
                     <mj-card Level="base" Elevation="none" Padding="md" Gap="sm" class="mji-triage-header-card">
@@ -312,8 +311,7 @@ const TRIAGE_CSS = `
                         (Close)="SelectedIssue = null">
                     </bizapps-issue-detail-panel>
                 }
-            </div>
-        </mj-page-layout>
+        </div>
     `,
     styles: [TRIAGE_CSS],
 })

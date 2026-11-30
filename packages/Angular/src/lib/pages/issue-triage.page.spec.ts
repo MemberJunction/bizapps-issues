@@ -80,7 +80,7 @@ describe('IssueTriagePageComponent', () => {
         fixture.detectChanges();
 
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('mj-page-layout')).not.toBeNull();
+        expect(host.querySelector('mj-page-layout')).toBeNull();
         expect(host.querySelectorAll('mj-stat-tile').length).toBe(4);
         expect(host.querySelectorAll('mj-card').length).toBe(2);
 

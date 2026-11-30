@@ -86,7 +86,7 @@ describe('MyIssuesPageComponent', () => {
         expect(capturedParams[0]?.ExtraFilter).toBe("ReporterEmail='claire.dubois@morecheese.org'");
 
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('mj-page-layout')).not.toBeNull();
+        expect(host.querySelector('mj-page-layout')).toBeNull();
         expect(host.querySelectorAll('mj-card').length).toBe(2);
         expect(host.querySelectorAll('mj-row').length).toBe(2);
         expect(host.querySelectorAll('mj-row mj-badge').length).toBe(6);

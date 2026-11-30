@@ -105,8 +105,9 @@ describe('IssuesSectionResources', () => {
             expect(loadCompleteSpy).toHaveBeenCalledTimes(1);
 
             const host = fixture.nativeElement as HTMLElement;
-            const layout = host.querySelector('mj-page-layout');
-            expect(layout).not.toBeNull();
+            const layouts = host.querySelectorAll('mj-page-layout');
+            expect(layouts.length).toBe(1);
+            const layout = layouts[0];
 
             const surface = layout?.querySelector(':scope > mj-surface');
             expect(surface).not.toBeNull();
