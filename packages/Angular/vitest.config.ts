@@ -7,28 +7,69 @@ import { defineConfig, type Plugin } from 'vitest/config';
 const CURRENT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT_PKG = resolve(CURRENT_DIR, '../../package.json');
 const JOINED_ROOT_PKG = resolve(CURRENT_DIR, '../../../package.json');
+const WORKTREE_JOINED_ROOT_PKG = resolve(CURRENT_DIR, '../../../../../package.json');
+const MAIN_REPO_ANGULAR_PKG = resolve(CURRENT_DIR, '../../../../bizapps-issues/packages/Angular/package.json');
 const requireFromPkg = createRequire(import.meta.url);
 
-const RESOLVERS = [
+const BASE_RESOLVERS = [
     requireFromPkg,
     ...(existsSync(REPO_ROOT_PKG) ? [createRequire(REPO_ROOT_PKG)] : []),
     ...(existsSync(JOINED_ROOT_PKG) ? [createRequire(JOINED_ROOT_PKG)] : []),
+    ...(existsSync(WORKTREE_JOINED_ROOT_PKG) ? [createRequire(WORKTREE_JOINED_ROOT_PKG)] : []),
+    ...(existsSync(MAIN_REPO_ANGULAR_PKG) ? [createRequire(MAIN_REPO_ANGULAR_PKG)] : []),
 ];
+
+const ANCHOR_PACKAGES = [
+    '@angular/core',
+    '@angular/common',
+    '@angular/forms',
+    '@angular/platform-browser',
+    '@memberjunction/ng-shared',
+    '@memberjunction/ng-dashboard-viewer',
+    '@memberjunction/ui-primitives-core',
+] as const;
+
+function buildResolvers(): NodeRequire[] {
+    const all: NodeRequire[] = [...BASE_RESOLVERS];
+    for (const anchor of ANCHOR_PACKAGES) {
+        for (const base of BASE_RESOLVERS) {
+            try {
+                const entry = realpathSync(base.resolve(anchor));
+                all.push(createRequire(entry));
+                break;
+            } catch {
+                // Anchor not resolvable from this base resolver.
+            }
+        }
+    }
+    return all;
+}
+
+const RESOLVERS = buildResolvers();
 
 const SINGLETON_PACKAGES = [
     '@angular/core',
+    '@angular/core/testing',
     '@angular/core/primitives/signals',
     '@angular/core/primitives/di',
     '@angular/core/rxjs-interop',
     '@angular/common',
+    '@angular/common/testing',
     '@angular/common/http',
     '@angular/compiler',
     '@angular/forms',
     '@angular/platform-browser',
+    '@angular/platform-browser/testing',
     '@angular/platform-browser/animations',
     '@angular/router',
     '@memberjunction/core',
+    '@memberjunction/core-entities',
     '@memberjunction/global',
+    '@memberjunction/ng-base-types',
+    '@memberjunction/ng-dashboard-viewer',
+    '@memberjunction/ng-shared',
+    '@memberjunction/ui-primitives-core',
+    '@memberjunction/ui-primitives-core/angular',
 ] as const;
 
 function tryResolveCanonical(pkg: string): string | null {
