@@ -4,6 +4,7 @@ import {
     type IMetadataProvider,
     LogError,
     RunView,
+    type RunViewResult,
     type UserInfo,
 } from '@memberjunction/core';
 import { EscapeSQLString, IsValidUUID, NormalizeUUID, UUIDsEqual } from '@memberjunction/global';
@@ -341,13 +342,73 @@ export function CreateScopedRunView(provider: IMetadataProvider): RunView {
     return RunView.FromMetadataProvider(provider);
 }
 
+/** Canonical SQL predicate restricting `Issues` to non-terminal open records. */
+export const OPEN_ISSUE_SQL_PREDICATE = "ClosedAt IS NULL AND Status NOT IN ('Closed', 'Won''t Fix')" as const;
+
+/** Canonical SQL predicate restricting `Issues` to urgent (`Critical` / `High`) severities. */
+export const URGENT_SEVERITY_SQL_PREDICATE = "Severity IN ('Critical', 'High')" as const;
+
 /** Builds a SQL `ExtraFilter` restricting `Issues` to non-terminal open records. */
 export function BuildOpenQueueExtraFilter(appScopeFilter: string | null): string {
-    const parts: string[] = ["ClosedAt IS NULL AND Status NOT IN ('Closed', 'Won''t Fix')"];
+    const parts: string[] = [OPEN_ISSUE_SQL_PREDICATE];
     if (appScopeFilter) {
         parts.push(`AppScope = '${EscapeSQLString(appScopeFilter)}'`);
     }
     return parts.join(' AND ');
+}
+
+/** Combines a base SQL `ExtraFilter` with a severity predicate. */
+export function BuildSeverityExtraFilter(baseFilter: string, severityClause: string): string {
+    return `${baseFilter} AND ${severityClause}`;
+}
+
+/** Validates a `RunViewResult` and throws a descriptive `Error` when `Success !== true`. */
+export function AssertRunViewResultSuccess<T>(
+    result: RunViewResult<T> | undefined,
+    fallbackMessage = 'RunView returned Success=false',
+): RunViewResult<T> {
+    if (!result?.Success) {
+        throw new Error(result?.ErrorMessage || fallbackMessage);
+    }
+    return result;
+}
+
+/** Extracts a non-negative integer count from a `ResultType: 'count_only'` `RunViewResult`. */
+export function ExtractRunViewCount(
+    result: RunViewResult<IssueWidgetRow> | undefined,
+    fallbackLabel = 'Count query returned Success=false',
+): number {
+    const verified = AssertRunViewResultSuccess(result, fallbackLabel);
+    if (typeof verified.TotalRowCount === 'number' && Number.isFinite(verified.TotalRowCount)) {
+        return Math.max(0, Math.trunc(verified.TotalRowCount));
+    }
+    return Array.isArray(verified.Results) ? verified.Results.length : 0;
+}
+
+/** Merges multiple `IssueWidgetRow` batches, preserving the first occurrence of each unique `ID`. */
+export function MergeUniqueIssueRows(
+    ...batches: ReadonlyArray<readonly IssueWidgetRow[] | null | undefined>
+): IssueWidgetRow[] {
+    const seenIds = new Set<string>();
+    const merged: IssueWidgetRow[] = [];
+    for (const batch of batches) {
+        if (!Array.isArray(batch)) {
+            continue;
+        }
+        for (const row of batch) {
+            const rawId = row?.ID?.trim();
+            if (!rawId) {
+                continue;
+            }
+            const key = IsValidUUID(rawId) ? NormalizeUUID(rawId) : rawId.toLowerCase();
+            if (seenIds.has(key)) {
+                continue;
+            }
+            seenIds.add(key);
+            merged.push(row);
+        }
+    }
+    return merged;
 }
 
 /** Returns `true` when an issue row represents an active/open (non-terminal) issue. */

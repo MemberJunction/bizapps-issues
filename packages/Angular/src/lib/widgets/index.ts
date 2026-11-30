@@ -8,12 +8,15 @@ import {
 } from './issues-open-queue-widget.component';
 
 export {
+    AssertRunViewResultSuccess,
     BaseIssuesWidgetComponent,
     BuildIssuesWidgetDiscoveryMetadata,
     BuildOpenQueueExtraFilter,
+    BuildSeverityExtraFilter,
     CanReadEntityMetadata,
     CreateScopedRunView,
     DEFAULT_WIDGET_MAX_ITEMS,
+    ExtractRunViewCount,
     FormatIssueDateLabel,
     ISSUES_ENTITY_NAME,
     ISSUES_SOURCE_APP,
@@ -24,12 +27,15 @@ export {
     MapIssueSeverityTone,
     MapIssueStatusTone,
     MapWidgetIssueRow,
+    MergeUniqueIssueRows,
+    OPEN_ISSUE_SQL_PREDICATE,
     PEOPLE_ENTITY_NAME,
     ReadBooleanSetting,
     ReadBoundedIntegerSetting,
     ReadPanelConfigValue,
     ResolveIssuesWidgetScope,
     SortIssueRowsByUrgency,
+    URGENT_SEVERITY_SQL_PREDICATE,
 } from './issues-widget-shared';
 export type {
     BuildIssuesWidgetMetadataOptions,

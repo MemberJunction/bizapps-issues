@@ -25,10 +25,12 @@ import {
     type TransactionGroupBase,
     UserInfo,
 } from '@memberjunction/core';
+import { UUIDsEqual } from '@memberjunction/global';
 import type { JsonObject, WidgetHostProps } from '@memberjunction/interactive-component-types';
 import {
     ISSUES_ENTITY_NAME,
     type IssueWidgetRow,
+    OPEN_ISSUE_SQL_PREDICATE,
     PEOPLE_ENTITY_NAME,
 } from './issues-widget-shared';
 
@@ -232,6 +234,13 @@ export class StubIssuesWidgetProvider extends ProviderBase {
         return this.InternalRunView<T>(params, contextUser);
     }
 
+    public override async RunViews<T = IssueWidgetRow>(
+        params: RunViewParams[],
+        contextUser?: UserInfo,
+    ): Promise<RunViewResult<T>[]> {
+        return this.InternalRunViews<T>(params, contextUser);
+    }
+
     protected async InternalRunView<T>(
         params: RunViewParams,
         contextUser?: UserInfo,
@@ -426,6 +435,131 @@ export function createFailedRunViewResult(errorMessage: string): RunViewResult<I
         ExecutionTime: 1,
         ErrorMessage: errorMessage,
         UserViewRunID: '',
+    };
+}
+
+function parseSqlQuotedValues(segment: string): string[] {
+    const values: string[] = [];
+    const pattern = /'((?:[^']|'')*)'/g;
+    let match = pattern.exec(segment);
+    while (match !== null) {
+        values.push(match[1].replace(/''/g, "'"));
+        match = pattern.exec(segment);
+    }
+    return values;
+}
+
+function parseIssueCreatedAtMs(row: IssueWidgetRow): number {
+    if (row.__mj_CreatedAt == null) {
+        return 0;
+    }
+    const ms =
+        row.__mj_CreatedAt instanceof Date
+            ? row.__mj_CreatedAt.getTime()
+            : Date.parse(row.__mj_CreatedAt);
+    return Number.isFinite(ms) ? ms : 0;
+}
+
+/**
+ * Simulates SQL Server / PostgreSQL `RunView` execution for `IssueWidgetRow` fixtures,
+ * honoring `ExtraFilter`, `OrderBy`, `MaxRows`, and `ResultType: 'count_only'`.
+ */
+export function createFilterAwareIssueRunViewHandler(
+    issueRows: readonly IssueWidgetRow[],
+    peopleRows: readonly PersonLookupTestRow[] = [],
+): WidgetRunViewHandler {
+    return async (params: RunViewParams): Promise<WidgetRunViewResponse> => {
+        if (params.EntityName === PEOPLE_ENTITY_NAME) {
+            return createPersonRowsResult([...peopleRows]);
+        }
+
+        const filter = typeof params.ExtraFilter === 'string' ? params.ExtraFilter : '';
+        let filtered = [...issueRows];
+
+        if (filter.includes(OPEN_ISSUE_SQL_PREDICATE)) {
+            filtered = filtered.filter(
+                (row) =>
+                    (row.ClosedAt == null || String(row.ClosedAt).trim() === '') &&
+                    row.Status !== 'Closed' &&
+                    row.Status !== "Won't Fix",
+            );
+        }
+
+        const appScopeMatch = /AppScope\s*=\s*'((?:[^']|'')*)'/.exec(filter);
+        if (appScopeMatch) {
+            const targetScope = appScopeMatch[1].replace(/''/g, "'");
+            filtered = filtered.filter((row) => row.AppScope === targetScope);
+        }
+
+        const severityEqMatch = /Severity\s*=\s*'([^']+)'/.exec(filter);
+        if (severityEqMatch) {
+            const targetSeverity = severityEqMatch[1];
+            filtered = filtered.filter((row) => row.Severity === targetSeverity);
+        } else {
+            const severityInMatch = /Severity\s+IN\s*\(([^)]+)\)/.exec(filter);
+            if (severityInMatch) {
+                const severities = new Set(parseSqlQuotedValues(severityInMatch[1]));
+                filtered = filtered.filter((row) => severities.has(row.Severity));
+            }
+        }
+
+        const assigneeEqMatch = /AssigneeRecordID\s*=\s*'([^']+)'/.exec(filter);
+        if (assigneeEqMatch) {
+            const targetAssignee = assigneeEqMatch[1];
+            filtered = filtered.filter(
+                (row) => row.AssigneeRecordID != null && UUIDsEqual(row.AssigneeRecordID, targetAssignee),
+            );
+        } else {
+            const assigneeInMatch = /AssigneeRecordID\s+IN\s*\(([^)]+)\)/.exec(filter);
+            if (assigneeInMatch) {
+                const candidateIds = parseSqlQuotedValues(assigneeInMatch[1]);
+                filtered = filtered.filter(
+                    (row) =>
+                        row.AssigneeRecordID != null &&
+                        candidateIds.some((id) => UUIDsEqual(row.AssigneeRecordID!, id)),
+                );
+            }
+        }
+
+        const orderBy = typeof params.OrderBy === 'string' ? params.OrderBy : '';
+        if (orderBy.includes('Severity ASC')) {
+            filtered.sort((a, b) => {
+                const sevCmp = a.Severity.localeCompare(b.Severity);
+                if (sevCmp !== 0) {
+                    return sevCmp;
+                }
+                return parseIssueCreatedAtMs(b) - parseIssueCreatedAtMs(a);
+            });
+        } else if (orderBy.includes('__mj_CreatedAt DESC')) {
+            filtered.sort((a, b) => parseIssueCreatedAtMs(b) - parseIssueCreatedAtMs(a));
+        }
+
+        if (params.ResultType === 'count_only') {
+            return {
+                Success: true,
+                Results: [],
+                RowCount: 0,
+                TotalRowCount: filtered.length,
+                ExecutionTime: 1,
+                ErrorMessage: '',
+                UserViewRunID: '',
+            };
+        }
+
+        const paged =
+            typeof params.MaxRows === 'number' && params.MaxRows > 0
+                ? filtered.slice(0, params.MaxRows)
+                : filtered;
+
+        return {
+            Success: true,
+            Results: paged,
+            RowCount: paged.length,
+            TotalRowCount: filtered.length,
+            ExecutionTime: 1,
+            ErrorMessage: '',
+            UserViewRunID: '',
+        };
     };
 }
 

@@ -21,6 +21,7 @@ import {
     StubIssuesWidgetProvider,
     TEST_USER_ID,
     createFailedRunViewResult,
+    createFilterAwareIssueRunViewHandler,
     createIssueRowsResult,
     createTestUser,
     createTestWidgetHostProps,
@@ -128,8 +129,10 @@ describe('IssuesOpenQueueWidgetComponent', () => {
         }
     });
 
-    it('queries open issues with ResultType simple and renders UI primitives on home & dashboard surfaces', async () => {
-        const provider = new StubIssuesWidgetProvider(async () => createIssueRowsResult(OPEN_QUEUE_ROWS));
+    it('queries open issues with ResultType simple + count_only and renders UI primitives on home & dashboard surfaces', async () => {
+        const provider = new StubIssuesWidgetProvider(
+            createFilterAwareIssueRunViewHandler(OPEN_QUEUE_ROWS),
+        );
         provider.SetTestCurrentUser(createTestUser(provider));
 
         const openRequests: WidgetOpenRecordRequest[] = [];
@@ -145,13 +148,22 @@ describe('IssuesOpenQueueWidgetComponent', () => {
         await flushWidgetMicrotasks();
         fixture.detectChanges();
 
-        expect(provider.runViewCalls).toHaveLength(1);
-        const call = provider.runViewCalls[0];
-        expect(call.EntityName).toBe(ISSUES_ENTITY_NAME);
-        expect(call.ResultType).toBe('simple');
-        expect(call.Fields).toEqual([...ISSUE_WIDGET_FIELDS]);
-        expect(call.ExtraFilter).toContain('ClosedAt IS NULL');
-        expect(call.ExtraFilter).toContain('Closed');
+        expect(provider.runViewCalls).toHaveLength(5);
+        const simpleCalls = provider.runViewCalls.filter((c) => c.ResultType === 'simple');
+        const countCalls = provider.runViewCalls.filter((c) => c.ResultType === 'count_only');
+        expect(simpleCalls).toHaveLength(2);
+        expect(countCalls).toHaveLength(3);
+        for (const call of simpleCalls) {
+            expect(call.EntityName).toBe(ISSUES_ENTITY_NAME);
+            expect(call.Fields).toEqual([...ISSUE_WIDGET_FIELDS]);
+            expect(call.ExtraFilter).toContain('ClosedAt IS NULL');
+            expect(call.ExtraFilter).toContain('Closed');
+        }
+        for (const call of countCalls) {
+            expect(call.EntityName).toBe(ISSUES_ENTITY_NAME);
+            expect(call.MaxRows).toBeUndefined();
+            expect(call.ExtraFilter).toContain('ClosedAt IS NULL');
+        }
 
         const comp = fixture.componentInstance;
         expect(comp.TotalOpenCount).toBe(2);
@@ -272,5 +284,124 @@ describe('IssuesOpenQueueWidgetComponent', () => {
         deniedFixture.detectChanges();
         expect(deniedProvider.runViewCalls).toHaveLength(0);
         expect(deniedFixture.componentInstance.EmptyReason).toBe('no-scope');
+    });
+
+    it('reports true unbounded counts and surfaces older Critical/High issues beyond the recency MaxRows window', async () => {
+        const manyIssues: IssueWidgetRow[] = [];
+        // 15 newer Low open issues (would completely fill a MaxRows=9 recency-ordered window)
+        for (let i = 1; i <= 15; i++) {
+            const day = String(10 + i).padStart(2, '0');
+            manyIssues.push({
+                ID: `cccc0001-0000-4000-8000-0000000000${String(i).padStart(2, '0')}`,
+                IssueNumber: `LOW-${i}`,
+                Title: `Recent low issue ${i}`,
+                Severity: 'Low',
+                Priority: 'Low',
+                StatusID: 'e02a9b9e-45a0-4853-a82c-eddc00ba5126',
+                Status: 'New',
+                AppScope: 'General',
+                AssigneeRecordID: TEST_USER_ID,
+                ReporterEmail: 'qa@morecheese.org',
+                ResolvedAt: null,
+                ClosedAt: null,
+                __mj_CreatedAt: `2026-11-${day}T12:00:00Z`,
+            });
+        }
+        // 4 older Critical open issues outside the top-9 recency window
+        for (let i = 1; i <= 4; i++) {
+            manyIssues.push({
+                ID: `dddd0001-0000-4000-8000-00000000000${i}`,
+                IssueNumber: `CRIT-OLD-${i}`,
+                Title: `Older critical outage ${i}`,
+                Severity: 'Critical',
+                Priority: 'Critical',
+                StatusID: 'e02a9b9e-45a0-4853-a82c-eddc00ba5126',
+                Status: 'New',
+                AppScope: 'Cold-Chain',
+                AssigneeRecordID: TEST_USER_ID,
+                ReporterEmail: 'ops@morecheese.org',
+                ResolvedAt: null,
+                ClosedAt: null,
+                __mj_CreatedAt: `2026-10-0${i}T08:00:00Z`,
+            });
+        }
+        // 6 older High open issues outside the top-9 recency window
+        for (let i = 1; i <= 6; i++) {
+            manyIssues.push({
+                ID: `eeee0001-0000-4000-8000-00000000000${i}`,
+                IssueNumber: `HIGH-OLD-${i}`,
+                Title: `Older high defect ${i}`,
+                Severity: 'High',
+                Priority: 'High',
+                StatusID: '4a9d16b2-3cfc-4e4a-a94e-b1c0d0cbfa1d',
+                Status: 'In Progress',
+                AppScope: 'Appellation',
+                AssigneeRecordID: OTHER_USER_ID,
+                ReporterEmail: 'ops@morecheese.org',
+                ResolvedAt: null,
+                ClosedAt: null,
+                __mj_CreatedAt: `2026-10-1${i}T08:00:00Z`,
+            });
+        }
+        // 2 closed issues that must be excluded from all open counts and display rows
+        manyIssues.push({
+            ID: 'ffff0001-0000-4000-8000-000000000001',
+            IssueNumber: 'CLOSED-CRIT-1',
+            Title: 'Closed critical issue',
+            Severity: 'Critical',
+            Priority: 'Critical',
+            StatusID: 'dc42f011-c589-41bd-8fe0-d96258245e70',
+            Status: 'Closed',
+            AppScope: 'Cold-Chain',
+            AssigneeRecordID: TEST_USER_ID,
+            ReporterEmail: 'ops@morecheese.org',
+            ResolvedAt: '2026-10-01T10:00:00Z',
+            ClosedAt: '2026-10-01T11:00:00Z',
+            __mj_CreatedAt: '2026-10-01T07:00:00Z',
+        });
+
+        const provider = new StubIssuesWidgetProvider(createFilterAwareIssueRunViewHandler(manyIssues));
+        provider.SetTestCurrentUser(createTestUser(provider));
+
+        const fixture = mountWidget(
+            provider,
+            createTestWidgetHostProps({
+                surface: 'dashboard',
+                userSettings: { maxItems: 3 },
+            }),
+        );
+        await flushWidgetMicrotasks();
+        fixture.detectChanges();
+
+        const comp = fixture.componentInstance;
+        expect(comp.TotalOpenCount).toBe(25);
+        expect(comp.CriticalCount).toBe(4);
+        expect(comp.HighCount).toBe(6);
+        expect(comp.VisibleIssues).toHaveLength(3);
+        expect(comp.VisibleIssues.map((item) => item.IssueNumber)).toEqual([
+            'CRIT-OLD-4',
+            'CRIT-OLD-3',
+            'CRIT-OLD-2',
+        ]);
+    });
+
+    it('calls LogError and enters error empty state when a count_only RunView query fails', async () => {
+        const logErrorSpy = vi.spyOn(mjCore, 'LogError').mockImplementation(() => undefined);
+        const baseHandler = createFilterAwareIssueRunViewHandler(OPEN_QUEUE_ROWS);
+        const provider = new StubIssuesWidgetProvider(async (params, user) => {
+            if (params.ResultType === 'count_only') {
+                return createFailedRunViewResult('Count query failed');
+            }
+            return baseHandler(params, user);
+        });
+        provider.SetTestCurrentUser(createTestUser(provider));
+
+        const fixture = mountWidget(provider);
+        await flushWidgetMicrotasks();
+        fixture.detectChanges();
+
+        expect(logErrorSpy).toHaveBeenCalledTimes(1);
+        expect(fixture.componentInstance.EmptyReason).toBe('error');
+        expect(fixture.componentInstance.TotalOpenCount).toBe(0);
     });
 });

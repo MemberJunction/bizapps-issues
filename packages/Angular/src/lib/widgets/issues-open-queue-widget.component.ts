@@ -18,18 +18,23 @@ import {
     MJSurfaceComponent,
 } from '@memberjunction/ui-primitives-core/angular';
 import {
+    AssertRunViewResultSuccess,
     BaseIssuesWidgetComponent,
     BuildIssuesWidgetDiscoveryMetadata,
     BuildOpenQueueExtraFilter,
+    BuildSeverityExtraFilter,
     CanReadEntityMetadata,
     CreateScopedRunView,
     DEFAULT_WIDGET_MAX_ITEMS,
+    ExtractRunViewCount,
     ISSUES_ENTITY_NAME,
     ISSUE_WIDGET_FIELDS,
     IsOpenIssueRow,
     MapWidgetIssueRow,
+    MergeUniqueIssueRows,
     ResolveIssuesWidgetScope,
     SortIssueRowsByUrgency,
+    URGENT_SEVERITY_SQL_PREDICATE,
     type IssueWidgetDisplayItem,
     type IssueWidgetEmptyReason,
     type IssueWidgetRow,
@@ -183,32 +188,62 @@ export class IssuesOpenQueueWidgetComponent extends BaseIssuesWidgetComponent {
         try {
             const rv = CreateScopedRunView(provider);
             const maxItems = this.EffectiveMaxItems;
-            const result = await rv.RunView<IssueWidgetRow>(
-                {
-                    EntityName: ISSUES_ENTITY_NAME,
-                    ExtraFilter: BuildOpenQueueExtraFilter(scope.appScopeFilter),
-                    Fields: [...ISSUE_WIDGET_FIELDS],
-                    OrderBy: '__mj_CreatedAt DESC',
-                    MaxRows: maxItems * 3,
-                    ResultType: 'simple',
-                },
-                scope.currentUser,
-            );
+            const openFilter = BuildOpenQueueExtraFilter(scope.appScopeFilter);
+            const urgentFilter = BuildSeverityExtraFilter(openFilter, URGENT_SEVERITY_SQL_PREDICATE);
+            const criticalFilter = BuildSeverityExtraFilter(openFilter, "Severity = 'Critical'");
+            const highFilter = BuildSeverityExtraFilter(openFilter, "Severity = 'High'");
+
+            const [urgentResult, recentResult, totalResult, criticalResult, highResult] =
+                await rv.RunViews<IssueWidgetRow>(
+                    [
+                        {
+                            EntityName: ISSUES_ENTITY_NAME,
+                            ExtraFilter: urgentFilter,
+                            Fields: [...ISSUE_WIDGET_FIELDS],
+                            OrderBy: 'Severity ASC, __mj_CreatedAt DESC',
+                            MaxRows: maxItems * 3,
+                            ResultType: 'simple',
+                        },
+                        {
+                            EntityName: ISSUES_ENTITY_NAME,
+                            ExtraFilter: openFilter,
+                            Fields: [...ISSUE_WIDGET_FIELDS],
+                            OrderBy: '__mj_CreatedAt DESC',
+                            MaxRows: maxItems * 3,
+                            ResultType: 'simple',
+                        },
+                        {
+                            EntityName: ISSUES_ENTITY_NAME,
+                            ExtraFilter: openFilter,
+                            ResultType: 'count_only',
+                        },
+                        {
+                            EntityName: ISSUES_ENTITY_NAME,
+                            ExtraFilter: criticalFilter,
+                            ResultType: 'count_only',
+                        },
+                        {
+                            EntityName: ISSUES_ENTITY_NAME,
+                            ExtraFilter: highFilter,
+                            ResultType: 'count_only',
+                        },
+                    ],
+                    scope.currentUser,
+                );
 
             if (requestId !== this.activeRequestId) {
                 return;
             }
-            if (!result?.Success) {
-                throw new Error(result?.ErrorMessage || 'RunView returned Success=false');
-            }
 
-            const rawRows = Array.isArray(result.Results) ? result.Results : [];
-            const openRows = SortIssueRowsByUrgency(rawRows.filter((row) => IsOpenIssueRow(row)));
+            const verifiedUrgent = AssertRunViewResultSuccess(urgentResult, 'Urgent open queue RunView failed');
+            const verifiedRecent = AssertRunViewResultSuccess(recentResult, 'Recent open queue RunView failed');
+            const mergedRows = MergeUniqueIssueRows(verifiedUrgent.Results, verifiedRecent.Results);
+            const openRows = SortIssueRowsByUrgency(mergedRows.filter((row) => IsOpenIssueRow(row)));
             const mapped = openRows.map(MapWidgetIssueRow);
 
-            this.TotalOpenCount = mapped.length;
-            this.CriticalCount = mapped.filter((item) => item.Severity === 'Critical').length;
-            this.HighCount = mapped.filter((item) => item.Severity === 'High').length;
+            this.TotalOpenCount = ExtractRunViewCount(totalResult, 'Total open count query failed');
+            this.CriticalCount = ExtractRunViewCount(criticalResult, 'Critical open count query failed');
+            this.HighCount = ExtractRunViewCount(highResult, 'High open count query failed');
             this.VisibleIssues = mapped.slice(0, maxItems);
             this.EmptyReason = this.VisibleIssues.length === 0 ? 'empty' : null;
         } catch (error) {
