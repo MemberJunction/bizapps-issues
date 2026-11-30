@@ -1,10 +1,16 @@
 import '@angular/compiler';
+import { Component, EventEmitter, Input, Output, ɵresolveComponentResources } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { Metadata, RunView, type RunViewParams, type RunViewResult } from '@memberjunction/core';
 import { MJGlobal } from '@memberjunction/global';
 import { BaseResourceComponent, NavigationService } from '@memberjunction/ng-shared';
-import { IssueEngineBase, type mjBizAppsIssuesIssueStatusEntity, type mjBizAppsIssuesIssueTypeEntity } from '@mj-biz-apps/issues-entities';
+import {
+    IssueEngineBase,
+    type mjBizAppsIssuesIssueEntity,
+    type mjBizAppsIssuesIssueStatusEntity,
+    type mjBizAppsIssuesIssueTypeEntity,
+} from '@mj-biz-apps/issues-entities';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
     IssuesSectionResource,
@@ -13,6 +19,20 @@ import {
     LoadIssuesSectionResources,
     MyIssuesSectionResource,
 } from './issues-sections.component';
+import { MyIssuesPageComponent } from '../pages/my-issues.page';
+import { ReportIssueComponent } from '../components/report-issue/report-issue.component';
+
+@Component({
+    selector: 'mj-report-issue',
+    standalone: true,
+    template: '',
+})
+class StubReportIssueComponent {
+    @Input() Visible = false;
+    @Output() VisibleChange = new EventEmitter<boolean>();
+    @Input() ReporterEmail: string | null = null;
+    @Output() Submitted = new EventEmitter<mjBizAppsIssuesIssueEntity>();
+}
 
 let testEnvInitialized = false;
 
@@ -43,8 +63,9 @@ function stubBackendCalls(): void {
 }
 
 describe('IssuesSectionResources', () => {
-    beforeAll(() => {
+    beforeAll(async () => {
         ensureTestEnv();
+        await ɵresolveComponentResources(() => Promise.resolve(''));
         LoadIssuesSectionResources();
     });
 
@@ -79,6 +100,10 @@ describe('IssuesSectionResources', () => {
         ] as const;
 
         for (const item of cases) {
+            TestBed.overrideComponent(MyIssuesPageComponent, {
+                remove: { imports: [ReportIssueComponent] },
+                add: { imports: [StubReportIssueComponent] },
+            });
             await TestBed.configureTestingModule({
                 imports: [item.component],
                 providers: [

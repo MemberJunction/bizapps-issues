@@ -17,6 +17,7 @@ import {
 } from '@memberjunction/ui-primitives-core/angular';
 import type { PrimitiveTone } from '@memberjunction/ui-primitives-core';
 import { IssueDetailPanelComponent } from '../components/issue-detail-panel/issue-detail-panel.component';
+import { ReportIssueComponent } from '../components/report-issue/report-issue.component';
 import type { IssueCardItem } from '../components/issue-kanban/issue-kanban.component';
 import {
     ISSUE_LIST_FIELDS,
@@ -95,10 +96,36 @@ const MY_ISSUES_CSS = `
     margin: var(--mj-space-0-5) 0 0 0;
 }
 
+.mji-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--mj-space-3);
+    flex-wrap: wrap;
+}
+
 .mji-tabs {
     display: flex;
     align-items: center;
     gap: var(--mj-space-2);
+}
+
+.mji-report-btn {
+    background: var(--mj-brand-primary);
+    color: var(--mj-brand-on-primary);
+    font-size: var(--mj-text-xs);
+    font-weight: var(--mj-font-bold);
+    padding: var(--mj-space-2) var(--mj-space-3);
+    border-radius: var(--mj-radius-md);
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mj-space-1-5);
+    transition: background var(--mj-transition-fast);
+}
+
+.mji-report-btn:hover {
+    background: var(--mj-brand-primary-hover);
 }
 
 .mji-tab-btn {
@@ -213,6 +240,7 @@ const MY_ISSUES_CSS = `
         MJBadgeComponent,
         MJIconComponent,
         IssueDetailPanelComponent,
+        ReportIssueComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
@@ -231,26 +259,36 @@ const MY_ISSUES_CSS = `
                                 </div>
                             </div>
 
-                            <div class="mji-tabs" role="tablist" aria-label="My issues view">
+                            <div class="mji-header-actions">
+                                <div class="mji-tabs" role="tablist" aria-label="My issues view">
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        class="mji-tab-btn"
+                                        [attr.aria-selected]="ActiveTab === 'reported'"
+                                        [class.active]="ActiveTab === 'reported'"
+                                        (click)="SetTab('reported')">
+                                        <span>Reported by Me</span>
+                                        <mj-badge Tone="neutral" Variant="subtle" Size="xs" Pill>{{ ReportedIssues.length }}</mj-badge>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        class="mji-tab-btn"
+                                        [attr.aria-selected]="ActiveTab === 'open'"
+                                        [class.active]="ActiveTab === 'open'"
+                                        (click)="SetTab('open')">
+                                        <span>Active Unresolved</span>
+                                        <mj-badge [Tone]="OpenIssues.length > 0 ? 'warning' : 'neutral'" Variant="subtle" Size="xs" Pill>{{ OpenIssues.length }}</mj-badge>
+                                    </button>
+                                </div>
+
                                 <button
                                     type="button"
-                                    role="tab"
-                                    class="mji-tab-btn"
-                                    [attr.aria-selected]="ActiveTab === 'reported'"
-                                    [class.active]="ActiveTab === 'reported'"
-                                    (click)="SetTab('reported')">
-                                    <span>Reported by Me</span>
-                                    <mj-badge Tone="neutral" Variant="subtle" Size="xs" Pill>{{ ReportedIssues.length }}</mj-badge>
-                                </button>
-                                <button
-                                    type="button"
-                                    role="tab"
-                                    class="mji-tab-btn"
-                                    [attr.aria-selected]="ActiveTab === 'open'"
-                                    [class.active]="ActiveTab === 'open'"
-                                    (click)="SetTab('open')">
-                                    <span>Active Unresolved</span>
-                                    <mj-badge [Tone]="OpenIssues.length > 0 ? 'warning' : 'neutral'" Variant="subtle" Size="xs" Pill>{{ OpenIssues.length }}</mj-badge>
+                                    class="mji-report-btn"
+                                    (click)="OpenReportDialog()">
+                                    <mj-icon Name="plus" Size="sm" [Decorative]="true" />
+                                    <span>Report Issue</span>
                                 </button>
                             </div>
                         </div>
@@ -308,6 +346,12 @@ const MY_ISSUES_CSS = `
                         (Close)="SelectedIssue = null">
                     </bizapps-issue-detail-panel>
                 }
+
+                <mj-report-issue
+                    [(Visible)]="ShowReportDialog"
+                    [ReporterEmail]="CurrentUserEmail"
+                    (Submitted)="OnIssueReported()">
+                </mj-report-issue>
         </div>
     `,
     styles: [MY_ISSUES_CSS],
@@ -319,6 +363,8 @@ export class MyIssuesPageComponent implements OnInit {
     public ReportedIssues: IssueCardItem[] = [];
     public OpenIssues: IssueCardItem[] = [];
     public SelectedIssue: IssueCardItem | null = null;
+    public ShowReportDialog = false;
+    public CurrentUserEmail: string | null = null;
 
     public get DisplayedIssues(): IssueCardItem[] {
         return this.ActiveTab === 'reported' ? this.ReportedIssues : this.OpenIssues;
@@ -333,13 +379,25 @@ export class MyIssuesPageComponent implements OnInit {
         this.cdr.markForCheck();
     }
 
+    public OpenReportDialog(): void {
+        this.ShowReportDialog = true;
+        this.cdr.markForCheck();
+    }
+
+    public OnIssueReported(): void {
+        this.ShowReportDialog = false;
+        this.cdr.markForCheck();
+        void this.LoadData();
+    }
+
     public async LoadData(): Promise<void> {
         try {
             // "My Issues" must only ever show the viewer's own reported issues — never
             // other users' issues or reporter emails. Scope the query to the current
             // user's email (the field report-issue stamps); with no identified user,
             // show nothing rather than everything.
-            const currentUserEmail = new Metadata().CurrentUser?.Email?.trim();
+            const currentUserEmail = new Metadata().CurrentUser?.Email?.trim() ?? null;
+            this.CurrentUserEmail = currentUserEmail;
             if (!currentUserEmail) {
                 this.ReportedIssues = [];
                 this.OpenIssues = [];
