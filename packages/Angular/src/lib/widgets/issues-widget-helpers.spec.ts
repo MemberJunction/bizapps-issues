@@ -664,4 +664,21 @@ describe('Issues Pluggable Widgets — README Catalog, Changeset & Hygiene Parit
     expect(helpersCss).not.toMatch(/\brgba?\s*\(/i);
     expect(helpersCss).not.toMatch(/\bhsla?\s*\(/i);
   });
+
+  it('declares @types/node and vitest in packages/Angular/package.json devDependencies for strict CI tsc', () => {
+    interface AngularManifestShape {
+      devDependencies?: Record<string, string>;
+    }
+    interface SpecTsconfigShape {
+      compilerOptions?: { types?: string[] };
+    }
+    const pkg = JSON.parse(readFileSync(join(ANGULAR_PKG_ROOT, 'package.json'), 'utf8')) as AngularManifestShape;
+    const specTsconfig = JSON.parse(
+      readFileSync(join(ANGULAR_PKG_ROOT, 'tsconfig.spec.json'), 'utf8'),
+    ) as SpecTsconfigShape;
+
+    expect(specTsconfig.compilerOptions?.types).toContain('node');
+    expect(pkg.devDependencies?.['@types/node']).toBeTruthy();
+    expect(pkg.devDependencies?.['vitest']).toBeTruthy();
+  });
 });
