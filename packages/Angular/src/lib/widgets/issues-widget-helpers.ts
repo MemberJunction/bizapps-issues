@@ -8,7 +8,7 @@ import {
   RunViewResult,
   UserInfo,
 } from '@memberjunction/core';
-import { EscapeSQLString, UUIDsEqual } from '@memberjunction/global';
+import { EscapeSQLString, NormalizeUUID, UUIDsEqual } from '@memberjunction/global';
 import {
   WIDGET_SURFACES,
   type JsonObject,
@@ -486,7 +486,7 @@ export function BuildSqlInList(ids: readonly string[]): string {
       continue;
     }
     const trimmed = rawId.trim();
-    const dedupeKey = trimmed.toLowerCase();
+    const dedupeKey = NormalizeUUID(trimmed);
     if (seen.has(dedupeKey)) {
       continue;
     }

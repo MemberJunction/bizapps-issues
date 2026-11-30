@@ -15,6 +15,7 @@ import {
   BuildMyAssignedWidgetDiscoveryMetadata,
   BuildOpenQueueExtraFilter,
   BuildOpenQueueWidgetDiscoveryMetadata,
+  BuildSqlInList,
   ComputeIssuesWidgetSummary,
   ISSUES_MY_ASSIGNED_WIDGET_CLASS,
   ISSUES_OPEN_QUEUE_WIDGET_CLASS,
@@ -436,6 +437,15 @@ describe('Issues Pluggable Widgets — Fail-Closed Scope & Zero RunView Calls', 
 
 describe('Issues Pluggable Widgets — Batched ExtraFilter, Summaries & Error Logging', () => {
   it('constructs batched ExtraFilter predicates safely and fails closed on empty assignee lists', () => {
+    expect(
+      BuildSqlInList([
+        ` ${STATUS_OPEN_ID.toUpperCase()} `,
+        STATUS_OPEN_ID.toLowerCase(),
+        STATUS_TRIAGED_ID,
+        'invalid-id',
+      ]),
+    ).toBe(`'${STATUS_OPEN_ID.toUpperCase()}', '${STATUS_TRIAGED_ID}'`);
+
     expect(BuildOpenQueueExtraFilter()).toBe('ClosedAt IS NULL');
     expect(
       BuildOpenQueueExtraFilter({
