@@ -274,15 +274,15 @@ describe('Issues Section Resources', () => {
         expect(host.querySelectorAll('mj-surface').length).toBeGreaterThanOrEqual(2);
         expect(host.querySelectorAll('mj-card').length).toBeGreaterThanOrEqual(1);
 
-        const metricLabels = Array.from(host.querySelectorAll('mj-metric .mj-metric-label')).map((el) =>
-            el.textContent?.trim() ?? '',
+        const metricAriaLabels = Array.from(host.querySelectorAll('mj-metric')).map((el) =>
+            el.getAttribute('aria-label') ?? '',
         );
-        expect(metricLabels).toEqual([
-            'Active Issues',
-            'Critical Severity',
-            'In Triage',
-            'Resolved',
-            'Closed',
+        expect(metricAriaLabels).toEqual([
+            'Active Issues: 1',
+            'Critical Severity: 1',
+            'In Triage: 1',
+            'Resolved: 0',
+            'Closed: 0',
         ]);
 
         const resourceData = new ResourceData();
@@ -303,14 +303,14 @@ describe('Issues Section Resources', () => {
         expect(host.querySelectorAll('mj-row.mji-triage-row').length).toBe(1);
         expect(host.querySelectorAll('mj-badge').length).toBeGreaterThanOrEqual(4);
 
-        const metricLabels = Array.from(host.querySelectorAll('mj-metric .mj-metric-label')).map((el) =>
-            el.textContent?.trim() ?? '',
+        const metricAriaLabels = Array.from(host.querySelectorAll('mj-metric')).map((el) =>
+            el.getAttribute('aria-label') ?? '',
         );
-        expect(metricLabels).toEqual([
-            'Critical Severity',
-            'High Priority',
-            'Untriaged / New',
-            'SLA Target Met',
+        expect(metricAriaLabels).toEqual([
+            'Critical Severity: 1',
+            'High Priority: 0',
+            'Untriaged / New: 1',
+            'SLA Target Met: 98.4%',
         ]);
     });
 
