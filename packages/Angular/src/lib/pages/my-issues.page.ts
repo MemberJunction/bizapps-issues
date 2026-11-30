@@ -29,7 +29,7 @@ import {
     GetSeverityBadgeTone,
     GetSeverityIconName,
     GetStatusBadgeTone,
-} from './issues-dashboard.page';
+} from '../shared/issue-badge-helpers';
 
 const MY_ISSUES_CSS = `
 .mji-my-issues {

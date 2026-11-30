@@ -28,7 +28,7 @@ import {
     GetSeverityBadgeTone,
     GetSeverityIconName,
     GetStatusBadgeTone,
-} from './issues-dashboard.page';
+} from '../shared/issue-badge-helpers';
 
 const TRIAGE_CSS = `
 .mji-triage-page {
