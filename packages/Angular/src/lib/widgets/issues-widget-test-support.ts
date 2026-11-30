@@ -356,6 +356,7 @@ export function createTestUser(
 export function createTestWidgetHostProps(options: {
     surface?: WidgetHostProps['surface'];
     userId?: string;
+    omitUserId?: boolean;
     organizationId?: string;
     userSettings?: JsonObject;
     isCompact?: boolean;
@@ -370,7 +371,11 @@ export function createTestWidgetHostProps(options: {
         hostContext: {
             applicationName: 'MJExplorer',
             dashboardId: 'dash-issues-1',
-            ...(options.userId !== undefined ? { userId: options.userId } : { userId: TEST_USER_ID }),
+            ...(!options.omitUserId
+                ? options.userId !== undefined
+                    ? { userId: options.userId }
+                    : { userId: TEST_USER_ID }
+                : {}),
             ...(options.organizationId !== undefined ? { organizationId: options.organizationId } : {}),
             ...(options.isCompact !== undefined ? { isCompact: options.isCompact } : {}),
         },

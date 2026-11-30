@@ -14,6 +14,7 @@ import {
     ISSUES_ENTITY_NAME,
     ISSUE_WIDGET_FIELDS,
     PEOPLE_ENTITY_NAME,
+    ResolveIssuesWidgetScope,
     type IssueWidgetRow,
 } from './issues-widget-shared';
 import {
@@ -218,5 +219,50 @@ describe('IssuesMyAssignedWidgetComponent', () => {
         );
         expect(fixture.componentInstance.EmptyReason).toBe('error');
         expect(fixture.componentInstance.VisibleIssues).toHaveLength(0);
+    });
+
+    it('fails closed with zero RunView calls when hostContext.userId diverges from CurrentUser.ID', async () => {
+        const provider = new StubIssuesWidgetProvider(async () => createIssueRowsResult(ASSIGNED_FIXTURE_ROWS));
+        provider.SetTestCurrentUser(createTestUser(provider, { id: TEST_USER_ID }));
+
+        const divergentHostProps = createTestWidgetHostProps({
+            surface: 'dashboard',
+            userId: OTHER_USER_ID,
+        });
+        expect(ResolveIssuesWidgetScope(provider, divergentHostProps)).toBeNull();
+
+        const fixture = mountWidget(provider, divergentHostProps);
+        await flushWidgetMicrotasks();
+        fixture.detectChanges();
+
+        expect(provider.runViewCalls).toHaveLength(0);
+        expect(fixture.componentInstance.VisibleIssues).toHaveLength(0);
+        expect(fixture.componentInstance.EmptyReason).toBe('no-scope');
+        expect(fixture.nativeElement.querySelector('[data-testid="my-assigned-empty"]')).not.toBeNull();
+    });
+
+    it('resolves scope to CurrentUser.ID when hostContext.userId is omitted or matches case-insensitively', async () => {
+        const provider = new StubIssuesWidgetProvider(async () => createIssueRowsResult(ASSIGNED_FIXTURE_ROWS));
+        provider.SetTestCurrentUser(createTestUser(provider, { id: TEST_USER_ID }));
+
+        const omittedScope = ResolveIssuesWidgetScope(
+            provider,
+            createTestWidgetHostProps({ surface: 'dashboard', omitUserId: true }),
+        );
+        expect(omittedScope?.userId).toBe(TEST_USER_ID);
+
+        const upperMatchProps = createTestWidgetHostProps({
+            surface: 'dashboard',
+            userId: TEST_USER_ID.toUpperCase(),
+        });
+        const upperScope = ResolveIssuesWidgetScope(provider, upperMatchProps);
+        expect(upperScope?.userId).toBe(TEST_USER_ID);
+
+        const fixture = mountWidget(provider, upperMatchProps);
+        await flushWidgetMicrotasks();
+        fixture.detectChanges();
+
+        expect(provider.runViewCalls).toHaveLength(1);
+        expect(fixture.componentInstance.VisibleIssues.map((i) => i.IssueNumber)).toEqual(['APPELLATION-5']);
     });
 });

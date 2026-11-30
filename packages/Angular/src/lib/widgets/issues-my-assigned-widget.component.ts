@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, inject } from '@angular/core';
-import type { IMetadataProvider } from '@memberjunction/core';
+import type { IMetadataProvider, UserInfo } from '@memberjunction/core';
 import { EscapeSQLString, IsValidUUID, NormalizeUUID, RegisterClass, UUIDsEqual } from '@memberjunction/global';
 import type { JsonObject, WidgetSurface } from '@memberjunction/interactive-component-types';
 import { BaseDashboardPart } from '@memberjunction/ng-dashboard-viewer';
@@ -262,7 +262,7 @@ export class IssuesMyAssignedWidgetComponent extends BaseIssuesWidgetComponent {
                 rv,
                 provider,
                 scope.userId,
-                scope.currentUser.Email ?? '',
+                scope.currentUser,
             );
 
             if (requestId !== this.activeRequestId) {
@@ -341,10 +341,10 @@ export class IssuesMyAssignedWidgetComponent extends BaseIssuesWidgetComponent {
         rv: ReturnType<typeof CreateScopedRunView>,
         provider: IMetadataProvider,
         normalizedUserId: string,
-        currentUserEmail: string,
+        currentUser: UserInfo,
     ): Promise<string[]> {
         const ids: string[] = [normalizedUserId];
-        const trimmedEmail = currentUserEmail.trim().toLowerCase();
+        const trimmedEmail = (currentUser.Email ?? '').trim().toLowerCase();
 
         const hasPeopleEntity = Boolean(
             typeof provider.EntityByName === 'function' &&
@@ -361,7 +361,7 @@ export class IssuesMyAssignedWidgetComponent extends BaseIssuesWidgetComponent {
                     MaxRows: 5,
                     ResultType: 'simple',
                 },
-                provider.CurrentUser,
+                currentUser,
             );
             if (personResult?.Success && Array.isArray(personResult.Results)) {
                 for (const row of personResult.Results) {

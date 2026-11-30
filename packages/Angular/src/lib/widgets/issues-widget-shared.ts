@@ -6,7 +6,7 @@ import {
     RunView,
     type UserInfo,
 } from '@memberjunction/core';
-import { EscapeSQLString, IsValidUUID, NormalizeUUID } from '@memberjunction/global';
+import { EscapeSQLString, IsValidUUID, NormalizeUUID, UUIDsEqual } from '@memberjunction/global';
 import type {
     JsonObject,
     JsonValue,
@@ -226,7 +226,8 @@ const SEVERITY_TONES: Readonly<Record<mjBizAppsIssuesIssueEntity['Severity'], Pr
  * Validates caller identity and explicit host scope fail-closed.
  * Returns `null` when `provider`, `CurrentUser`, `CurrentUser.ID`, or any explicitly
  * supplied scope field (`hostContext.userId`, `hostContext.organizationId`, or `appScope`)
- * is missing, blank, or invalid — preventing any unscoped `RunView` call.
+ * is missing, blank, invalid, or when `hostContext.userId` diverges from `CurrentUser.ID` —
+ * preventing any unscoped or mismatched-identity `RunView` call.
  */
 export function ResolveIssuesWidgetScope(
     provider: IMetadataProvider | null | undefined,
@@ -256,6 +257,9 @@ export function ResolveIssuesWidgetScope(
         if (!trimmedHostUserId || !IsValidUUID(trimmedHostUserId)) {
             return null;
         }
+        if (!UUIDsEqual(trimmedHostUserId, rawUserId)) {
+            return null;
+        }
     }
 
     let normalizedOrgId: string | null = null;
@@ -276,14 +280,9 @@ export function ResolveIssuesWidgetScope(
         return null;
     }
 
-    const effectiveUserId =
-        typeof explicitHostUserId === 'string' && explicitHostUserId.trim()
-            ? NormalizeUUID(explicitHostUserId.trim())
-            : NormalizeUUID(rawUserId);
-
     return {
         currentUser,
-        userId: effectiveUserId,
+        userId: NormalizeUUID(rawUserId),
         organizationId: normalizedOrgId,
         appScopeFilter: rawAppScope,
     };

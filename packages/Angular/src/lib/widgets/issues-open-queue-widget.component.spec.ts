@@ -207,6 +207,15 @@ describe('IssuesOpenQueueWidgetComponent', () => {
         fixtureBadHostScope.detectChanges();
         expect(provider.runViewCalls).toHaveLength(0);
         expect(fixtureBadHostScope.componentInstance.EmptyReason).toBe('no-scope');
+
+        const fixtureDivergentUser = mountWidget(
+            provider,
+            createTestWidgetHostProps({ userId: OTHER_USER_ID }),
+        );
+        await flushWidgetMicrotasks();
+        fixtureDivergentUser.detectChanges();
+        expect(provider.runViewCalls).toHaveLength(0);
+        expect(fixtureDivergentUser.componentInstance.EmptyReason).toBe('no-scope');
     });
 
     it('calls LogError naming the operation and renders error empty state when RunView fails', async () => {

@@ -25,7 +25,8 @@ Both widgets implement canonical `WidgetHostProps` and type surfaces against `WI
 
 ## 2. Fail-Closed Identity & Data Loading
 
-- `ResolveIssuesWidgetScope()` requires `provider.CurrentUser` with a valid UUID `ID` and validates any explicit `hostContext.userId`, `hostContext.organizationId`, and `appScope`. Unresolved scope renders an empty state with zero `RunView` calls.
+- `ResolveIssuesWidgetScope()` requires `provider.CurrentUser` with a valid UUID `ID`, enforces equality when `hostContext.userId` is provided, and validates `hostContext.organizationId` and `appScope`. Unresolved scope renders an empty state with zero `RunView` calls.
+- `CanReadEntityMetadata()` fails closed (`false`) whenever `provider.Entities` is unpopulated or lacks `CanRead` permission for the current user.
 - Queries use `RunView` with `ResultType: 'simple'` and explicit `Fields` (`ISSUE_WIDGET_FIELDS`).
 - Every failure calls `LogError` naming the operation (`IssuesOpenQueueWidget: load open queue failed` / `IssuesMyAssignedWidget: load assigned issues failed`).
 
