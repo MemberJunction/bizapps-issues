@@ -1,0 +1,119 @@
+import '@angular/compiler';
+import { TestBed } from '@angular/core/testing';
+import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
+import { Metadata, RunView, type RunViewParams, type RunViewResult } from '@memberjunction/core';
+import { MJGlobal } from '@memberjunction/global';
+import { BaseResourceComponent, NavigationService } from '@memberjunction/ng-shared';
+import { IssueEngineBase, type mjBizAppsIssuesIssueStatusEntity, type mjBizAppsIssuesIssueTypeEntity } from '@mj-biz-apps/issues-entities';
+import { Subject } from 'rxjs';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+    IssuesSectionResource,
+    IssueTriageSectionResource,
+    IssueTypesSectionResource,
+    LoadIssuesSectionResources,
+    MyIssuesSectionResource,
+} from './issues-sections.component';
+
+let testEnvInitialized = false;
+
+function ensureTestEnv(): void {
+    if (!testEnvInitialized) {
+        try {
+            TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
+        } catch {
+            // TestBed environment already initialized in this process
+        }
+        testEnvInitialized = true;
+    }
+}
+
+function stubBackendCalls(): void {
+    vi.spyOn(Metadata.prototype, 'CurrentUser', 'get').mockReturnValue(undefined as never);
+    vi.spyOn(IssueEngineBase.Instance, 'Config').mockResolvedValue(undefined);
+    vi.spyOn(IssueEngineBase.Instance, 'OrderedStatuses', 'get').mockReturnValue([] as mjBizAppsIssuesIssueStatusEntity[]);
+    vi.spyOn(IssueEngineBase.Instance, 'IssueTypes', 'get').mockReturnValue([] as mjBizAppsIssuesIssueTypeEntity[]);
+    vi.spyOn(RunView.prototype, 'RunView').mockImplementation(async (_params: RunViewParams): Promise<RunViewResult<Record<string, never>>> => ({
+        Success: true,
+        Results: [],
+        TotalRowCount: 0,
+        RowCount: 0,
+        ExecutionTime: 1,
+        ErrorMessage: '',
+        UserView: null as never,
+    }));
+}
+
+describe('IssuesSectionResources', () => {
+    beforeAll(() => {
+        ensureTestEnv();
+        LoadIssuesSectionResources();
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        TestBed.resetTestingModule();
+    });
+
+    it('registers all four section resources with MJGlobal ClassFactory under BaseResourceComponent', () => {
+        const expectedKeys = [
+            { key: 'IssuesSectionResource', ctor: IssuesSectionResource },
+            { key: 'MyIssuesSectionResource', ctor: MyIssuesSectionResource },
+            { key: 'IssueTriageSectionResource', ctor: IssueTriageSectionResource },
+            { key: 'IssueTypesSectionResource', ctor: IssueTypesSectionResource },
+        ] as const;
+
+        for (const entry of expectedKeys) {
+            const reg = MJGlobal.Instance.ClassFactory.GetRegistration(BaseResourceComponent, entry.key);
+            expect(reg).toBeDefined();
+            expect(reg?.SubClass).toBe(entry.ctor);
+        }
+    });
+
+    it('composes each section inside <mj-page-layout> and bare/frameless/no-padding <mj-surface> and calls NotifyLoadComplete()', async () => {
+        stubBackendCalls();
+
+        const cases = [
+            { component: IssuesSectionResource, childSelector: 'bizapps-issues-dashboard-page' },
+            { component: MyIssuesSectionResource, childSelector: 'bizapps-my-issues-page' },
+            { component: IssueTriageSectionResource, childSelector: 'bizapps-issue-triage-page' },
+            { component: IssueTypesSectionResource, childSelector: 'bizapps-issue-types-page' },
+        ] as const;
+
+        for (const item of cases) {
+            await TestBed.configureTestingModule({
+                imports: [item.component],
+                providers: [
+                    {
+                        provide: NavigationService,
+                        useValue: {
+                            OpenEntityRecord: vi.fn(),
+                            QueryParamChanged$: new Subject(),
+                            IsTabShowingResource: vi.fn().mockReturnValue(true),
+                        },
+                    },
+                ],
+            }).compileComponents();
+
+            const notifySpy = vi.spyOn(BaseResourceComponent.prototype, 'NotifyLoadComplete');
+            const fixture = TestBed.createComponent(item.component);
+            fixture.detectChanges();
+
+            expect(notifySpy).toHaveBeenCalledTimes(1);
+            notifySpy.mockRestore();
+
+            const host = fixture.nativeElement as HTMLElement;
+            const layout = host.querySelector('mj-page-layout');
+            expect(layout).not.toBeNull();
+
+            const surface = layout?.querySelector(':scope > mj-surface');
+            expect(surface).not.toBeNull();
+            expect(surface?.classList.contains('mj-surface-bare')).toBe(true);
+            expect(surface?.classList.contains('mj-surface-frameless')).toBe(true);
+            expect(surface?.getAttribute('Padding')).toBe('none');
+            expect(surface?.querySelector(item.childSelector)).not.toBeNull();
+
+            TestBed.resetTestingModule();
+        }
+    });
+});
