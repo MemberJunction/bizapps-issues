@@ -23,7 +23,7 @@ The Issues dashboard pages and section resources adopt the shared standalone pri
 
 - **Frameless Page Wrappers**: Hero and KPI regions use `<mj-surface Level="bare" [Frameless]="true" Padding="none">` to avoid redundant outer card chrome and layout drift.
 - **Semantic `--mj-*` Design Tokens**: Component stylesheets rely exclusively on `--mj-*` CSS custom properties (`--mj-bg-surface-*`, `--mj-text-*`, `--mj-border-*`, `--mj-status-*`, `--mj-brand-*`, `--mj-space-*`, `--mj-radius-*`) with zero raw hex/rgb/hsl color literals.
-- **Icons & Change Detection**: Vector icons use `<mj-icon>` with built-in slugs and `fa-solid fa-*` FontAwesome classes only; all components use `ChangeDetectionStrategy.OnPush` and Angular `@if` / `@for` control flow.
+- **Icons & Change Detection**: Vector icons use `<mj-icon>` for built-in Wave-1 slugs (`activity`, `alert-triangle`, `arrow-up`, `check`, `circle`, `info`, `user`) and `fa-solid fa-*` FontAwesome classes where a glyph is not yet in Wave-1 `@memberjunction/ui-primitives-core` (e.g., `fa-magnifying-glass`, `fa-columns`, `fa-list`, `fa-plus`); all components use `ChangeDetectionStrategy.OnPush` and Angular `@if` / `@for` control flow.
 
 ## Build & Test
 

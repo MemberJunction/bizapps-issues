@@ -362,6 +362,7 @@ const DASHBOARD_CSS = `
             <!-- 2. Search & Filter Bar -->
             <div class="mji-filters-row">
                 <div class="mji-search-box">
+                    <!-- Keep fa-solid fa-magnifying-glass: ui-primitives-core Wave-1 mj-icon does not ship a search/magnifying-glass glyph (falls back to circle). -->
                     <i class="fa-solid fa-magnifying-glass mji-search-icon" aria-hidden="true"></i>
                     <input
                         class="mji-search-input"
