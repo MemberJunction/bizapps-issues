@@ -25,6 +25,7 @@ import {
 } from '../shared/issue-query-types';
 import {
     ComputeIssueKPIs,
+    IsIssueRowOpen,
     MapIssuePriorityToTone,
     MapIssueSeverityToTone,
     MapIssueStatusLabel,
@@ -374,7 +375,7 @@ export class MyIssuesPageComponent implements OnInit {
                 const counts = ComputeIssueKPIs(items);
 
                 this.ReportedIssues = items;
-                this.OpenIssues = items.filter((i) => !i.ResolvedAt);
+                this.OpenIssues = items.filter(IsIssueRowOpen);
                 this.ReportedCount = counts.Total;
                 this.OpenCount = counts.Open;
                 this.ResolvedCount = counts.Resolved;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     ComputeIssueKPIs,
+    IsIssueRowOpen,
     MapIssuePriorityToTone,
     MapIssueSeverityToTone,
     MapIssueStatusLabel,
@@ -229,6 +230,28 @@ describe('issues-presentation helpers', () => {
             expect(counts.Open).toBe(2);
             expect(counts.AssignedToMe).toBe(1);
             expect(counts.Unassigned).toBe(1);
+        });
+    });
+
+    describe('IsIssueRowOpen', () => {
+        it('excludes Resolved, Closed, and Won\'t Fix rows even without a ResolvedAt timestamp and matches ComputeIssueKPIs().Open', () => {
+            const rows: IssuePresentationRow[] = [
+                { ID: 'open-1', StatusName: 'New', ResolvedAt: null },
+                { ID: 'open-2', StatusName: 'In Progress', ResolvedAt: null },
+                { ID: 'open-3', StatusName: 'Waiting on Reporter', ResolvedAt: null },
+                { ID: 'closed-no-ts', StatusName: 'Closed', ResolvedAt: null },
+                { ID: 'wont-fix-no-ts', StatusName: "Won't Fix", ResolvedAt: null },
+                { ID: 'wont-fix-code', StatusName: 'wont_fix', ResolvedAt: null },
+                { ID: 'resolved-no-ts', StatusName: 'Resolved', ResolvedAt: null },
+                { ID: 'resolved-with-ts', StatusName: 'Triaged', ResolvedAt: new Date('2026-11-28T10:00:00Z') },
+                { ID: 'closed-with-ts', StatusName: 'Triaged', ClosedAt: new Date('2026-11-29T10:00:00Z') },
+            ];
+
+            const openRows = rows.filter(IsIssueRowOpen);
+            const kpis = ComputeIssueKPIs(rows);
+
+            expect(openRows.map((r) => r.ID)).toEqual(['open-1', 'open-2', 'open-3']);
+            expect(openRows.length).toBe(kpis.Open);
         });
     });
 });

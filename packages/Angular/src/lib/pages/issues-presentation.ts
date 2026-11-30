@@ -162,6 +162,33 @@ export function MapIssuePriorityToTone(
     return LEVEL_TO_TONE[key] ?? 'neutral';
 }
 
+interface IssueRowLifecycle {
+    StatusKey: string;
+    IsClosed: boolean;
+    IsResolved: boolean;
+    IsOpen: boolean;
+}
+
+function classifyIssueRow(row: IssuePresentationRow): IssueRowLifecycle {
+    const statusKey = normalizeKey(row.Status ?? row.StatusName);
+    const isClosed = Boolean(row.ClosedAt) || isClosedStatusKey(statusKey);
+    const isResolved = Boolean(row.ResolvedAt) || statusKey === 'resolved';
+    return {
+        StatusKey: statusKey,
+        IsClosed: isClosed,
+        IsResolved: isResolved,
+        IsOpen: !isResolved && !isClosed,
+    };
+}
+
+/**
+ * Returns `true` when an issue row is neither resolved nor in a terminal closed status
+ * (`Resolved`, `Closed`, `Won't Fix`), matching `ComputeIssueKPIs().Open` semantics.
+ */
+export function IsIssueRowOpen(row: IssuePresentationRow): boolean {
+    return classifyIssueRow(row).IsOpen;
+}
+
 /**
  * Computes deterministic issue KPI counts (`Open`, `Unassigned`, `AssignedToMe`, `Resolved`, etc.)
  * from `RunView` simple rows or card items.
@@ -184,10 +211,8 @@ export function ComputeIssueKPIs(
     };
 
     for (const row of rows) {
-        const statusKey = normalizeKey(row.Status ?? row.StatusName);
-        const isClosed = Boolean(row.ClosedAt) || isClosedStatusKey(statusKey);
-        const isResolved = Boolean(row.ResolvedAt) || statusKey === 'resolved';
-        const isOpen = !isResolved && !isClosed;
+        const { StatusKey: statusKey, IsClosed: isClosed, IsResolved: isResolved, IsOpen: isOpen } =
+            classifyIssueRow(row);
 
         if (isResolved) {
             counts.Resolved++;
