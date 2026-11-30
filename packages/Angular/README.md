@@ -20,7 +20,7 @@ The Issues dashboard pages (`issues-dashboard.page.ts`, `issue-triage.page.ts`, 
 - **Rows & Semantic Badges**: Renders triage and personal issue queues using interactive `<mj-row>` items (`mjRowLeading`, `mjRowContent`, `mjRowTrailing`), `<mj-icon>` glyphs, and `<mj-badge>` pills for severity, priority, and lifecycle status.
 - **Design Tokens**: Styled exclusively with semantic `--mj-*` CSS custom properties (`--mj-bg-surface-sunken`, `--mj-text-primary`, `--mj-brand-primary`, `--mj-status-*`, `--mj-space-*`, `--mj-radius-*`), with zero hardcoded color literals or decorative divider borders.
 - **Pure Presentation Helpers**: [`src/lib/pages/issues-presentation.helpers.ts`](src/lib/pages/issues-presentation.helpers.ts) centralizes status/severity/priority-to-tone mapping (falling back to `'neutral'` for blank or unrecognized values), canonical label formatting, and single-pass KPI computation over `RunView` (`ResultType: 'simple'`) rows.
-- **Angular Peer Alignment**: Declares `@memberjunction/ui-primitives-core` as a caret peer (`^6.3.0-edge.1`) and uses caret `@angular/*` `devDependencies` (`^21.1.3`) so workspace installs resolve a single `@angular/core` instance during `ngc` template type-checking.
+- **Angular Peer Alignment**: Declares `@memberjunction/ui-primitives-core` (`^6.3.0-edge.1`) and `@angular/*` (`^21.1.3`) as caret `peerDependencies` while keeping exact `21.1.3` `@angular/*` `devDependencies` anchors per the family-wide Angular pinning model.
 
 ## Build & Test
 
