@@ -20,8 +20,8 @@ import {
     GetSeverityBadgeTone,
     GetSeverityIconName,
     GetStatusBadgeTone,
-    IssuesDashboardPageComponent,
-} from './issues-dashboard.page.js';
+} from '../shared/issue-badge-helpers.js';
+import { IssuesDashboardPageComponent } from './issues-dashboard.page.js';
 
 const CURRENT_DIR = dirname(fileURLToPath(import.meta.url));
 const SOURCE_PATH = resolve(CURRENT_DIR, 'issues-dashboard.page.ts');
@@ -63,25 +63,34 @@ describe('IssuesDashboardPageComponent — MJ UI Primitives adoption', () => {
         vi.restoreAllMocks();
     });
 
-    it('declares @memberjunction/ui-primitives-core and @memberjunction/ng-dashboard-viewer at ^6.3.0-edge.1 and relaxes @angular/* devDependencies', () => {
+    it('declares @memberjunction/ui-primitives-core at ^6.3.0-edge.1, omits unused @memberjunction/ng-dashboard-viewer, and pins @angular/* devDependencies to 21.1.3', () => {
         const pkg = JSON.parse(readFileSync(PKG_JSON_PATH, 'utf8')) as {
             peerDependencies?: Record<string, string>;
             devDependencies?: Record<string, string>;
         };
         expect(pkg.peerDependencies?.['@memberjunction/ui-primitives-core']).toBe('^6.3.0-edge.1');
-        expect(pkg.peerDependencies?.['@memberjunction/ng-dashboard-viewer']).toBe('^6.3.0-edge.1');
         expect(pkg.devDependencies?.['@memberjunction/ui-primitives-core']).toBe('^6.3.0-edge.1');
-        expect(pkg.devDependencies?.['@memberjunction/ng-dashboard-viewer']).toBe('^6.3.0-edge.1');
+        expect(pkg.peerDependencies?.['@memberjunction/ng-dashboard-viewer']).toBeUndefined();
+        expect(pkg.devDependencies?.['@memberjunction/ng-dashboard-viewer']).toBeUndefined();
 
         for (const [name, version] of Object.entries(pkg.devDependencies ?? {})) {
             if (name.startsWith('@angular/')) {
-                expect(version, `${name} devDependency must be relaxed to ^21.1.3`).toBe('^21.1.3');
+                expect(version, `${name} devDependency must be pinned to 21.1.3`).toBe('21.1.3');
+            }
+        }
+        for (const [name, version] of Object.entries(pkg.peerDependencies ?? {})) {
+            if (name.startsWith('@angular/')) {
+                expect(version, `${name} peerDependency must remain caret ^21.1.3`).toBe('^21.1.3');
             }
         }
 
         const publicApi = readFileSync(PUBLIC_API_PATH, 'utf8');
         expect(publicApi).not.toContain('@memberjunction/ui-primitives-core');
         expect(publicApi).not.toContain('@memberjunction/ng-dashboard-viewer');
+
+        const source = readFileSync(SOURCE_PATH, 'utf8');
+        expect(source).toContain("from '../shared/issue-badge-helpers'");
+        expect(source).not.toMatch(/export\s+function\s+(GetSeverityBadgeTone|GetStatusBadgeTone|GetSeverityIconName|FormatIssueDate)\b/);
     });
 
     it('composes all 6 MJ UI Primitives with bare/frameless/no-padding wrappers and zero outer card wrapper', () => {

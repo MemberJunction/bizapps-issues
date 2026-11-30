@@ -82,8 +82,10 @@ describe('MyIssuesPageComponent — MJ UI Primitives adoption', () => {
         expect(interactiveRow.AriaRole).toBe('button');
     });
 
-    it('enforces pure --mj-* CSS tokens and strict TypeScript hygiene', () => {
+    it('enforces pure --mj-* CSS tokens, shared helper imports, and strict TypeScript hygiene', () => {
         const source = readFileSync(SOURCE_PATH, 'utf8');
+        expect(source).toContain("from '../shared/issue-badge-helpers'");
+        expect(source).not.toContain("from './issues-dashboard.page'");
         expect(source).toContain('var(--mj-');
         expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
         expect(source).not.toMatch(/\brgba?\s*\(/i);
