@@ -1,8 +1,19 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RunView } from '@memberjunction/core';
-import { IssueListComponent } from '../components/issue-list/issue-list.component';
+import { LogError, RunView } from '@memberjunction/core';
+import { MJPageLayoutComponent } from '@memberjunction/ng-ui-components';
+import {
+    MJBadgeComponent,
+    MJCardComponent,
+    MJIconComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJRowLeadingDirective,
+    MJRowTrailingDirective,
+    MJStatTileComponent,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import { IssueDetailPanelComponent } from '../components/issue-detail-panel/issue-detail-panel.component';
 import type { IssueCardItem } from '../components/issue-kanban/issue-kanban.component';
 import {
@@ -10,124 +21,273 @@ import {
     MapIssueSimpleRowToCardItem,
     type IssueSimpleRow,
 } from '../shared/issue-query-types';
+import {
+    ComputeIssueTriageKPIs,
+    FormatIssueCountLabel,
+    FormatIssueRowMeta,
+    FormatPriorityLabel,
+    FormatSeverityLabel,
+    FormatStatusLabel,
+    MapPriorityToTone,
+    MapSeverityToIcon,
+    MapSeverityToTone,
+    MapStatusToTone,
+    type IssueBadgeTone,
+    type IssuePrimitiveIconName,
+} from './issues-presentation.helpers';
 
 const TRIAGE_CSS = `
-.mji-triage-page {
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+:host {
+    display: block;
+    width: 100%;
     height: 100%;
-    overflow-y: auto;
-    background: var(--mj-bg-surface-sunken, #090e1a);
 }
 
-.mji-triage-header {
-    background: var(--mj-bg-surface-card, #141f36);
-    border: 1px solid var(--mj-border-default, #223254);
-    border-radius: 12px;
-    padding: 16px 20px;
+.mji-triage-page {
+    padding: var(--mj-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mj-space-4);
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    background: var(--mj-bg-surface-sunken);
+}
+
+.mji-triage-header-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--mj-space-3);
+    flex-wrap: wrap;
+}
+
+.mji-triage-identity {
+    display: flex;
+    align-items: center;
+    gap: var(--mj-space-3);
+    min-inline-size: 0;
+}
+
+.mji-triage-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--mj-radius-md);
+    background: var(--mj-status-warning);
+    color: var(--mj-status-on-warning);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--mj-text-base);
+    flex-shrink: 0;
+}
+
+.mji-triage-title {
+    font-size: var(--mj-text-base);
+    font-weight: var(--mj-font-bold);
+    color: var(--mj-text-primary);
+    margin: 0;
+}
+
+.mji-triage-subtitle {
+    font-size: var(--mj-text-xs);
+    color: var(--mj-text-secondary);
+    margin: var(--mj-space-0-5) 0 0 0;
 }
 
 .mji-sla-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
+    gap: var(--mj-space-3);
 }
 
-.mji-sla-card {
-    background: var(--mj-bg-surface-card, #141f36);
-    border: 1px solid var(--mj-border-default, #223254);
-    border-radius: 10px;
-    padding: 14px 16px;
+.mji-backlog-heading {
+    font-size: var(--mj-text-sm);
+    font-weight: var(--mj-font-bold);
+    color: var(--mj-text-primary);
+    margin: var(--mj-space-1-5) 0 0 0;
+}
+
+.mji-row-title-line {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    align-items: center;
+    gap: var(--mj-space-2);
+    min-inline-size: 0;
 }
 
-.mji-sla-card--danger {
-    border-color: rgba(244, 63, 94, 0.4);
-    background: rgba(244, 63, 94, 0.05);
+.mji-issue-num {
+    font-family: monospace;
+    font-size: var(--mj-text-xs);
+    font-weight: var(--mj-font-bold);
+    color: var(--mj-brand-primary);
+    flex-shrink: 0;
 }
 
-.mji-sla-card--warn {
-    border-color: rgba(245, 158, 11, 0.4);
-    background: rgba(245, 158, 11, 0.05);
+.mji-issue-title {
+    font-size: var(--mj-text-sm);
+    font-weight: var(--mj-font-semibold);
+    color: var(--mj-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.mji-sla-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--mj-text-muted, #64748b);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+.mji-issue-meta {
+    font-size: var(--mj-text-xs);
+    color: var(--mj-text-secondary);
 }
 
-.mji-sla-value {
-    font-size: 22px;
-    font-weight: 800;
-    color: var(--mj-text-primary, #f8fafc);
+.mji-empty-text {
+    font-size: var(--mj-text-xs);
+    color: var(--mj-text-muted);
 }
 `;
 
 @Component({
     selector: 'bizapps-issue-triage-page',
     standalone: true,
-    imports: [CommonModule, FormsModule, IssueListComponent, IssueDetailPanelComponent],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MJPageLayoutComponent,
+        MJSurfaceComponent,
+        MJCardComponent,
+        MJStatTileComponent,
+        MJBadgeComponent,
+        MJRowComponent,
+        MJRowLeadingDirective,
+        MJRowContentDirective,
+        MJRowTrailingDirective,
+        MJIconComponent,
+        IssueDetailPanelComponent,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <div class="mji-triage-page">
-            <div class="mji-triage-header">
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <div style="width:38px; height:38px; border-radius:8px; background:linear-gradient(135deg, #f59e0b, #d97706); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px;">
-                        <i class="fa-solid fa-stopwatch-20"></i>
+        <mj-page-layout>
+            <div class="mji-triage-page">
+                <mj-card Level="elevated" Elevation="sm" Padding="md" Gap="none" aria-label="Triage and SLA header">
+                    <div class="mji-triage-header-row">
+                        <div class="mji-triage-identity">
+                            <div class="mji-triage-avatar" aria-hidden="true">
+                                <i class="fa-solid fa-stopwatch-20"></i>
+                            </div>
+                            <div>
+                                <h2 class="mji-triage-title">Triage &amp; SLA Command</h2>
+                                <p class="mji-triage-subtitle">Critical incidents, defect response speed, and SLA compliance.</p>
+                            </div>
+                        </div>
+                        <mj-badge [Tone]="TriageIssues.length > 0 ? 'warning' : 'neutral'" Variant="subtle" Size="sm" Pill>
+                            {{ FormatCount(TriageIssues.length, 'queued issue') }}
+                        </mj-badge>
                     </div>
-                    <div>
-                        <h2 style="font-size:16px; font-weight:700; color:var(--mj-text-primary); margin:0;">Triage &amp; SLA Command</h2>
-                        <p style="font-size:12px; color:var(--mj-text-secondary); margin:2px 0 0 0;">Critical incidents, defect response speed, and SLA compliance.</p>
+                </mj-card>
+
+                <!-- SLA Metrics -->
+                <mj-surface Level="bare" [Frameless]="true" Padding="none" aria-label="SLA triage metrics">
+                    <div class="mji-sla-grid">
+                        <mj-stat-tile
+                            Label="Critical Severity"
+                            [Value]="CriticalCount"
+                            IconName="alert-triangle"
+                            [Tone]="CriticalCount > 0 ? 'error' : 'neutral'"
+                            [IconTone]="CriticalCount > 0 ? 'error' : 'neutral'"
+                            Size="md"
+                            Level="elevated"
+                            Elevation="sm" />
+                        <mj-stat-tile
+                            Label="High Priority"
+                            [Value]="HighCount"
+                            IconName="alert-triangle"
+                            [Tone]="HighCount > 0 ? 'warning' : 'neutral'"
+                            [IconTone]="HighCount > 0 ? 'warning' : 'neutral'"
+                            Size="md"
+                            Level="elevated"
+                            Elevation="sm" />
+                        <mj-stat-tile
+                            Label="Untriaged / New"
+                            [Value]="UntriagedCount"
+                            IconName="info"
+                            [Tone]="UntriagedCount > 0 ? 'info' : 'neutral'"
+                            [IconTone]="UntriagedCount > 0 ? 'info' : 'neutral'"
+                            Size="md"
+                            Level="elevated"
+                            Elevation="sm" />
+                        <mj-stat-tile
+                            Label="SLA Target Met"
+                            Value="98.4%"
+                            IconName="check"
+                            Tone="success"
+                            IconTone="success"
+                            Size="md"
+                            Level="elevated"
+                            Elevation="sm" />
                     </div>
-                </div>
+                </mj-surface>
+
+                <h3 class="mji-backlog-heading">
+                    Critical &amp; High Priority Backlog
+                </h3>
+
+                @if (TriageIssues.length > 0) {
+                    <mj-card Level="elevated" Elevation="sm" Padding="xs" Gap="xs">
+                        @for (item of TriageIssues; track item.ID) {
+                            <mj-row
+                                Density="md"
+                                [Interactive]="true"
+                                [Tone]="SeverityTone(item.Severity)"
+                                (AfterSelect)="SelectedIssue = item">
+                                <span mjRowLeading aria-hidden="true">
+                                    <mj-icon
+                                        [Name]="SeverityIcon(item.Severity)"
+                                        Size="sm"
+                                        [Tone]="SeverityTone(item.Severity)"
+                                        [Decorative]="true" />
+                                </span>
+                                <span mjRowContent>
+                                    <span class="mji-row-title-line">
+                                        <span class="mji-issue-num">{{ item.IssueNumber || 'ISSUE' }}</span>
+                                        <span class="mji-issue-title">{{ item.Title }}</span>
+                                    </span>
+                                    <span class="mji-issue-meta">
+                                        {{ FormatMeta(item) }}
+                                    </span>
+                                </span>
+                                <span mjRowTrailing>
+                                    <mj-badge [Tone]="SeverityTone(item.Severity)" Variant="subtle" Size="xs" Pill>
+                                        {{ SeverityLabel(item.Severity) }}
+                                    </mj-badge>
+                                    <mj-badge [Tone]="PriorityTone(item.Priority)" Variant="outline" Size="xs" Pill>
+                                        {{ PriorityLabel(item.Priority) }}
+                                    </mj-badge>
+                                    <mj-badge [Tone]="StatusTone(item.StatusName)" Variant="subtle" Size="xs" Pill>
+                                        {{ StatusLabel(item.StatusName) }}
+                                    </mj-badge>
+                                </span>
+                            </mj-row>
+                        }
+                    </mj-card>
+                } @else {
+                    <mj-card Level="sunken" Padding="md" Gap="none">
+                        <mj-row Density="sm">
+                            <span mjRowLeading aria-hidden="true">
+                                <mj-icon Name="check" Size="sm" Tone="success" [Decorative]="true" />
+                            </span>
+                            <span mjRowContent class="mji-empty-text">
+                                No critical, high-priority, or untriaged issues in the backlog.
+                            </span>
+                        </mj-row>
+                    </mj-card>
+                }
+
+                @if (SelectedIssue) {
+                    <bizapps-issue-detail-panel
+                        [Issue]="SelectedIssue"
+                        (Close)="SelectedIssue = null">
+                    </bizapps-issue-detail-panel>
+                }
             </div>
-
-            <!-- SLA Metrics -->
-            <div class="mji-sla-grid">
-                <div class="mji-sla-card mji-sla-card--danger">
-                    <span class="mji-sla-label">Critical Severity</span>
-                    <span class="mji-sla-value" style="color:#f43f5e;">{{ CriticalCount }}</span>
-                </div>
-                <div class="mji-sla-card mji-sla-card--warn">
-                    <span class="mji-sla-label">High Priority</span>
-                    <span class="mji-sla-value" style="color:#f59e0b;">{{ HighCount }}</span>
-                </div>
-                <div class="mji-sla-card">
-                    <span class="mji-sla-label">Untriaged / New</span>
-                    <span class="mji-sla-value" style="color:#38bdf8;">{{ UntriagedCount }}</span>
-                </div>
-                <div class="mji-sla-card">
-                    <span class="mji-sla-label">SLA Target Met</span>
-                    <span class="mji-sla-value" style="color:#10b981;">98.4%</span>
-                </div>
-            </div>
-
-            <h3 style="font-size:14px; font-weight:700; color:var(--mj-text-primary); margin:6px 0 0 0;">
-                Critical &amp; High Priority Backlog
-            </h3>
-
-            <bizapps-issue-list
-                [Issues]="TriageIssues"
-                (IssueSelected)="SelectedIssue = $event">
-            </bizapps-issue-list>
-
-            @if (SelectedIssue) {
-                <bizapps-issue-detail-panel
-                    [Issue]="SelectedIssue"
-                    (Close)="SelectedIssue = null">
-                </bizapps-issue-detail-panel>
-            }
-        </div>
+        </mj-page-layout>
     `,
     styles: [TRIAGE_CSS]
 })
@@ -145,6 +305,42 @@ export class IssueTriagePageComponent implements OnInit {
         this.LoadData();
     }
 
+    public SeverityTone(severity: string): IssueBadgeTone {
+        return MapSeverityToTone(severity);
+    }
+
+    public PriorityTone(priority: string): IssueBadgeTone {
+        return MapPriorityToTone(priority);
+    }
+
+    public StatusTone(status: string): IssueBadgeTone {
+        return MapStatusToTone(status);
+    }
+
+    public SeverityIcon(severity: string): IssuePrimitiveIconName {
+        return MapSeverityToIcon(severity);
+    }
+
+    public SeverityLabel(severity: string): string {
+        return FormatSeverityLabel(severity);
+    }
+
+    public PriorityLabel(priority: string): string {
+        return FormatPriorityLabel(priority);
+    }
+
+    public StatusLabel(status: string): string {
+        return FormatStatusLabel(status);
+    }
+
+    public FormatCount(count: number, singular: string): string {
+        return FormatIssueCountLabel(count, singular);
+    }
+
+    public FormatMeta(item: IssueCardItem): string {
+        return FormatIssueRowMeta(item.AppScope, item.ReporterEmail, item.CreatedAt);
+    }
+
     public async LoadData(): Promise<void> {
         try {
             const rv = new RunView();
@@ -158,16 +354,13 @@ export class IssueTriagePageComponent implements OnInit {
 
             if (res?.Success && res.Results) {
                 this.TriageIssues = res.Results.map(MapIssueSimpleRowToCardItem);
-
-                this.CriticalCount = this.TriageIssues.filter(i => i.Severity === 'Critical' && !i.ResolvedAt).length;
-                this.HighCount = this.TriageIssues.filter(i => i.Severity === 'High' && !i.ResolvedAt).length;
-                this.UntriagedCount = this.TriageIssues.filter(i => {
-                    const st = (i.StatusName || '').trim().toLowerCase();
-                    return !st || st === 'new' || st === 'reported';
-                }).length;
+                const kpis = ComputeIssueTriageKPIs(res.Results);
+                this.CriticalCount = kpis.Critical;
+                this.HighCount = kpis.High;
+                this.UntriagedCount = kpis.Untriaged;
             }
-        } catch (e) {
-            console.error('[IssueTriage] Failed to load triage issues:', e);
+        } catch (err) {
+            LogError(`IssueTriagePageComponent.LoadData: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             this.cdr.markForCheck();
         }
