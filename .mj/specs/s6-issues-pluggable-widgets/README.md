@@ -27,7 +27,7 @@ Both widgets implement canonical `WidgetHostProps` and type surfaces against `WI
 
 - `ResolveIssuesWidgetScope()` requires `provider.CurrentUser` with a valid UUID `ID`, enforces equality when `hostContext.userId` is provided, and validates `hostContext.organizationId` and `appScope`. Unresolved scope renders an empty state with zero `RunView` calls.
 - `CanReadEntityMetadata()` fails closed (`false`) whenever `provider.Entities` is unpopulated or lacks `CanRead` permission for the current user.
-- Queries use `RunView` with `ResultType: 'simple'` and explicit `Fields` (`ISSUE_WIDGET_FIELDS`).
+- Queries use batched `RunViews` with `ResultType: 'simple'` and explicit `Fields` (`ISSUE_WIDGET_FIELDS`) prioritizing urgent (`Critical` / `High`) rows alongside recent fallback rows, plus unbounded `ResultType: 'count_only'` queries for exact badge totals (`TotalOpenCount`/`CriticalCount`/`HighCount` and `TotalAssignedCount`/`OpenAssignedCount`/`UrgentCount`).
 - Every failure calls `LogError` naming the operation (`IssuesOpenQueueWidget: load open queue failed` / `IssuesMyAssignedWidget: load assigned issues failed`).
 
 ## 3. UI Primitives & Tokens
