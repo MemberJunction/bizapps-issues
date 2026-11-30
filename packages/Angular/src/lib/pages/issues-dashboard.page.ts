@@ -51,6 +51,8 @@ const DASHBOARD_CSS = `
 
 .mji-header-card {
     --mj-card-radius: var(--mj-radius-lg);
+    padding: 14px 22px;
+    gap: 12px;
 }
 
 .mji-header-top {
@@ -147,7 +149,7 @@ const DASHBOARD_CSS = `
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     gap: 12px;
-    padding-top: 14px;
+    padding-top: 11px;
     border-top: 1px solid var(--mj-border-subtle);
 }
 
@@ -156,8 +158,15 @@ const DASHBOARD_CSS = `
     --mj-stat-tile-border: transparent;
     --mj-stat-tile-shadow: none;
     --mj-stat-tile-padding: 0;
-    --mj-stat-tile-gap: 4px;
+    --mj-stat-tile-gap: 8px;
     --mj-metric-value-size: 18px;
+    --_mj-metric-min-height: 0px;
+    --_mj-metric-gap: 2px;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    gap: 8px;
+    min-height: 0;
 }
 
 .mji-filters-row {
