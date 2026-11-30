@@ -363,7 +363,7 @@ const DASHBOARD_CSS = `
             <!-- 2. Search & Filter Bar -->
             <div class="mji-filters-row">
                 <div class="mji-search-box">
-                    <mj-icon class="mji-search-icon" Name="info" Size="xs" Tone="neutral" [Decorative]="true" />
+                    <i class="fa-solid fa-magnifying-glass mji-search-icon" aria-hidden="true"></i>
                     <input
                         class="mji-search-input"
                         [(ngModel)]="SearchTerm"

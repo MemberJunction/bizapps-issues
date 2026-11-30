@@ -178,6 +178,10 @@ describe('IssuesDashboardPageComponent primitives adoption', () => {
         const icons = el.querySelectorAll('mj-icon');
         expect(icons.length).toBeGreaterThanOrEqual(3);
 
+        const searchIcon = el.querySelector('.mji-search-box i.fa-solid.fa-magnifying-glass.mji-search-icon');
+        expect(searchIcon).not.toBeNull();
+        expect(el.querySelector('.mji-search-box mj-icon')).toBeNull();
+
         expect(instance.KPIs).toEqual({
             TotalActive: 2,
             Critical: 1,
