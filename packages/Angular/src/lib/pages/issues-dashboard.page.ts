@@ -1,8 +1,22 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RunView, CompositeKey } from '@memberjunction/core';
+import { RunView } from '@memberjunction/core';
 import { NavigationService } from '@memberjunction/ng-shared';
+import {
+    MJBadgeComponent,
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJCardHeaderDirective,
+    MJIconComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJRowLeadingDirective,
+    MJRowTrailingDirective,
+    MJStatTileComponent,
+    MJSurfaceBodyDirective,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import {
     IssueEngineBase,
     type mjBizAppsIssuesIssueStatusEntity,
@@ -29,6 +43,12 @@ export interface IssueKPIs {
 }
 
 const DASHBOARD_CSS = `
+:host {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 .mji-dashboard {
     display: flex;
     flex-direction: column;
@@ -36,18 +56,13 @@ const DASHBOARD_CSS = `
     padding: 20px;
     height: 100%;
     overflow-y: auto;
-    background: var(--mj-bg-surface-sunken, #090e1a);
+    background: var(--mj-bg-surface-sunken);
     scrollbar-width: thin;
 }
 
 .mji-header-card {
-    background: var(--mj-bg-surface-card, #141f36);
-    border: 1px solid var(--mj-border-default, #223254);
-    border-radius: var(--mj-radius-lg, 14px);
+    border-radius: var(--mj-radius-lg);
     padding: 18px 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
 }
 
 .mji-header-top {
@@ -67,9 +82,10 @@ const DASHBOARD_CSS = `
 .mji-avatar {
     width: 44px;
     height: 44px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #f43f5e, #be123c);
-    color: #ffffff;
+    border-radius: var(--mj-radius-md);
+    background: var(--mj-tone-error-bg);
+    color: var(--mj-tone-error-text);
+    border: 1px solid var(--mj-tone-error-border);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -80,13 +96,13 @@ const DASHBOARD_CSS = `
 .mji-title {
     font-size: 18px;
     font-weight: 700;
-    color: var(--mj-text-primary, #f8fafc);
+    color: var(--mj-text-primary);
     margin: 0;
 }
 
 .mji-subtitle {
     font-size: 12.5px;
-    color: var(--mj-text-secondary, #94a3b8);
+    color: var(--mj-text-secondary);
     margin: 2px 0 0 0;
 }
 
@@ -98,50 +114,50 @@ const DASHBOARD_CSS = `
 
 .mji-view-toggle {
     display: flex;
-    background: var(--mj-bg-surface-sunken, #090e1a);
-    border: 1px solid var(--mj-border-default, #223254);
-    border-radius: 8px;
+    background: var(--mj-bg-surface-sunken);
+    border: 1px solid var(--mj-border-default);
+    border-radius: var(--mj-radius-md);
     padding: 2px;
 }
 
 .mji-view-btn {
     padding: 6px 12px;
-    border-radius: 6px;
+    border-radius: var(--mj-radius-sm);
     font-size: 12px;
     font-weight: 600;
-    color: var(--mj-text-secondary, #94a3b8);
+    color: var(--mj-text-secondary);
     background: none;
     border: none;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all var(--mj-transition-fast);
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
 .mji-view-btn.active {
-    background: var(--mj-bg-surface-elevated, #1a2744);
-    color: var(--mj-text-primary, #f8fafc);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    background: var(--mj-bg-surface-elevated);
+    color: var(--mj-text-primary);
+    box-shadow: var(--mj-shadow-sm);
 }
 
 .mji-btn-primary {
-    background: var(--mj-brand-primary, #38bdf8);
-    color: #090e1a;
+    background: var(--mj-brand-primary);
+    color: var(--mj-brand-on-primary);
     font-size: 12.5px;
     font-weight: 700;
     padding: 8px 16px;
-    border-radius: 8px;
+    border-radius: var(--mj-radius-md);
     border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 6px;
-    transition: all 0.15s ease;
+    transition: all var(--mj-transition-fast);
 }
 
 .mji-btn-primary:hover {
-    filter: brightness(1.1);
+    filter: brightness(1.08);
     transform: translateY(-1px);
 }
 
@@ -150,39 +166,23 @@ const DASHBOARD_CSS = `
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     gap: 12px;
     padding-top: 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.04);
+    border-top: 1px solid var(--mj-border-subtle);
 }
-
-.mji-kpi-tile {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.mji-kpi-label {
-    font-size: 10.5px;
-    font-weight: 700;
-    color: var(--mj-text-muted, #64748b);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.mji-kpi-val {
-    font-size: 18px;
-    font-weight: 800;
-    color: var(--mj-text-primary, #f8fafc);
-}
-
-.mji-val--red { color: #f43f5e; }
-.mji-val--amber { color: #f59e0b; }
-.mji-val--green { color: #10b981; }
-.mji-val--blue { color: #38bdf8; }
 
 .mji-filters-row {
+    width: 100%;
+    --mj-row-min-height: 0px;
+    --mj-row-padding-block: 0px;
+    --mj-row-padding-inline: 0px;
+    --mj-row-gap: 12px;
+    flex-wrap: wrap;
+}
+
+.mji-filter-summary {
     display: flex;
+    flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
@@ -193,10 +193,11 @@ const DASHBOARD_CSS = `
 
 .mji-search-input {
     width: 100%;
-    background: var(--mj-bg-surface-card, #141f36);
-    border: 1px solid var(--mj-border-default, #223254);
-    border-radius: 8px;
-    color: var(--mj-text-primary, #f8fafc);
+    box-sizing: border-box;
+    background: var(--mj-bg-surface);
+    border: 1px solid var(--mj-border-default);
+    border-radius: var(--mj-radius-md);
+    color: var(--mj-text-primary);
     padding: 8px 12px 8px 32px;
     font-size: 12.5px;
 }
@@ -206,7 +207,7 @@ const DASHBOARD_CSS = `
     left: 10px;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--mj-text-muted, #64748b);
+    color: var(--mj-text-muted);
     font-size: 12px;
 }
 
@@ -217,12 +218,16 @@ const DASHBOARD_CSS = `
 }
 
 .mji-select-filter {
-    background: var(--mj-bg-surface-card, #141f36);
-    border: 1px solid var(--mj-border-default, #223254);
-    border-radius: 8px;
-    color: var(--mj-text-primary, #f8fafc);
+    background: var(--mj-bg-surface);
+    border: 1px solid var(--mj-border-default);
+    border-radius: var(--mj-radius-md);
+    color: var(--mj-text-primary);
     padding: 6px 10px;
     font-size: 12px;
+}
+
+.mji-bare-region {
+    gap: var(--mj-space-0);
 }
 `;
 
@@ -232,6 +237,18 @@ const DASHBOARD_CSS = `
     imports: [
         CommonModule,
         FormsModule,
+        MJSurfaceComponent,
+        MJSurfaceBodyDirective,
+        MJCardComponent,
+        MJCardHeaderDirective,
+        MJCardBodyDirective,
+        MJStatTileComponent,
+        MJBadgeComponent,
+        MJRowComponent,
+        MJRowLeadingDirective,
+        MJRowContentDirective,
+        MJRowTrailingDirective,
+        MJIconComponent,
         IssueKanbanComponent,
         IssueListComponent,
         IssueDetailPanelComponent,
@@ -239,10 +256,10 @@ const DASHBOARD_CSS = `
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <div class="mji-dashboard">
+        <mj-surface class="mji-dashboard" Level="bare" [Frameless]="true" Padding="none">
             <!-- 1. Header Toolbar & Quick Stats -->
-            <div class="mji-header-card">
-                <div class="mji-header-top">
+            <mj-card class="mji-header-card" Level="base" Padding="md" Gap="md">
+                <div mjCardHeader class="mji-header-top">
                     <div class="mji-identity">
                         <div class="mji-avatar">
                             <i class="fa-solid fa-bug" aria-hidden="true"></i>
@@ -261,90 +278,143 @@ const DASHBOARD_CSS = `
                                 class="mji-view-btn"
                                 [class.active]="ViewMode === 'kanban'"
                                 (click)="SetView('kanban')">
-                                <i class="fa-solid fa-columns"></i> Board
+                                <i class="fa-solid fa-columns" aria-hidden="true"></i> Board
                             </button>
                             <button
                                 type="button"
                                 class="mji-view-btn"
                                 [class.active]="ViewMode === 'list'"
                                 (click)="SetView('list')">
-                                <i class="fa-solid fa-list"></i> List
+                                <i class="fa-solid fa-list" aria-hidden="true"></i> List
                             </button>
                         </div>
 
                         <button type="button" class="mji-btn-primary" (click)="ShowNewDialog = true">
-                            <i class="fa-solid fa-plus"></i> Report Issue
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> Report Issue
                         </button>
                     </div>
                 </div>
 
                 <!-- Live KPI Strip -->
-                <div class="mji-kpi-bar">
-                    <div class="mji-kpi-tile">
-                        <span class="mji-kpi-label">Active Issues</span>
-                        <span class="mji-kpi-val">{{ KPIs.TotalActive }}</span>
-                    </div>
-                    <div class="mji-kpi-tile">
-                        <span class="mji-kpi-label">Critical Severity</span>
-                        <span class="mji-kpi-val" [class.mji-val--red]="KPIs.Critical > 0">{{ KPIs.Critical }}</span>
-                    </div>
-                    <div class="mji-kpi-tile">
-                        <span class="mji-kpi-label">In Triage</span>
-                        <span class="mji-kpi-val mji-val--amber">{{ KPIs.InTriage }}</span>
-                    </div>
-                    <div class="mji-kpi-tile">
-                        <span class="mji-kpi-label">Resolved</span>
-                        <span class="mji-kpi-val mji-val--green">{{ KPIs.Resolved }}</span>
-                    </div>
-                    <div class="mji-kpi-tile">
-                        <span class="mji-kpi-label">Closed</span>
-                        <span class="mji-kpi-val mji-val--blue">{{ KPIs.Closed }}</span>
+                <div mjCardBody>
+                    <div class="mji-kpi-bar">
+                        <mj-stat-tile
+                            Label="Active Issues"
+                            [Value]="KPIs.TotalActive"
+                            IconName="activity"
+                            IconTone="info"
+                            BadgeText="Active"
+                            BadgeTone="info"
+                            Size="sm">
+                        </mj-stat-tile>
+                        <mj-stat-tile
+                            Label="Critical Severity"
+                            [Value]="KPIs.Critical"
+                            IconName="alert-triangle"
+                            [IconTone]="KPIs.Critical > 0 ? 'error' : 'neutral'"
+                            [Tone]="KPIs.Critical > 0 ? 'error' : 'neutral'"
+                            [BadgeText]="KPIs.Critical > 0 ? 'Alert' : 'Clear'"
+                            [BadgeTone]="KPIs.Critical > 0 ? 'error' : 'neutral'"
+                            Size="sm">
+                        </mj-stat-tile>
+                        <mj-stat-tile
+                            Label="In Triage"
+                            [Value]="KPIs.InTriage"
+                            IconName="info"
+                            IconTone="warning"
+                            Tone="warning"
+                            BadgeText="Triage"
+                            BadgeTone="warning"
+                            Size="sm">
+                        </mj-stat-tile>
+                        <mj-stat-tile
+                            Label="Resolved"
+                            [Value]="KPIs.Resolved"
+                            IconName="check"
+                            IconTone="success"
+                            Tone="success"
+                            BadgeText="Done"
+                            BadgeTone="success"
+                            Size="sm">
+                        </mj-stat-tile>
+                        <mj-stat-tile
+                            Label="Closed"
+                            [Value]="KPIs.Closed"
+                            IconName="circle"
+                            IconTone="info"
+                            Tone="info"
+                            BadgeText="Closed"
+                            BadgeTone="info"
+                            Size="sm">
+                        </mj-stat-tile>
                     </div>
                 </div>
-            </div>
+            </mj-card>
 
             <!-- 2. Search & Filter Bar -->
-            <div class="mji-filters-row">
-                <div class="mji-search-box">
-                    <i class="fa-solid fa-magnifying-glass mji-search-icon"></i>
-                    <input
-                        class="mji-search-input"
-                        [(ngModel)]="SearchTerm"
-                        (ngModelChange)="ApplyFilters()"
-                        placeholder="Search issues..." />
-                </div>
+            <mj-surface class="mji-bare-region" Level="bare" [Frameless]="true" Padding="none">
+                <mj-row Density="sm" class="mji-filters-row">
+                    <div mjRowLeading class="mji-search-box">
+                        <i class="fa-solid fa-magnifying-glass mji-search-icon" aria-hidden="true"></i>
+                        <input
+                            class="mji-search-input"
+                            [(ngModel)]="SearchTerm"
+                            (ngModelChange)="ApplyFilters()"
+                            placeholder="Search issues..." />
+                    </div>
 
-                <div class="mji-filter-group">
-                    <select class="mji-select-filter" [(ngModel)]="SeverityFilter" (ngModelChange)="ApplyFilters()">
-                        <option value="all">All Severities</option>
-                        <option value="Critical">Critical</option>
-                        <option value="High">High</option>
-                        <option value="Medium">Medium</option>
-                        <option value="Low">Low</option>
-                    </select>
-
-                    <select class="mji-select-filter" [(ngModel)]="ScopeFilter" (ngModelChange)="ApplyFilters()">
-                        <option value="all">All Scopes</option>
-                        @for (scope of AppScopes; track scope) {
-                            <option [value]="scope">{{ scope }}</option>
+                    <div mjRowContent class="mji-filter-summary">
+                        <mj-icon Name="chart-line" Size="xs" Tone="info" [Decorative]="true"></mj-icon>
+                        <mj-badge Tone="info" Variant="subtle" Size="xs" [Pill]="true">
+                            {{ FilteredIssues.length }} shown
+                        </mj-badge>
+                        @if (IsLoading) {
+                            <mj-badge Tone="neutral" Variant="outline" Size="xs" [Pill]="true">Loading...</mj-badge>
                         }
-                    </select>
-                </div>
-            </div>
+                        @if (SeverityFilter !== 'all') {
+                            <mj-badge Tone="warning" Variant="outline" Size="xs" [Pill]="true">{{ SeverityFilter }}</mj-badge>
+                        }
+                        @if (ScopeFilter !== 'all') {
+                            <mj-badge Tone="neutral" Variant="outline" Size="xs" [Pill]="true">{{ ScopeFilter }}</mj-badge>
+                        }
+                    </div>
+
+                    <div mjRowTrailing class="mji-filter-group">
+                        <select class="mji-select-filter" [(ngModel)]="SeverityFilter" (ngModelChange)="ApplyFilters()">
+                            <option value="all">All Severities</option>
+                            <option value="Critical">Critical</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+
+                        <select class="mji-select-filter" [(ngModel)]="ScopeFilter" (ngModelChange)="ApplyFilters()">
+                            <option value="all">All Scopes</option>
+                            @for (scope of AppScopes; track scope) {
+                                <option [value]="scope">{{ scope }}</option>
+                            }
+                        </select>
+                    </div>
+                </mj-row>
+            </mj-surface>
 
             <!-- 3. Primary Content Views -->
-            @if (ViewMode === 'kanban') {
-                <bizapps-issue-kanban
-                    [Issues]="FilteredIssues"
-                    [Statuses]="Statuses"
-                    (IssueSelected)="OnIssueSelect($event)">
-                </bizapps-issue-kanban>
-            } @else {
-                <bizapps-issue-list
-                    [Issues]="FilteredIssues"
-                    (IssueSelected)="OnIssueSelect($event)">
-                </bizapps-issue-list>
-            }
+            <mj-surface class="mji-bare-region" Level="bare" [Frameless]="true" Padding="none">
+                <div mjSurfaceBody>
+                    @if (ViewMode === 'kanban') {
+                        <bizapps-issue-kanban
+                            [Issues]="FilteredIssues"
+                            [Statuses]="Statuses"
+                            (IssueSelected)="OnIssueSelect($event)">
+                        </bizapps-issue-kanban>
+                    } @else {
+                        <bizapps-issue-list
+                            [Issues]="FilteredIssues"
+                            (IssueSelected)="OnIssueSelect($event)">
+                        </bizapps-issue-list>
+                    }
+                </div>
+            </mj-surface>
 
             <!-- 4. Slide-in Detail Drawer -->
             @if (SelectedIssue) {
@@ -363,7 +433,7 @@ const DASHBOARD_CSS = `
                     (Cancel)="ShowNewDialog = false">
                 </bizapps-issue-edit-panel>
             }
-        </div>
+        </mj-surface>
     `,
     styles: [DASHBOARD_CSS]
 })
@@ -384,6 +454,7 @@ export class IssuesDashboardPageComponent implements OnInit {
 
     public SelectedIssue: IssueCardItem | null = null;
     public ShowNewDialog = false;
+    public IsLoading = false;
 
     public KPIs: IssueKPIs = {
         TotalActive: 0,
@@ -403,6 +474,8 @@ export class IssuesDashboardPageComponent implements OnInit {
     }
 
     public async LoadData(): Promise<void> {
+        this.IsLoading = true;
+        this.cdr.markForCheck();
         try {
             const rv = new RunView();
             const [, issueRes] = await Promise.all([
@@ -432,6 +505,7 @@ export class IssuesDashboardPageComponent implements OnInit {
         } catch (e) {
             console.error('[IssuesDashboard] Failed to load data:', e);
         } finally {
+            this.IsLoading = false;
             this.cdr.markForCheck();
         }
     }
