@@ -5,7 +5,10 @@
     "rootDir": "src",
     "declaration": true,
     "declarationMap": true,
-    "sourceMap": true
+    "sourceMap": true,
+    "paths": {
+      "@mj-biz-apps/issues-entities": ["../Entities/dist/index.d.ts"]
+    }
   },
   "angularCompilerOptions": {
     "skipTemplateCodegen": true,
@@ -13,5 +16,5 @@
     "strictTemplates": true
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "dist", "src/**/*.spec.ts", "src/**/__tests__/**"]
 }

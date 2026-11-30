@@ -3,10 +3,24 @@ import { CommonModule } from '@angular/common';
 import { RegisterClass } from '@memberjunction/global';
 import { BaseResourceComponent } from '@memberjunction/ng-shared';
 import type { ResourceData } from '@memberjunction/core-entities';
+import { MJSurfaceComponent } from '@memberjunction/ui-primitives-core/angular';
 import { IssuesDashboardPageComponent } from '../pages/issues-dashboard.page';
 import { MyIssuesPageComponent } from '../pages/my-issues.page';
 import { IssueTriagePageComponent } from '../pages/issue-triage.page';
 import { IssueTypesPageComponent } from '../pages/issue-types.page';
+
+const SECTION_SHELL_CSS = `
+:host {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.mji-section-shell {
+    width: 100%;
+    height: 100%;
+}
+`;
 
 /**
  * 1. Issues Section Resource — Main Issues Dashboard Tab
@@ -14,10 +28,14 @@ import { IssueTypesPageComponent } from '../pages/issue-types.page';
 @Component({
     selector: 'bizapps-issues-section-resource',
     standalone: true,
-    imports: [CommonModule, IssuesDashboardPageComponent],
+    imports: [CommonModule, MJSurfaceComponent, IssuesDashboardPageComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `<bizapps-issues-dashboard-page></bizapps-issues-dashboard-page>`,
-    styles: [`:host { display: block; width: 100%; height: 100%; }`],
+    template: `
+        <mj-surface Level="bare" [Frameless]="true" Padding="none" class="mji-section-shell">
+            <bizapps-issues-dashboard-page></bizapps-issues-dashboard-page>
+        </mj-surface>
+    `,
+    styles: [SECTION_SHELL_CSS],
 })
 @RegisterClass(BaseResourceComponent, 'IssuesSectionResource')
 export class IssuesSectionResource extends BaseResourceComponent {
@@ -41,10 +59,14 @@ export class IssuesSectionResource extends BaseResourceComponent {
 @Component({
     selector: 'bizapps-my-issues-section-resource',
     standalone: true,
-    imports: [CommonModule, MyIssuesPageComponent],
+    imports: [CommonModule, MJSurfaceComponent, MyIssuesPageComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `<bizapps-my-issues-page></bizapps-my-issues-page>`,
-    styles: [`:host { display: block; width: 100%; height: 100%; }`],
+    template: `
+        <mj-surface Level="bare" [Frameless]="true" Padding="none" class="mji-section-shell">
+            <bizapps-my-issues-page></bizapps-my-issues-page>
+        </mj-surface>
+    `,
+    styles: [SECTION_SHELL_CSS],
 })
 @RegisterClass(BaseResourceComponent, 'MyIssuesSectionResource')
 export class MyIssuesSectionResource extends BaseResourceComponent {
@@ -68,10 +90,14 @@ export class MyIssuesSectionResource extends BaseResourceComponent {
 @Component({
     selector: 'bizapps-issue-triage-section-resource',
     standalone: true,
-    imports: [CommonModule, IssueTriagePageComponent],
+    imports: [CommonModule, MJSurfaceComponent, IssueTriagePageComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `<bizapps-issue-triage-page></bizapps-issue-triage-page>`,
-    styles: [`:host { display: block; width: 100%; height: 100%; }`],
+    template: `
+        <mj-surface Level="bare" [Frameless]="true" Padding="none" class="mji-section-shell">
+            <bizapps-issue-triage-page></bizapps-issue-triage-page>
+        </mj-surface>
+    `,
+    styles: [SECTION_SHELL_CSS],
 })
 @RegisterClass(BaseResourceComponent, 'IssueTriageSectionResource')
 export class IssueTriageSectionResource extends BaseResourceComponent {
@@ -95,10 +121,14 @@ export class IssueTriageSectionResource extends BaseResourceComponent {
 @Component({
     selector: 'bizapps-issue-types-section-resource',
     standalone: true,
-    imports: [CommonModule, IssueTypesPageComponent],
+    imports: [CommonModule, MJSurfaceComponent, IssueTypesPageComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `<bizapps-issue-types-page></bizapps-issue-types-page>`,
-    styles: [`:host { display: block; width: 100%; height: 100%; }`],
+    template: `
+        <mj-surface Level="bare" [Frameless]="true" Padding="none" class="mji-section-shell">
+            <bizapps-issue-types-page></bizapps-issue-types-page>
+        </mj-surface>
+    `,
+    styles: [SECTION_SHELL_CSS],
 })
 @RegisterClass(BaseResourceComponent, 'IssueTypesSectionResource')
 export class IssueTypesSectionResource extends BaseResourceComponent {
