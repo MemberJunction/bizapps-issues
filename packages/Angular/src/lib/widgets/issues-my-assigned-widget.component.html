@@ -1,0 +1,151 @@
+<div class="imaw-widget" [class.imaw-widget--compact]="IsCompactSurface">
+  <mj-card class="imaw-shell" Level="base" Padding="md" Gap="sm" AriaLabel="My Assigned Issues">
+    <header class="imaw-header" mjCardHeader>
+      <div class="imaw-header-title-group">
+        <span class="imaw-header-icon" aria-hidden="true">
+          <i class="fa-solid fa-list-check"></i>
+        </span>
+        <div class="imaw-header-titles">
+          <h3 class="imaw-title">My Assigned Issues</h3>
+          @if (!IsCompactSurface) {
+            <span class="imaw-subtitle">Open work assigned directly to you</span>
+          }
+        </div>
+      </div>
+      <div class="imaw-header-actions">
+        <mj-badge [Tone]="Summary.StatusTone" Variant="subtle" Size="xs" [Pill]="true">
+          {{ Summary.StatusLabel }}
+        </mj-badge>
+        <button
+          type="button"
+          class="imaw-refresh-btn"
+          [disabled]="IsLoading"
+          (click)="loadContent()"
+          aria-label="Refresh my assigned issues"
+          title="Refresh my assigned issues">
+          <i class="fa-solid fa-rotate" [class.fa-spin]="IsLoading" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="imaw-body" mjCardBody>
+      <mj-surface
+        class="imaw-summary-surface"
+        Level="sunken"
+        Padding="sm"
+        Radius="surface"
+        aria-label="My assigned issues summary">
+        <div mjSurfaceBody class="imaw-summary-content">
+          <div class="imaw-kpi-grid">
+            <mj-stat-tile
+              class="imaw-kpi-tile"
+              Label="Assigned"
+              [Value]="Summary.TotalAssignedCount"
+              IconName="user"
+              IconTone="info"
+              Size="sm"
+              Level="elevated"
+              Elevation="sm"
+              [BadgeText]="EffectiveIncludeResolved ? 'Inc. resolved' : 'Open only'"
+              BadgeTone="neutral"
+              BadgeVariant="subtle" />
+            <mj-stat-tile
+              class="imaw-kpi-tile"
+              Label="Urgent"
+              [Value]="Summary.UrgentCount"
+              [IconName]="Summary.UrgentCount > 0 ? 'alert-triangle' : 'check'"
+              [IconTone]="Summary.UrgentCount > 0 ? 'warning' : 'success'"
+              [Tone]="Summary.UrgentCount > 0 ? 'warning' : 'success'"
+              Size="sm"
+              Level="elevated"
+              Elevation="sm"
+              [BadgeText]="Summary.UrgentCount > 0 ? 'High / Crit' : 'On track'"
+              [BadgeTone]="Summary.UrgentCount > 0 ? 'warning' : 'success'"
+              BadgeVariant="subtle" />
+          </div>
+        </div>
+      </mj-surface>
+
+      @if (IsLoading) {
+        <mj-card class="imaw-state-card" Level="sunken" Padding="sm" Gap="none">
+          <mj-row Density="sm">
+            <span mjRowLeading aria-hidden="true">
+              <mj-icon Name="info" Size="sm" Tone="info" [Decorative]="true" />
+            </span>
+            <span mjRowContent>Loading your assigned issues…</span>
+          </mj-row>
+        </mj-card>
+      } @else if (ErrorMessage) {
+        <mj-card class="imaw-state-card" Level="sunken" Padding="sm" Gap="none" Tone="error">
+          <mj-row Density="sm">
+            <span mjRowLeading aria-hidden="true">
+              <mj-icon Name="alert-triangle" Size="sm" Tone="error" [Decorative]="true" />
+            </span>
+            <span mjRowContent role="alert">{{ ErrorMessage }}</span>
+            <span mjRowTrailing>
+              <mj-badge Tone="error" Variant="subtle" Size="xs" [Pill]="true">Error</mj-badge>
+            </span>
+          </mj-row>
+        </mj-card>
+      } @else if (Summary.VisibleItems.length === 0) {
+        <mj-card class="imaw-state-card" Level="sunken" Padding="md" Gap="none">
+          <mj-row Density="sm">
+            <span mjRowLeading aria-hidden="true">
+              <mj-icon Name="check" Size="sm" Tone="success" [Decorative]="true" />
+            </span>
+            <span mjRowContent>
+              No open issues are currently assigned to you.
+            </span>
+          </mj-row>
+        </mj-card>
+      } @else {
+        <mj-card class="imaw-list-card" Level="base" Padding="xs" Gap="xs">
+          @for (item of Summary.VisibleItems; track item.ID) {
+            <mj-row
+              class="imaw-issue-row"
+              Density="sm"
+              [Interactive]="true"
+              [Tone]="item.SeverityTone"
+              (AfterSelect)="OnOpenIssue(item)">
+              <span mjRowLeading aria-hidden="true">
+                <mj-icon
+                  [Name]="item.IconName"
+                  Size="sm"
+                  [Tone]="item.SeverityTone"
+                  [Decorative]="true" />
+              </span>
+              <span mjRowContent class="imaw-row-body">
+                <span class="imaw-row-title">{{ item.Title }}</span>
+                <span class="imaw-row-meta">
+                  {{ IsCompactSurface ? item.CompactMetaLine : item.MetaLine }}
+                </span>
+              </span>
+              <span mjRowTrailing class="imaw-row-trailing">
+                <mj-badge [Tone]="item.SeverityTone" Variant="subtle" Size="xs" [Pill]="true">
+                  {{ item.Severity }}
+                </mj-badge>
+                @if (!IsCompactSurface) {
+                  <mj-badge [Tone]="item.StatusTone" Variant="outline" Size="xs" [Pill]="true">
+                    {{ item.StatusName }}
+                  </mj-badge>
+                }
+              </span>
+            </mj-row>
+          }
+        </mj-card>
+      }
+    </div>
+
+    <footer class="imaw-footer" mjCardFooter>
+      <button
+        type="button"
+        class="imaw-toggle-btn"
+        (click)="OnToggleIncludeResolved()">
+        {{ EffectiveIncludeResolved ? 'Hide resolved' : 'Show resolved' }}
+      </button>
+      <button type="button" class="imaw-link-btn" (click)="OnOpenMyIssuesWorkspace()">
+        My Issues <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+      </button>
+    </footer>
+  </mj-card>
+</div>

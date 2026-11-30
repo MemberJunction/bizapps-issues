@@ -1,0 +1,162 @@
+<div class="ioqw-widget" [class.ioqw-widget--compact]="IsCompactSurface">
+  <mj-card class="ioqw-shell" Level="base" Padding="md" Gap="sm" AriaLabel="Issues Open Queue">
+    <header class="ioqw-header" mjCardHeader>
+      <div class="ioqw-header-title-group">
+        <span class="ioqw-header-icon" aria-hidden="true">
+          <i class="fa-solid fa-bug"></i>
+        </span>
+        <div class="ioqw-header-titles">
+          <h3 class="ioqw-title">Issues Open Queue</h3>
+          @if (!IsCompactSurface) {
+            <span class="ioqw-subtitle">Active issues prioritized by severity &amp; SLA risk</span>
+          }
+        </div>
+      </div>
+      <div class="ioqw-header-actions">
+        <mj-badge [Tone]="Summary.HeaderTone" Variant="subtle" Size="xs" [Pill]="true">
+          {{ Summary.HeaderBadgeLabel }}
+        </mj-badge>
+        <button
+          type="button"
+          class="ioqw-refresh-btn"
+          [disabled]="IsLoading"
+          (click)="loadContent()"
+          aria-label="Refresh open issues queue"
+          title="Refresh open issues queue">
+          <i class="fa-solid fa-rotate" [class.fa-spin]="IsLoading" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="ioqw-body" mjCardBody>
+      <mj-surface
+        class="ioqw-summary-surface"
+        Level="sunken"
+        Padding="sm"
+        Radius="surface"
+        aria-label="Open issues queue summary">
+        <div mjSurfaceBody class="ioqw-summary-content">
+          <div class="ioqw-kpi-grid">
+            <mj-stat-tile
+              class="ioqw-kpi-tile"
+              Label="Open Queue"
+              [Value]="Summary.TotalOpenCount"
+              IconName="activity"
+              IconTone="info"
+              Size="sm"
+              Level="elevated"
+              Elevation="sm"
+              [BadgeText]="Summary.HasMore ? 'Top ' + Summary.VisibleItems.length : 'All shown'"
+              BadgeTone="neutral"
+              BadgeVariant="subtle" />
+            <mj-stat-tile
+              class="ioqw-kpi-tile"
+              Label="Critical"
+              [Value]="Summary.CriticalOpenCount"
+              [IconName]="Summary.CriticalOpenCount > 0 ? 'alert-triangle' : 'check'"
+              [IconTone]="Summary.CriticalOpenCount > 0 ? 'error' : 'success'"
+              [Tone]="Summary.CriticalOpenCount > 0 ? 'error' : 'success'"
+              Size="sm"
+              Level="elevated"
+              Elevation="sm"
+              [BadgeText]="Summary.CriticalOpenCount > 0 ? 'Urgent' : 'Clear'"
+              [BadgeTone]="Summary.CriticalOpenCount > 0 ? 'error' : 'success'"
+              BadgeVariant="subtle" />
+          </div>
+
+          @if (!IsCompactSurface) {
+            <div class="ioqw-filter-strip" role="group" aria-label="Filter open queue by severity">
+              @for (sev of SeverityOptions; track sev) {
+                <button
+                  type="button"
+                  class="ioqw-filter-pill"
+                  [class.ioqw-filter-pill--active]="EffectiveSeverityFilter === sev"
+                  (click)="OnSelectSeverityFilter(sev)">
+                  {{ sev }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </mj-surface>
+
+      @if (IsLoading) {
+        <mj-card class="ioqw-state-card" Level="sunken" Padding="sm" Gap="none">
+          <mj-row Density="sm">
+            <span mjRowLeading aria-hidden="true">
+              <mj-icon Name="info" Size="sm" Tone="info" [Decorative]="true" />
+            </span>
+            <span mjRowContent>Loading open issues queue…</span>
+          </mj-row>
+        </mj-card>
+      } @else if (ErrorMessage) {
+        <mj-card class="ioqw-state-card" Level="sunken" Padding="sm" Gap="none" Tone="error">
+          <mj-row Density="sm">
+            <span mjRowLeading aria-hidden="true">
+              <mj-icon Name="alert-triangle" Size="sm" Tone="error" [Decorative]="true" />
+            </span>
+            <span mjRowContent role="alert">{{ ErrorMessage }}</span>
+            <span mjRowTrailing>
+              <mj-badge Tone="error" Variant="subtle" Size="xs" [Pill]="true">Error</mj-badge>
+            </span>
+          </mj-row>
+        </mj-card>
+      } @else if (Summary.VisibleItems.length === 0) {
+        <mj-card class="ioqw-state-card" Level="sunken" Padding="md" Gap="none">
+          <mj-row Density="sm">
+            <span mjRowLeading aria-hidden="true">
+              <mj-icon Name="check" Size="sm" Tone="success" [Decorative]="true" />
+            </span>
+            <span mjRowContent>
+              No open issues match the current queue filter.
+            </span>
+          </mj-row>
+        </mj-card>
+      } @else {
+        <mj-card class="ioqw-list-card" Level="base" Padding="xs" Gap="xs">
+          @for (item of Summary.VisibleItems; track item.ID) {
+            <mj-row
+              class="ioqw-issue-row"
+              Density="sm"
+              [Interactive]="true"
+              [Tone]="item.SeverityTone"
+              (AfterSelect)="OnOpenIssue(item)">
+              <span mjRowLeading aria-hidden="true">
+                <mj-icon
+                  [Name]="item.IconName"
+                  Size="sm"
+                  [Tone]="item.SeverityTone"
+                  [Decorative]="true" />
+              </span>
+              <span mjRowContent class="ioqw-row-body">
+                <span class="ioqw-row-title">{{ item.Title }}</span>
+                <span class="ioqw-row-meta">
+                  {{ IsCompactSurface ? item.CompactMetaLine : item.MetaLine }}
+                </span>
+              </span>
+              <span mjRowTrailing class="ioqw-row-trailing">
+                <mj-badge [Tone]="item.SeverityTone" Variant="subtle" Size="xs" [Pill]="true">
+                  {{ item.Severity }}
+                </mj-badge>
+                @if (!IsCompactSurface) {
+                  <mj-badge [Tone]="item.StatusTone" Variant="outline" Size="xs" [Pill]="true">
+                    {{ item.StatusName }}
+                  </mj-badge>
+                }
+              </span>
+            </mj-row>
+          }
+        </mj-card>
+      }
+    </div>
+
+    <footer class="ioqw-footer" mjCardFooter>
+      <span class="ioqw-footer-note">
+        Showing {{ Summary.VisibleItems.length }} of {{ Summary.TotalOpenCount }} open
+      </span>
+      <button type="button" class="ioqw-link-btn" (click)="OnOpenIssuesWorkspace()">
+        Open Queue <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+      </button>
+    </footer>
+  </mj-card>
+</div>

@@ -15,9 +15,10 @@ import './lib/generated/generated-forms.module';
 // Import custom form components (must come AFTER generated to override via @RegisterClass priority)
 import './lib/custom/custom-forms.module';
 
-// Import issues module and section resources
+// Import issues module, section resources, and pluggable widgets
 import './lib/issues.module';
 import { LoadIssuesSectionResources } from './lib/sections/issues-sections.component';
+import { LoadIssuesWidgets } from './lib/widgets';
 
 // Import class registrations manifest
 import { CLASS_REGISTRATIONS } from './lib/generated/class-registrations-manifest';
@@ -55,6 +56,9 @@ export {
     LoadIssuesSectionResources,
 } from './lib/sections/issues-sections.component';
 
+// Pluggable Dashboard Widgets (BaseDashboardPart + WidgetDiscoveryMetadata)
+export * from './lib/widgets';
+
 /**
  * Bootstrap function called during MJExplorer initialization.
  * Static imports above handle all registration.
@@ -62,5 +66,6 @@ export {
 export function LoadBizAppsIssuesClient(): void {
   // Static imports ensure all classes are registered.
   LoadIssuesSectionResources();
+  LoadIssuesWidgets();
   void CLASS_REGISTRATIONS;
 }

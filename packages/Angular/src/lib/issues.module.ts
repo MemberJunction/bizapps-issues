@@ -25,6 +25,13 @@ import {
     LoadIssuesSectionResources,
 } from './sections/issues-sections.component';
 
+// Pluggable Dashboard Widgets
+import {
+    IssuesMyAssignedWidgetComponent,
+    IssuesOpenQueueWidgetComponent,
+    LoadIssuesWidgets,
+} from './widgets';
+
 @NgModule({
     imports: [
         CommonModule,
@@ -44,6 +51,8 @@ import {
         MyIssuesSectionResource,
         IssueTriageSectionResource,
         IssueTypesSectionResource,
+        IssuesOpenQueueWidgetComponent,
+        IssuesMyAssignedWidgetComponent,
     ],
     exports: [
         IssueKanbanComponent,
@@ -60,8 +69,10 @@ import {
         MyIssuesSectionResource,
         IssueTriageSectionResource,
         IssueTypesSectionResource,
+        IssuesOpenQueueWidgetComponent,
+        IssuesMyAssignedWidgetComponent,
     ],
 })
 export class IssuesModule {}
 
-export { LoadIssuesSectionResources };
+export { LoadIssuesSectionResources, LoadIssuesWidgets };
