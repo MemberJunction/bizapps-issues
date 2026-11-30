@@ -18,15 +18,14 @@ The three upgraded pages and the section resources compose standalone primitives
 - `<mj-stat-tile>` for KPI and SLA summary metrics (**Active Issues**, **Critical Severity**, **In Triage**, **Resolved**, **Closed**, **Reported by Me**, **High Priority**, **SLA Target Met**).
 - `<mj-card>` (`mjCardHeader`, `mjCardBody`) for header toolbars, filter bars, and watchlist/backlog panels.
 - `<mj-row>` (`mjRowLeading`, `mjRowContent`, `mjRowTrailing`) for interactive issue list rows and empty states without nested interactive controls (WCAG 4.1.2 safe).
-- `<mj-badge>` and `<mj-icon>` driven by shared pure helpers (`GetSeverityBadgeTone`, `GetStatusBadgeTone`, `GetSeverityIconName`).
+- `<mj-badge>` and `<mj-icon>` driven by shared pure helpers (`src/lib/shared/issue-badge-helpers.ts`: `GetSeverityBadgeTone`, `GetStatusBadgeTone`, `GetSeverityIconName`, `FormatIssueDate`).
 
 All upgraded styles rely exclusively on semantic `--mj-*` CSS design tokens with zero raw `#hex`, `rgb()`, `rgba()`, or `hsl()` literals.
 
 ## Dependencies
 
 - `@memberjunction/ui-primitives-core`: `^6.3.0-edge.1` (`peerDependencies` and `devDependencies`, never re-exported from `src/public-api.ts`).
-- `@memberjunction/ng-dashboard-viewer`: `^6.3.0-edge.1` (`peerDependencies` and `devDependencies`).
-- `@angular/*` `devDependencies` use `^21.1.3` caret ranges to stay compatible with joined MJ workspace resolutions.
+- `@angular/*` `devDependencies` stay pinned to exact `21.1.3` (matching root `pnpm.overrides`), while `@angular/*` `peerDependencies` use caret `^21.1.3`.
 
 ## Build & Verification
 
