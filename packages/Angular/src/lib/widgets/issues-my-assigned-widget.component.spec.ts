@@ -23,8 +23,9 @@ import {
     StubIssuesWidgetProvider,
     TEST_PERSON_ID,
     TEST_USER_ID,
+    createFailedRunViewResult,
+    createFilterAwareIssueRunViewHandler,
     createIssueRowsResult,
-    createPersonRowsResult,
     createTestUser,
     createTestWidgetHostProps,
     flushWidgetMicrotasks,
@@ -154,15 +155,10 @@ describe('IssuesMyAssignedWidgetComponent', () => {
         expect(invalidUuidFixture.componentInstance.EmptyReason).toBe('no-scope');
     });
 
-    it('queries assignee-scoped issues via ResultType simple, excludes other users, and supports openOnly toggle', async () => {
+    it('queries assignee-scoped issues via ResultType simple + count_only, excludes other users, and supports openOnly toggle', async () => {
         const savedSettings: JsonObject[] = [];
         const provider = new StubIssuesWidgetProvider(
-            async (params) => {
-                if (params.EntityName === PEOPLE_ENTITY_NAME) {
-                    return createPersonRowsResult([{ ID: TEST_PERSON_ID }]);
-                }
-                return createIssueRowsResult(ASSIGNED_FIXTURE_ROWS);
-            },
+            createFilterAwareIssueRunViewHandler(ASSIGNED_FIXTURE_ROWS, [{ ID: TEST_PERSON_ID }]),
             { includePeopleEntity: true },
         );
         provider.SetTestCurrentUser(createTestUser(provider));
@@ -179,12 +175,21 @@ describe('IssuesMyAssignedWidgetComponent', () => {
         await flushWidgetMicrotasks();
         fixture.detectChanges();
 
-        const issueCall = provider.runViewCalls.find((c) => c.EntityName === ISSUES_ENTITY_NAME);
-        expect(issueCall).toBeDefined();
-        expect(issueCall?.ResultType).toBe('simple');
-        expect(issueCall?.Fields).toEqual([...ISSUE_WIDGET_FIELDS]);
-        expect(issueCall?.ExtraFilter).toContain(TEST_USER_ID);
-        expect(issueCall?.ExtraFilter).toContain(TEST_PERSON_ID);
+        const issueCalls = provider.runViewCalls.filter((c) => c.EntityName === ISSUES_ENTITY_NAME);
+        const simpleCalls = issueCalls.filter((c) => c.ResultType === 'simple');
+        const countCalls = issueCalls.filter((c) => c.ResultType === 'count_only');
+        expect(simpleCalls).toHaveLength(3);
+        expect(countCalls).toHaveLength(3);
+        for (const call of simpleCalls) {
+            expect(call.Fields).toEqual([...ISSUE_WIDGET_FIELDS]);
+            expect(call.ExtraFilter).toContain(TEST_USER_ID);
+            expect(call.ExtraFilter).toContain(TEST_PERSON_ID);
+        }
+        for (const call of countCalls) {
+            expect(call.MaxRows).toBeUndefined();
+            expect(call.ExtraFilter).toContain(TEST_USER_ID);
+            expect(call.ExtraFilter).toContain(TEST_PERSON_ID);
+        }
 
         const comp = fixture.componentInstance;
         expect(comp.VisibleIssues.map((i) => i.IssueNumber)).toEqual([
@@ -243,7 +248,9 @@ describe('IssuesMyAssignedWidgetComponent', () => {
     });
 
     it('resolves scope to CurrentUser.ID when hostContext.userId is omitted or matches case-insensitively', async () => {
-        const provider = new StubIssuesWidgetProvider(async () => createIssueRowsResult(ASSIGNED_FIXTURE_ROWS));
+        const provider = new StubIssuesWidgetProvider(
+            createFilterAwareIssueRunViewHandler(ASSIGNED_FIXTURE_ROWS),
+        );
         provider.SetTestCurrentUser(createTestUser(provider, { id: TEST_USER_ID }));
 
         const omittedScope = ResolveIssuesWidgetScope(
@@ -263,7 +270,8 @@ describe('IssuesMyAssignedWidgetComponent', () => {
         await flushWidgetMicrotasks();
         fixture.detectChanges();
 
-        expect(provider.runViewCalls).toHaveLength(1);
+        expect(provider.runViewCalls).toHaveLength(6);
+        expect(fixture.componentInstance.TotalAssignedCount).toBe(1);
         expect(fixture.componentInstance.VisibleIssues.map((i) => i.IssueNumber)).toEqual(['APPELLATION-5']);
     });
 
@@ -293,5 +301,156 @@ describe('IssuesMyAssignedWidgetComponent', () => {
         deniedFixture.detectChanges();
         expect(deniedProvider.runViewCalls).toHaveLength(0);
         expect(deniedFixture.componentInstance.EmptyReason).toBe('no-scope');
+    });
+
+    it('reports true unbounded counts and surfaces older urgent assigned issues beyond the recency MaxRows window', async () => {
+        const manyAssigned: IssueWidgetRow[] = [];
+        // 14 newer Low open assigned issues (more than MaxRows = 6 when maxItems = 2)
+        for (let i = 1; i <= 14; i++) {
+            const day = String(10 + i).padStart(2, '0');
+            manyAssigned.push({
+                ID: `11110001-0000-4000-8000-0000000000${String(i).padStart(2, '0')}`,
+                IssueNumber: `MY-LOW-${i}`,
+                Title: `Recent low assigned issue ${i}`,
+                Severity: 'Low',
+                Priority: 'Low',
+                StatusID: 'e02a9b9e-45a0-4853-a82c-eddc00ba5126',
+                Status: 'New',
+                AppScope: 'General',
+                AssigneeRecordID: TEST_USER_ID,
+                ReporterEmail: 'qa@morecheese.org',
+                ResolvedAt: null,
+                ClosedAt: null,
+                __mj_CreatedAt: `2026-11-${day}T12:00:00Z`,
+            });
+        }
+        // 8 newer Closed assigned issues
+        for (let i = 1; i <= 8; i++) {
+            manyAssigned.push({
+                ID: `22220001-0000-4000-8000-00000000000${i}`,
+                IssueNumber: `MY-CLOSED-${i}`,
+                Title: `Closed assigned issue ${i}`,
+                Severity: 'Medium',
+                Priority: 'Medium',
+                StatusID: 'dc42f011-c589-41bd-8fe0-d96258245e70',
+                Status: 'Closed',
+                AppScope: 'General',
+                AssigneeRecordID: TEST_PERSON_ID,
+                ReporterEmail: 'qa@morecheese.org',
+                ResolvedAt: `2026-11-2${i}T10:00:00Z`,
+                ClosedAt: `2026-11-2${i}T11:00:00Z`,
+                __mj_CreatedAt: `2026-11-2${i}T09:00:00Z`,
+            });
+        }
+        // 3 older Critical open assigned issues outside top-6 recency window
+        for (let i = 1; i <= 3; i++) {
+            manyAssigned.push({
+                ID: `33330001-0000-4000-8000-00000000000${i}`,
+                IssueNumber: `MY-CRIT-OLD-${i}`,
+                Title: `Older critical assigned issue ${i}`,
+                Severity: 'Critical',
+                Priority: 'Critical',
+                StatusID: 'e02a9b9e-45a0-4853-a82c-eddc00ba5126',
+                Status: 'New',
+                AppScope: 'Cold-Chain',
+                AssigneeRecordID: TEST_PERSON_ID,
+                ReporterEmail: 'ops@morecheese.org',
+                ResolvedAt: null,
+                ClosedAt: null,
+                __mj_CreatedAt: `2026-10-0${i}T08:00:00Z`,
+            });
+        }
+        // 5 older High open assigned issues outside top-6 recency window
+        for (let i = 1; i <= 5; i++) {
+            manyAssigned.push({
+                ID: `44440001-0000-4000-8000-00000000000${i}`,
+                IssueNumber: `MY-HIGH-OLD-${i}`,
+                Title: `Older high assigned issue ${i}`,
+                Severity: 'High',
+                Priority: 'High',
+                StatusID: '4a9d16b2-3cfc-4e4a-a94e-b1c0d0cbfa1d',
+                Status: 'In Progress',
+                AppScope: 'Appellation',
+                AssigneeRecordID: TEST_USER_ID,
+                ReporterEmail: 'ops@morecheese.org',
+                ResolvedAt: null,
+                ClosedAt: null,
+                __mj_CreatedAt: `2026-10-1${i}T08:00:00Z`,
+            });
+        }
+        // Unrelated other-user issues that must be excluded from all counts and display rows
+        manyAssigned.push({
+            ID: '55550001-0000-4000-8000-000000000001',
+            IssueNumber: 'OTHER-CRIT-1',
+            Title: 'Other user critical issue',
+            Severity: 'Critical',
+            Priority: 'Critical',
+            StatusID: 'e02a9b9e-45a0-4853-a82c-eddc00ba5126',
+            Status: 'New',
+            AppScope: 'Cold-Chain',
+            AssigneeRecordID: OTHER_USER_ID,
+            ReporterEmail: 'other@morecheese.org',
+            ResolvedAt: null,
+            ClosedAt: null,
+            __mj_CreatedAt: '2026-11-29T12:00:00Z',
+        });
+
+        const provider = new StubIssuesWidgetProvider(
+            createFilterAwareIssueRunViewHandler(manyAssigned, [{ ID: TEST_PERSON_ID }]),
+            { includePeopleEntity: true },
+        );
+        provider.SetTestCurrentUser(createTestUser(provider));
+
+        const fixture = mountWidget(
+            provider,
+            createTestWidgetHostProps({
+                surface: 'dashboard',
+                userSettings: { maxItems: 2 },
+            }),
+        );
+        await flushWidgetMicrotasks();
+        fixture.detectChanges();
+
+        const comp = fixture.componentInstance;
+        expect(comp.TotalAssignedCount).toBe(30);
+        expect(comp.OpenAssignedCount).toBe(22);
+        expect(comp.UrgentCount).toBe(8);
+        expect(comp.VisibleIssues).toHaveLength(2);
+        expect(comp.VisibleIssues.map((item) => item.IssueNumber)).toEqual([
+            'MY-CRIT-OLD-3',
+            'MY-CRIT-OLD-2',
+        ]);
+
+        comp.SetOpenOnly(true);
+        await flushWidgetMicrotasks();
+        fixture.detectChanges();
+
+        expect(comp.TotalAssignedCount).toBe(30);
+        expect(comp.OpenAssignedCount).toBe(22);
+        expect(comp.UrgentCount).toBe(8);
+        expect(comp.VisibleIssues.map((item) => item.IssueNumber)).toEqual([
+            'MY-CRIT-OLD-3',
+            'MY-CRIT-OLD-2',
+        ]);
+    });
+
+    it('calls LogError and renders error empty state when a count_only RunView query fails', async () => {
+        const logErrorSpy = vi.spyOn(mjCore, 'LogError').mockImplementation(() => undefined);
+        const baseHandler = createFilterAwareIssueRunViewHandler(ASSIGNED_FIXTURE_ROWS);
+        const provider = new StubIssuesWidgetProvider(async (params, user) => {
+            if (params.ResultType === 'count_only') {
+                return createFailedRunViewResult('Assigned count query failed');
+            }
+            return baseHandler(params, user);
+        });
+        provider.SetTestCurrentUser(createTestUser(provider));
+
+        const fixture = mountWidget(provider);
+        await flushWidgetMicrotasks();
+        fixture.detectChanges();
+
+        expect(logErrorSpy).toHaveBeenCalledTimes(1);
+        expect(fixture.componentInstance.EmptyReason).toBe('error');
+        expect(fixture.componentInstance.TotalAssignedCount).toBe(0);
     });
 });

@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, inject } from '@angular/core';
-import type { IMetadataProvider, UserInfo } from '@memberjunction/core';
+import type { IMetadataProvider, RunViewParams, UserInfo } from '@memberjunction/core';
 import { EscapeSQLString, IsValidUUID, NormalizeUUID, RegisterClass, UUIDsEqual } from '@memberjunction/global';
 import type { JsonObject, WidgetSurface } from '@memberjunction/interactive-component-types';
 import { BaseDashboardPart } from '@memberjunction/ng-dashboard-viewer';
@@ -19,20 +19,26 @@ import {
     MJSurfaceComponent,
 } from '@memberjunction/ui-primitives-core/angular';
 import {
+    AssertRunViewResultSuccess,
     BaseIssuesWidgetComponent,
     BuildIssuesWidgetDiscoveryMetadata,
+    BuildSeverityExtraFilter,
     CanReadEntityMetadata,
     CreateScopedRunView,
     DEFAULT_WIDGET_MAX_ITEMS,
+    ExtractRunViewCount,
     ISSUES_ENTITY_NAME,
     ISSUE_WIDGET_FIELDS,
     IsOpenIssueRow,
     MapWidgetIssueRow,
+    MergeUniqueIssueRows,
+    OPEN_ISSUE_SQL_PREDICATE,
     PEOPLE_ENTITY_NAME,
     ReadBooleanSetting,
     ReadPanelConfigValue,
     ResolveIssuesWidgetScope,
     SortIssueRowsByUrgency,
+    URGENT_SEVERITY_SQL_PREDICATE,
     type IssueWidgetDisplayItem,
     type IssueWidgetEmptyReason,
     type IssueWidgetRow,
@@ -141,7 +147,7 @@ export function BuildMyAssignedExtraFilter(
 
     const parts: string[] = [assigneePredicate];
     if (openOnly) {
-        parts.push("ClosedAt IS NULL AND Status NOT IN ('Closed', 'Won''t Fix')");
+        parts.push(OPEN_ISSUE_SQL_PREDICATE);
     }
     if (appScopeFilter) {
         parts.push(`AppScope = '${EscapeSQLString(appScopeFilter)}'`);
@@ -274,47 +280,111 @@ export class IssuesMyAssignedWidgetComponent extends BaseIssuesWidgetComponent {
             }
 
             const maxItems = this.EffectiveMaxItems;
-            const extraFilter = BuildMyAssignedExtraFilter(
-                candidateIds,
-                this.EffectiveOpenOnly,
-                scope.appScopeFilter,
+            const openOnly = this.EffectiveOpenOnly;
+            const allAssignedFilter = BuildMyAssignedExtraFilter(candidateIds, false, scope.appScopeFilter);
+            const openAssignedFilter = BuildMyAssignedExtraFilter(candidateIds, true, scope.appScopeFilter);
+            const urgentAssignedFilter = BuildSeverityExtraFilter(
+                openAssignedFilter,
+                URGENT_SEVERITY_SQL_PREDICATE,
             );
-            const result = await rv.RunView<IssueWidgetRow>(
+
+            const queries: RunViewParams[] = [
                 {
                     EntityName: ISSUES_ENTITY_NAME,
-                    ExtraFilter: extraFilter,
+                    ExtraFilter: urgentAssignedFilter,
+                    Fields: [...ISSUE_WIDGET_FIELDS],
+                    OrderBy: 'Severity ASC, __mj_CreatedAt DESC',
+                    MaxRows: maxItems * 3,
+                    ResultType: 'simple',
+                },
+                {
+                    EntityName: ISSUES_ENTITY_NAME,
+                    ExtraFilter: openAssignedFilter,
                     Fields: [...ISSUE_WIDGET_FIELDS],
                     OrderBy: '__mj_CreatedAt DESC',
                     MaxRows: maxItems * 3,
                     ResultType: 'simple',
                 },
-                scope.currentUser,
-            );
+                {
+                    EntityName: ISSUES_ENTITY_NAME,
+                    ExtraFilter: allAssignedFilter,
+                    ResultType: 'count_only',
+                },
+                {
+                    EntityName: ISSUES_ENTITY_NAME,
+                    ExtraFilter: openAssignedFilter,
+                    ResultType: 'count_only',
+                },
+                {
+                    EntityName: ISSUES_ENTITY_NAME,
+                    ExtraFilter: urgentAssignedFilter,
+                    ResultType: 'count_only',
+                },
+            ];
 
+            if (!openOnly) {
+                queries.push({
+                    EntityName: ISSUES_ENTITY_NAME,
+                    ExtraFilter: allAssignedFilter,
+                    Fields: [...ISSUE_WIDGET_FIELDS],
+                    OrderBy: '__mj_CreatedAt DESC',
+                    MaxRows: maxItems * 3,
+                    ResultType: 'simple',
+                });
+            }
+
+            const results = await rv.RunViews<IssueWidgetRow>(queries, scope.currentUser);
             if (requestId !== this.activeRequestId) {
                 return;
             }
-            if (!result?.Success) {
-                throw new Error(result?.ErrorMessage || 'RunView returned Success=false');
-            }
 
-            const rawRows = Array.isArray(result.Results) ? result.Results : [];
-            const assignedRows = rawRows.filter((row) =>
+            const [
+                urgentResult,
+                recentOpenResult,
+                totalCountResult,
+                openCountResult,
+                urgentCountResult,
+                recentAllResult,
+            ] = results;
+
+            const verifiedUrgent = AssertRunViewResultSuccess(
+                urgentResult,
+                'Urgent assigned issues RunView failed',
+            );
+            const verifiedRecentOpen = AssertRunViewResultSuccess(
+                recentOpenResult,
+                'Recent open assigned issues RunView failed',
+            );
+            const verifiedRecentAll = !openOnly
+                ? AssertRunViewResultSuccess(recentAllResult, 'Recent all assigned issues RunView failed')
+                : undefined;
+
+            const mergedRows = MergeUniqueIssueRows(
+                verifiedUrgent.Results,
+                verifiedRecentOpen.Results,
+                verifiedRecentAll?.Results,
+            );
+            const assignedRows = mergedRows.filter((row) =>
                 this.matchesCandidateAssignee(row.AssigneeRecordID, candidateIds),
             );
-            const filteredRows = this.EffectiveOpenOnly
-                ? assignedRows.filter((row) => IsOpenIssueRow(row))
-                : assignedRows;
+            const filteredRows = openOnly ? assignedRows.filter((row) => IsOpenIssueRow(row)) : assignedRows;
 
             const openSorted = SortIssueRowsByUrgency(filteredRows.filter((row) => IsOpenIssueRow(row)));
             const closedSorted = SortIssueRowsByUrgency(filteredRows.filter((row) => !IsOpenIssueRow(row)));
             const mapped = [...openSorted, ...closedSorted].map(MapWidgetIssueRow);
 
-            this.TotalAssignedCount = mapped.length;
-            this.OpenAssignedCount = mapped.filter((item) => !item.IsClosed).length;
-            this.UrgentCount = mapped.filter(
-                (item) => !item.IsClosed && (item.Severity === 'Critical' || item.Severity === 'High'),
-            ).length;
+            this.TotalAssignedCount = ExtractRunViewCount(
+                totalCountResult,
+                'Total assigned count query failed',
+            );
+            this.OpenAssignedCount = ExtractRunViewCount(
+                openCountResult,
+                'Open assigned count query failed',
+            );
+            this.UrgentCount = ExtractRunViewCount(
+                urgentCountResult,
+                'Urgent assigned count query failed',
+            );
             this.VisibleIssues = mapped.slice(0, maxItems);
             this.EmptyReason = this.VisibleIssues.length === 0 ? 'empty' : null;
         } catch (error) {
