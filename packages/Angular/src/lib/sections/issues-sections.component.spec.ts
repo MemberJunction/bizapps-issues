@@ -114,7 +114,8 @@ describe('Issues Section Resources', () => {
         expect(component.LoadComplete).toBe(true);
 
         const host = fixture.nativeElement as HTMLElement;
-        const surface = host.querySelector('mj-surface.mji-section-surface');
+        expect(host.querySelector('mj-page-layout')).not.toBeNull();
+        const surface = host.querySelector('mj-page-layout > mj-surface.mji-section-surface');
         expect(surface).not.toBeNull();
         expect(surface?.classList.contains('mj-surface-bare')).toBe(true);
         expect(surface?.classList.contains('mj-surface-frameless')).toBe(true);
@@ -124,7 +125,7 @@ describe('Issues Section Resources', () => {
         expect(await component.GetResourceIconClass(EMPTY_RESOURCE_DATA)).toBe('fa-solid fa-bug');
     });
 
-    it('renders mj-surface wrapper and fires NotifyLoadComplete for MyIssuesSectionResource', async () => {
+    it('renders mj-page-layout and mj-surface wrapper and fires NotifyLoadComplete for MyIssuesSectionResource', async () => {
         TestBed.configureTestingModule({
             providers: [{ provide: NavigationService, useValue: createNavStub() }],
         });
@@ -144,14 +145,15 @@ describe('Issues Section Resources', () => {
         expect(component.LoadComplete).toBe(true);
 
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('mj-surface.mji-section-surface.mj-surface-bare.mj-surface-frameless')).not.toBeNull();
+        expect(host.querySelector('mj-page-layout')).not.toBeNull();
+        expect(host.querySelector('mj-page-layout > mj-surface.mji-section-surface.mj-surface-bare.mj-surface-frameless')).not.toBeNull();
         expect(host.querySelector('.stub-my-issues-page')).not.toBeNull();
 
         expect(await component.GetResourceDisplayName(EMPTY_RESOURCE_DATA)).toBe('My Issues');
         expect(await component.GetResourceIconClass(EMPTY_RESOURCE_DATA)).toBe('fa-solid fa-user-shield');
     });
 
-    it('renders mj-surface wrapper and fires NotifyLoadComplete for IssueTriageSectionResource', async () => {
+    it('renders mj-page-layout and mj-surface wrapper and fires NotifyLoadComplete for IssueTriageSectionResource', async () => {
         TestBed.configureTestingModule({
             providers: [{ provide: NavigationService, useValue: createNavStub() }],
         });
@@ -171,14 +173,15 @@ describe('Issues Section Resources', () => {
         expect(component.LoadComplete).toBe(true);
 
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('mj-surface.mji-section-surface.mj-surface-bare.mj-surface-frameless')).not.toBeNull();
+        expect(host.querySelector('mj-page-layout')).not.toBeNull();
+        expect(host.querySelector('mj-page-layout > mj-surface.mji-section-surface.mj-surface-bare.mj-surface-frameless')).not.toBeNull();
         expect(host.querySelector('.stub-triage-page')).not.toBeNull();
 
         expect(await component.GetResourceDisplayName(EMPTY_RESOURCE_DATA)).toBe('Triage & SLAs');
         expect(await component.GetResourceIconClass(EMPTY_RESOURCE_DATA)).toBe('fa-solid fa-stopwatch-20');
     });
 
-    it('renders mj-surface wrapper and fires NotifyLoadComplete for IssueTypesSectionResource', async () => {
+    it('renders mj-page-layout and mj-surface wrapper and fires NotifyLoadComplete for IssueTypesSectionResource', async () => {
         TestBed.configureTestingModule({
             providers: [{ provide: NavigationService, useValue: createNavStub() }],
         });
@@ -198,7 +201,8 @@ describe('Issues Section Resources', () => {
         expect(component.LoadComplete).toBe(true);
 
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('mj-surface.mji-section-surface.mj-surface-bare.mj-surface-frameless')).not.toBeNull();
+        expect(host.querySelector('mj-page-layout')).not.toBeNull();
+        expect(host.querySelector('mj-page-layout > mj-surface.mji-section-surface.mj-surface-bare.mj-surface-frameless')).not.toBeNull();
         expect(host.querySelector('.stub-types-page')).not.toBeNull();
 
         expect(await component.GetResourceDisplayName(EMPTY_RESOURCE_DATA)).toBe('Types & Workflows');

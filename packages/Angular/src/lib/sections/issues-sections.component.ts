@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RegisterClass } from '@memberjunction/global';
 import { BaseResourceComponent } from '@memberjunction/ng-shared';
+import { MJPageLayoutComponent } from '@memberjunction/ng-ui-components';
 import type { ResourceData } from '@memberjunction/core-entities';
 import {
     MJSurfaceBodyDirective,
@@ -16,6 +17,13 @@ const SECTION_CSS = `
 :host {
     display: block;
     width: 100%;
+    height: 100%;
+}
+
+mj-page-layout > * {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: block;
     height: 100%;
 }
 
@@ -40,14 +48,16 @@ const SECTION_CSS = `
 @Component({
     selector: 'bizapps-issues-section-resource',
     standalone: true,
-    imports: [CommonModule, MJSurfaceComponent, MJSurfaceBodyDirective, IssuesDashboardPageComponent],
+    imports: [CommonModule, MJPageLayoutComponent, MJSurfaceComponent, MJSurfaceBodyDirective, IssuesDashboardPageComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <mj-surface class="mji-section-surface" Level="bare" [Frameless]="true" Padding="none">
-            <div mjSurfaceBody class="mji-section-body">
-                <bizapps-issues-dashboard-page></bizapps-issues-dashboard-page>
-            </div>
-        </mj-surface>
+        <mj-page-layout>
+            <mj-surface class="mji-section-surface" Level="bare" [Frameless]="true" Padding="none">
+                <div mjSurfaceBody class="mji-section-body">
+                    <bizapps-issues-dashboard-page></bizapps-issues-dashboard-page>
+                </div>
+            </mj-surface>
+        </mj-page-layout>
     `,
     styles: [SECTION_CSS],
 })
@@ -73,14 +83,16 @@ export class IssuesSectionResource extends BaseResourceComponent {
 @Component({
     selector: 'bizapps-my-issues-section-resource',
     standalone: true,
-    imports: [CommonModule, MJSurfaceComponent, MJSurfaceBodyDirective, MyIssuesPageComponent],
+    imports: [CommonModule, MJPageLayoutComponent, MJSurfaceComponent, MJSurfaceBodyDirective, MyIssuesPageComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <mj-surface class="mji-section-surface" Level="bare" [Frameless]="true" Padding="none">
-            <div mjSurfaceBody class="mji-section-body">
-                <bizapps-my-issues-page></bizapps-my-issues-page>
-            </div>
-        </mj-surface>
+        <mj-page-layout>
+            <mj-surface class="mji-section-surface" Level="bare" [Frameless]="true" Padding="none">
+                <div mjSurfaceBody class="mji-section-body">
+                    <bizapps-my-issues-page></bizapps-my-issues-page>
+                </div>
+            </mj-surface>
+        </mj-page-layout>
     `,
     styles: [SECTION_CSS],
 })
@@ -106,14 +118,16 @@ export class MyIssuesSectionResource extends BaseResourceComponent {
 @Component({
     selector: 'bizapps-issue-triage-section-resource',
     standalone: true,
-    imports: [CommonModule, MJSurfaceComponent, MJSurfaceBodyDirective, IssueTriagePageComponent],
+    imports: [CommonModule, MJPageLayoutComponent, MJSurfaceComponent, MJSurfaceBodyDirective, IssueTriagePageComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <mj-surface class="mji-section-surface" Level="bare" [Frameless]="true" Padding="none">
-            <div mjSurfaceBody class="mji-section-body">
-                <bizapps-issue-triage-page></bizapps-issue-triage-page>
-            </div>
-        </mj-surface>
+        <mj-page-layout>
+            <mj-surface class="mji-section-surface" Level="bare" [Frameless]="true" Padding="none">
+                <div mjSurfaceBody class="mji-section-body">
+                    <bizapps-issue-triage-page></bizapps-issue-triage-page>
+                </div>
+            </mj-surface>
+        </mj-page-layout>
     `,
     styles: [SECTION_CSS],
 })
@@ -139,14 +153,16 @@ export class IssueTriageSectionResource extends BaseResourceComponent {
 @Component({
     selector: 'bizapps-issue-types-section-resource',
     standalone: true,
-    imports: [CommonModule, MJSurfaceComponent, MJSurfaceBodyDirective, IssueTypesPageComponent],
+    imports: [CommonModule, MJPageLayoutComponent, MJSurfaceComponent, MJSurfaceBodyDirective, IssueTypesPageComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <mj-surface class="mji-section-surface" Level="bare" [Frameless]="true" Padding="none">
-            <div mjSurfaceBody class="mji-section-body">
-                <bizapps-issue-types-page></bizapps-issue-types-page>
-            </div>
-        </mj-surface>
+        <mj-page-layout>
+            <mj-surface class="mji-section-surface" Level="bare" [Frameless]="true" Padding="none">
+                <div mjSurfaceBody class="mji-section-body">
+                    <bizapps-issue-types-page></bizapps-issue-types-page>
+                </div>
+            </mj-surface>
+        </mj-page-layout>
     `,
     styles: [SECTION_CSS],
 })

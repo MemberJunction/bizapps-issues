@@ -16,13 +16,13 @@ Client bootstrap and Angular UI package for **BizApps Issues**, loaded by MJ Exp
 The Issues dashboard, triage command, my-issues hub, and section resource wrappers compose standalone primitives from `@memberjunction/ui-primitives-core/angular` while preserving MJ Explorer resource registration, `NotifyLoadComplete()`, and `RunView` `ResultType: 'simple'` data access:
 
 - **Primitives rendered**: `<mj-surface>`, `<mj-card>`, `<mj-stat-tile>` (rendering `<mj-metric>`, `<mj-badge>`, and `<mj-icon>`), `<mj-badge>`, `<mj-row>`, and `<mj-icon>`, with structural directives `[mjSurfaceBody]`, `[mjCardHeader]`, `[mjCardBody]`, `[mjRowLeading]`, `[mjRowContent]`, and `[mjRowTrailing]`.
-- **Frameless layout wrappers**: Page and section containers use `<mj-surface Level="bare" [Frameless]="true" Padding="none">` so primitives compose seamlessly without duplicate outer borders or layout drift across the 5-column dashboard KPI grid, 4-column triage SLA grid, and section flow.
+- **Frameless layout wrappers**: Section resources wrap their outer Explorer chrome in `<mj-page-layout>` with an inner `<mj-surface Level="bare" [Frameless]="true" Padding="none">`, and adopted page containers use `<mj-surface Level="bare" [Frameless]="true" Padding="none">` so primitives compose seamlessly without duplicate outer borders or layout drift across the 5-column dashboard KPI grid, 4-column triage SLA grid, and section flow.
 - **Design tokens & icons**: Styles in the adopted pages and section wrappers use semantic `--mj-*` CSS custom properties exclusively (zero raw `#hex`, `rgb()`, `rgba()`, or `hsl()` color literals), `ChangeDetectionStrategy.OnPush`, and Font Awesome 6 Free Solid (`fa-solid fa-*`) icons alongside built-in primitive vector icons.
 - **No decorative left-borders**: Status and severity emphasis on stat tiles and cards relies on semantic `Tone` tokens and `<mj-badge>` chips rather than decorative colored left borders.
 
 ## Dependencies & Pinning
 
-`packages/Angular/package.json` declares `@memberjunction/ui-primitives-core` and `@memberjunction/ng-dashboard-viewer` in `peerDependencies` at `^6.3.0-edge.1`, matching the sibling `@memberjunction/*` peer declarations and keeping `pnpm-lock.yaml` and `@angular/*` pins untouched.
+`packages/Angular/package.json` declares `@memberjunction/ui-primitives-core` and `@memberjunction/ng-dashboard-viewer` in `peerDependencies` at `^6.3.0-edge.1` and pins `@angular/*` `devDependencies` to the `21.2.22` era platform anchor while keeping `pnpm-lock.yaml` untouched.
 
 ## Build & Test
 
