@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Metadata, RunView } from '@memberjunction/core';
 import { EscapeSQLString } from '@memberjunction/global';
-import type { PrimitiveTone } from '@memberjunction/ui-primitives-core';
 import {
     MJBadgeComponent,
     MJCardBodyDirective,
@@ -25,6 +24,7 @@ import {
     MapIssueSimpleRowToCardItem,
     type IssueSimpleRow,
 } from '../shared/issue-query-types';
+import { GetSeverityIcon, GetSeverityTone } from '../shared/issue-severity-utils';
 
 const MY_ISSUES_CSS = `
 .mji-my-issues {
@@ -319,30 +319,8 @@ export class MyIssuesPageComponent implements OnInit {
         this.cdr.markForCheck();
     }
 
-    public GetSeverityTone(severity: IssueCardItem['Severity']): PrimitiveTone {
-        switch (severity) {
-            case 'Critical':
-                return 'error';
-            case 'High':
-                return 'warning';
-            case 'Medium':
-                return 'info';
-            default:
-                return 'neutral';
-        }
-    }
-
-    public GetSeverityIcon(severity: IssueCardItem['Severity']): string {
-        switch (severity) {
-            case 'Critical':
-            case 'High':
-                return 'alert-triangle';
-            case 'Medium':
-                return 'info';
-            default:
-                return 'circle';
-        }
-    }
+    public readonly GetSeverityTone = GetSeverityTone;
+    public readonly GetSeverityIcon = GetSeverityIcon;
 
     public async LoadData(): Promise<void> {
         try {

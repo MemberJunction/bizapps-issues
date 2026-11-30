@@ -2,7 +2,6 @@ import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject }
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RunView } from '@memberjunction/core';
-import type { PrimitiveTone } from '@memberjunction/ui-primitives-core';
 import {
     MJBadgeComponent,
     MJCardBodyDirective,
@@ -24,6 +23,7 @@ import {
     MapIssueSimpleRowToCardItem,
     type IssueSimpleRow,
 } from '../shared/issue-query-types';
+import { GetSeverityTone } from '../shared/issue-severity-utils';
 
 const TRIAGE_CSS = `
 .mji-triage-page {
@@ -289,18 +289,7 @@ export class IssueTriagePageComponent implements OnInit {
         this.LoadData();
     }
 
-    public GetSeverityTone(severity: IssueCardItem['Severity']): PrimitiveTone {
-        switch (severity) {
-            case 'Critical':
-                return 'error';
-            case 'High':
-                return 'warning';
-            case 'Medium':
-                return 'info';
-            default:
-                return 'neutral';
-        }
-    }
+    public readonly GetSeverityTone = GetSeverityTone;
 
     public async LoadData(): Promise<void> {
         try {
