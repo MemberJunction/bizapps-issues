@@ -3,6 +3,20 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Metadata, RunView } from '@memberjunction/core';
 import { EscapeSQLString } from '@memberjunction/global';
+import type { PrimitiveTone } from '@memberjunction/ui-primitives-core';
+import {
+    MJBadgeComponent,
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJCardHeaderDirective,
+    MJIconComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJRowLeadingDirective,
+    MJRowTrailingDirective,
+    MJStatTileComponent,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import { IssueListComponent } from '../components/issue-list/issue-list.component';
 import { IssueDetailPanelComponent } from '../components/issue-detail-panel/issue-detail-panel.component';
 import type { IssueCardItem } from '../components/issue-kanban/issue-kanban.component';
@@ -14,84 +28,260 @@ import {
 
 const MY_ISSUES_CSS = `
 .mji-my-issues {
-    padding: 20px;
+    padding: var(--mj-space-5);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--mj-space-4);
     height: 100%;
     overflow-y: auto;
-    background: var(--mj-bg-surface-sunken, #090e1a);
+    background: var(--mj-bg-surface-sunken);
+}
+
+.mji-hero-surface,
+.mji-kpi-surface {
+    width: 100%;
+}
+
+.mji-header-card,
+.mji-queue-card,
+.mji-empty-card {
+    width: 100%;
 }
 
 .mji-header {
-    background: var(--mj-bg-surface-card, #141f36);
-    border: 1px solid var(--mj-border-default, #223254);
-    border-radius: 12px;
-    padding: 16px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--mj-space-4);
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.mji-identity {
+    display: flex;
+    align-items: center;
+    gap: var(--mj-space-3);
+}
+
+.mji-avatar {
+    width: var(--mj-control-height-md);
+    height: var(--mj-control-height-md);
+    border-radius: var(--mj-radius-md);
+    background: var(--mj-status-success-bg);
+    border: 1px solid var(--mj-status-success-border);
+    color: var(--mj-status-success-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mji-title {
+    font-size: var(--mj-text-base);
+    font-weight: var(--mj-font-bold);
+    color: var(--mj-text-primary);
+    margin: 0;
+}
+
+.mji-subtitle {
+    font-size: var(--mj-text-xs);
+    color: var(--mj-text-secondary);
+    margin: var(--mj-space-0-5) 0 0 0;
 }
 
 .mji-tabs {
     display: flex;
-    gap: 8px;
+    gap: var(--mj-space-2);
+    flex-wrap: wrap;
 }
 
 .mji-tab-btn {
-    padding: 6px 14px;
-    border-radius: 8px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--mj-text-secondary, #94a3b8);
-    background: none;
+    padding: var(--mj-space-1-5) var(--mj-space-3);
+    border-radius: var(--mj-radius-md);
+    font-size: var(--mj-text-xs);
+    font-weight: var(--mj-font-semibold);
+    color: var(--mj-text-secondary);
+    background: transparent;
     border: 1px solid transparent;
     cursor: pointer;
-    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mj-space-2);
+    transition: all var(--mj-transition-fast);
 }
 
 .mji-tab-btn.active {
-    background: var(--mj-bg-surface-elevated, #1a2744);
-    border-color: var(--mj-border-default, #223254);
-    color: var(--mj-text-primary, #f8fafc);
+    background: var(--mj-bg-surface-elevated);
+    border-color: var(--mj-border-default);
+    color: var(--mj-text-primary);
+}
+
+.mji-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--mj-space-3);
+    padding-top: var(--mj-space-3);
+    border-top: 1px solid var(--mj-border-subtle);
+}
+
+.mji-queue-title {
+    font-size: var(--mj-text-sm);
+    font-weight: var(--mj-font-bold);
+    color: var(--mj-text-primary);
+}
+
+.mji-queue-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mj-space-1-5);
+}
+
+.mji-row-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mj-space-1-5);
 }
 `;
 
 @Component({
     selector: 'bizapps-my-issues-page',
     standalone: true,
-    imports: [CommonModule, FormsModule, IssueListComponent, IssueDetailPanelComponent],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MJSurfaceComponent,
+        MJCardComponent,
+        MJCardHeaderDirective,
+        MJCardBodyDirective,
+        MJStatTileComponent,
+        MJBadgeComponent,
+        MJRowComponent,
+        MJRowLeadingDirective,
+        MJRowContentDirective,
+        MJRowTrailingDirective,
+        MJIconComponent,
+        IssueListComponent,
+        IssueDetailPanelComponent,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <div class="mji-my-issues">
-            <div class="mji-header">
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <div style="width:38px; height:38px; border-radius:8px; background:linear-gradient(135deg, #10b981, #059669); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px;">
-                        <i class="fa-solid fa-user-shield"></i>
-                    </div>
-                    <div>
-                        <h2 style="font-size:16px; font-weight:700; color:var(--mj-text-primary); margin:0;">My Issues Hub</h2>
-                        <p style="font-size:12px; color:var(--mj-text-secondary); margin:2px 0 0 0;">Issues reported by or assigned to you.</p>
-                    </div>
-                </div>
+            <mj-surface class="mji-hero-surface" Level="bare" [Frameless]="true" Padding="none" aria-label="My Issues header">
+                <mj-card class="mji-header-card" Level="elevated" Elevation="sm" Padding="lg" Gap="md">
+                    <div mjCardHeader class="mji-header">
+                        <div class="mji-identity">
+                            <div class="mji-avatar">
+                                <mj-icon Name="user" Size="md" Tone="success" [Decorative]="true" />
+                            </div>
+                            <div>
+                                <h2 class="mji-title">My Issues Hub</h2>
+                                <p class="mji-subtitle">Issues reported by or assigned to you.</p>
+                            </div>
+                        </div>
 
-                <div class="mji-tabs">
-                    <button
-                        type="button"
-                        class="mji-tab-btn"
-                        [class.active]="ActiveTab === 'reported'"
-                        (click)="SetTab('reported')">
-                        Reported by Me ({{ ReportedIssues.length }})
-                    </button>
-                    <button
-                        type="button"
-                        class="mji-tab-btn"
-                        [class.active]="ActiveTab === 'open'"
-                        (click)="SetTab('open')">
-                        Active Unresolved ({{ OpenIssues.length }})
-                    </button>
-                </div>
-            </div>
+                        <div class="mji-tabs">
+                            <button
+                                type="button"
+                                class="mji-tab-btn"
+                                [class.active]="ActiveTab === 'reported'"
+                                (click)="SetTab('reported')">
+                                <span>Reported by Me</span>
+                                <mj-badge Tone="info" Variant="subtle" Size="xs" Pill>{{ ReportedIssues.length }}</mj-badge>
+                            </button>
+                            <button
+                                type="button"
+                                class="mji-tab-btn"
+                                [class.active]="ActiveTab === 'open'"
+                                (click)="SetTab('open')">
+                                <span>Active Unresolved</span>
+                                <mj-badge [Tone]="OpenIssues.length > 0 ? 'warning' : 'success'" Variant="subtle" Size="xs" Pill>{{ OpenIssues.length }}</mj-badge>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div mjCardBody>
+                        <mj-surface class="mji-kpi-surface" Level="bare" [Frameless]="true" Padding="none" aria-label="My Issues summary">
+                            <div class="mji-kpi-grid">
+                                <mj-stat-tile
+                                    Label="Reported by Me"
+                                    [Value]="ReportedIssues.length"
+                                    IconName="user"
+                                    IconTone="info"
+                                    Size="sm"
+                                    Level="sunken"
+                                    Elevation="none"
+                                    BadgeText="Total"
+                                    BadgeTone="info"
+                                    BadgeVariant="subtle"
+                                />
+                                <mj-stat-tile
+                                    Label="Active Unresolved"
+                                    [Value]="OpenIssues.length"
+                                    IconName="activity"
+                                    [IconTone]="OpenIssues.length > 0 ? 'warning' : 'success'"
+                                    [Tone]="OpenIssues.length > 0 ? 'warning' : 'neutral'"
+                                    Size="sm"
+                                    Level="sunken"
+                                    Elevation="none"
+                                    [BadgeText]="OpenIssues.length > 0 ? 'Open' : 'Clear'"
+                                    [BadgeTone]="OpenIssues.length > 0 ? 'warning' : 'success'"
+                                    BadgeVariant="subtle"
+                                />
+                            </div>
+                        </mj-surface>
+                    </div>
+                </mj-card>
+            </mj-surface>
+
+            @if (DisplayedIssues.length === 0) {
+                <mj-card class="mji-empty-card" Level="sunken" Elevation="none" Padding="md" Gap="sm">
+                    <div mjCardBody>
+                        <mj-row class="mji-empty-row" Density="md">
+                            <span mjRowLeading>
+                                <mj-icon Name="info" Size="sm" Tone="neutral" [Decorative]="true" />
+                            </span>
+                            <span mjRowContent>No issues found in this queue.</span>
+                            <span mjRowTrailing>
+                                <mj-badge Tone="neutral" Variant="subtle" Size="xs" Pill>0 items</mj-badge>
+                            </span>
+                        </mj-row>
+                    </div>
+                </mj-card>
+            } @else {
+                <mj-card class="mji-queue-card" Level="base" Elevation="none" Padding="md" Gap="sm">
+                    <div mjCardHeader class="mji-header">
+                        <span class="mji-queue-title">Quick Queue</span>
+                        <mj-badge Tone="info" Variant="subtle" Size="xs" Pill>{{ DisplayedIssues.length }} items</mj-badge>
+                    </div>
+                    <div mjCardBody class="mji-queue-rows">
+                        @for (item of DisplayedIssues.slice(0, 5); track item.ID) {
+                            <mj-row
+                                Density="sm"
+                                [Interactive]="true"
+                                [Selected]="SelectedIssue?.ID === item.ID"
+                                [Tone]="GetSeverityTone(item.Severity)"
+                                (AfterSelect)="SelectedIssue = item">
+                                <span mjRowLeading>
+                                    <mj-icon
+                                        [Name]="GetSeverityIcon(item.Severity)"
+                                        Size="sm"
+                                        [Tone]="GetSeverityTone(item.Severity)"
+                                        [Decorative]="true" />
+                                </span>
+                                <span mjRowContent>{{ item.IssueNumber }} &mdash; {{ item.Title }}</span>
+                                <span mjRowTrailing class="mji-row-badges">
+                                    <mj-badge [Tone]="GetSeverityTone(item.Severity)" Variant="subtle" Size="xs" Pill>
+                                        {{ item.Severity }}
+                                    </mj-badge>
+                                    <mj-badge Tone="neutral" Variant="outline" Size="xs">
+                                        {{ item.StatusName }}
+                                    </mj-badge>
+                                </span>
+                            </mj-row>
+                        }
+                    </div>
+                </mj-card>
+            }
 
             <bizapps-issue-list
                 [Issues]="DisplayedIssues"
@@ -127,6 +317,31 @@ export class MyIssuesPageComponent implements OnInit {
     public SetTab(tab: 'reported' | 'open'): void {
         this.ActiveTab = tab;
         this.cdr.markForCheck();
+    }
+
+    public GetSeverityTone(severity: IssueCardItem['Severity']): PrimitiveTone {
+        switch (severity) {
+            case 'Critical':
+                return 'error';
+            case 'High':
+                return 'warning';
+            case 'Medium':
+                return 'info';
+            default:
+                return 'neutral';
+        }
+    }
+
+    public GetSeverityIcon(severity: IssueCardItem['Severity']): string {
+        switch (severity) {
+            case 'Critical':
+            case 'High':
+                return 'alert-triangle';
+            case 'Medium':
+                return 'info';
+            default:
+                return 'circle';
+        }
     }
 
     public async LoadData(): Promise<void> {
