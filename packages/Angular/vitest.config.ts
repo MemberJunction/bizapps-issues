@@ -10,6 +10,7 @@ const repoRootPkg = resolve(here, '../../package.json');
 const worktreesParentPkg = resolve(here, '../../../package.json');
 const joinedRootPkg = resolve(here, '../../../../package.json');
 const mainRepoAngularPkg = resolve(here, '../../../../bizapps-issues/packages/Angular/package.json');
+const ciPrimitivesPkg = resolve(here, '../../../MJ/packages/UI/primitives-core/package.json');
 const primitivesPkg = resolve(here, '../../../../MJ/packages/UI/primitives-core/package.json');
 
 const baseResolvers = [
@@ -18,6 +19,7 @@ const baseResolvers = [
     ...(existsSync(worktreesParentPkg) ? [createRequire(worktreesParentPkg)] : []),
     ...(existsSync(joinedRootPkg) ? [createRequire(joinedRootPkg)] : []),
     ...(existsSync(mainRepoAngularPkg) ? [createRequire(mainRepoAngularPkg)] : []),
+    ...(existsSync(ciPrimitivesPkg) ? [createRequire(ciPrimitivesPkg)] : []),
     ...(existsSync(primitivesPkg) ? [createRequire(primitivesPkg)] : []),
 ];
 

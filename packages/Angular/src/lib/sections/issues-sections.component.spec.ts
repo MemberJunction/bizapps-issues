@@ -5,7 +5,6 @@ import { Metadata, RunView, type RunViewParams, type RunViewResult } from '@memb
 import { MJGlobal } from '@memberjunction/global';
 import { BaseResourceComponent, NavigationService } from '@memberjunction/ng-shared';
 import { IssueEngineBase, type mjBizAppsIssuesIssueStatusEntity, type mjBizAppsIssuesIssueTypeEntity } from '@mj-biz-apps/issues-entities';
-import { Subject } from 'rxjs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
     IssuesSectionResource,
@@ -87,7 +86,9 @@ describe('IssuesSectionResources', () => {
                         provide: NavigationService,
                         useValue: {
                             OpenEntityRecord: vi.fn(),
-                            QueryParamChanged$: new Subject(),
+                            QueryParamChanged$: {
+                                pipe: () => ({ subscribe: () => ({ unsubscribe: () => undefined }) }),
+                            },
                             IsTabShowingResource: vi.fn().mockReturnValue(true),
                         },
                     },
