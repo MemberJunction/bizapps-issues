@@ -15,7 +15,7 @@ The Issues dashboard pages and section resources adopt the shared standalone pri
 | Component / Resource | File | Primitives & Chrome Used |
 | --- | --- | --- |
 | `IssuesDashboardPageComponent` | `src/lib/pages/issues-dashboard.page.ts` | `<mj-surface Level="bare" [Frameless]="true" Padding="none">` hero/KPI wrappers, `<mj-card>`, 5 KPI `<mj-stat-tile>`s, `<mj-badge>`, `<mj-row>` status strip, `<mj-icon>` |
-| `MyIssuesPageComponent` | `src/lib/pages/my-issues.page.ts` | `<mj-surface Level="bare" [Frameless]="true" Padding="none">` hero/KPI wrappers, `<mj-card>`, `<mj-stat-tile>`, interactive `<mj-row>` queue & empty-state row, `<mj-badge>`, `<mj-icon>` |
+| `MyIssuesPageComponent` | `src/lib/pages/my-issues.page.ts` | `<mj-surface Level="bare" [Frameless]="true" Padding="none">` hero/KPI wrappers, `<mj-card>`, `<mj-stat-tile>`, interactive `<mj-row>` queue & empty-state row, `<mj-badge>`, `<mj-icon>`, `<mj-report-issue>` dialog |
 | `IssueTriagePageComponent` | `src/lib/pages/issue-triage.page.ts` | `<mj-surface Level="bare" [Frameless]="true" Padding="none">` hero/SLA wrappers, `<mj-card>`, 4 SLA `<mj-stat-tile>`s, `<mj-row>` backlog/clear rows, `<mj-badge>`, `<mj-icon>` |
 | `IssuesSectionResource`, `MyIssuesSectionResource`, `IssueTriageSectionResource`, `IssueTypesSectionResource` | `src/lib/sections/issues-sections.component.ts` | Preserves `@RegisterClass(BaseResourceComponent, ...)` and `NotifyLoadComplete()`, wrapping each page in `<mj-page-layout>` and `<mj-surface Level="bare" [Frameless]="true" Padding="none">` |
 

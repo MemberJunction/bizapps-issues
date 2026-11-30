@@ -184,6 +184,22 @@ describe('MyIssuesPageComponent primitives adoption', () => {
         expect(el.querySelector('mj-row.mji-empty-row')).not.toBeNull();
     });
 
+    it('mounts mj-report-issue and toggles report dialog cleanly', async () => {
+        const { el, instance } = await mountMyIssues();
+        const loadSpy = vi.spyOn(instance, 'LoadData');
+        expect(el.querySelector('mj-report-issue')).not.toBeNull();
+        expect(instance.ShowReportDialog).toBe(false);
+        expect(instance.CurrentUserEmail).toBe('reporter@cheese-fed.org');
+
+        instance.OpenReportDialog();
+        expect(instance.ShowReportDialog).toBe(true);
+
+        await instance.OnIssueReported();
+        expect(instance.ShowReportDialog).toBe(false);
+        expect(loadSpy).toHaveBeenCalledTimes(1);
+        loadSpy.mockRestore();
+    });
+
     it('enforces strict hygiene: no any, no Get/Set, no FA Pro icons, and semantic --mj-* tokens only', () => {
         expect(PAGE_SOURCE).not.toMatch(/:\s*any\b|\bas\s+any\b|<any>/);
         expect(PAGE_SOURCE).not.toMatch(/\.Get\(|\.Set\(/);
