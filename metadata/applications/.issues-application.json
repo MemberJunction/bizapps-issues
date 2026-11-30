@@ -49,6 +49,83 @@
         }
       ]
     },
+    "relatedEntities": {
+      "MJ: Components": [
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "IssuesOpenQueueWidget",
+            "Namespace": "Issues/Widgets",
+            "Version": "1.0.0",
+            "Title": "Open Issue Queue",
+            "Description": "Live counts by priority and top open issues across the active triage queue.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "IssuesOpenQueueWidget",
+            "Icon": "fa-solid fa-bug",
+            "Category": "Issues",
+            "SupportedSurfaces": "home,dashboard,desktop-widget",
+            "Specification": {
+              "name": "IssuesOpenQueueWidget",
+              "namespace": "Issues/Widgets",
+              "version": "1.0.0",
+              "title": "Open Issue Queue",
+              "description": "Live counts by priority and top open issues across the active triage queue.",
+              "type": "widget",
+              "driverClass": "IssuesOpenQueueWidget",
+              "defaultColSpan": 6,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "desktop-widget"
+              ]
+            }
+          },
+          "primaryKey": {
+            "ID": "151F9ED7-854F-477A-8E0D-535A1A25841D"
+          }
+        },
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "IssuesMyAssignedWidget",
+            "Namespace": "Issues/Widgets",
+            "Version": "1.0.0",
+            "Title": "My Assigned Issues",
+            "Description": "Open issues currently assigned to you across severity and priority tiers.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "IssuesMyAssignedWidget",
+            "Icon": "fa-solid fa-list-check",
+            "Category": "Issues",
+            "SupportedSurfaces": "home,dashboard,tray,companion",
+            "Specification": {
+              "name": "IssuesMyAssignedWidget",
+              "namespace": "Issues/Widgets",
+              "version": "1.0.0",
+              "title": "My Assigned Issues",
+              "description": "Open issues currently assigned to you across severity and priority tiers.",
+              "type": "widget",
+              "driverClass": "IssuesMyAssignedWidget",
+              "defaultColSpan": 6,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "tray",
+                "companion"
+              ]
+            }
+          },
+          "primaryKey": {
+            "ID": "F49E6CED-4AEB-4676-B53F-72A830C2C756"
+          }
+        }
+      ]
+    },
     "primaryKey": {
       "ID": "1D63E8A6-BFFA-4EA7-8231-7565CABBE53E"
     },
