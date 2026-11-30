@@ -8,7 +8,7 @@ The Issues dashboard pages and section resources adopt the shared standalone pri
 
 ### Dependency Alignment
 
-`package.json` declares `@memberjunction/ui-primitives-core` and `@memberjunction/ng-dashboard-viewer` in `peerDependencies` at `^6.3.0-edge.1` (matching the MemberJunction single-copy peer model), while keeping `@angular/*` `peerDependencies` at `^21.1.3` and anchoring `@angular/*` `devDependencies` at exact `21.1.3`.
+`package.json` declares `@memberjunction/ui-primitives-core` and `@memberjunction/ng-dashboard-viewer` in `peerDependencies` at `^6.3.0-edge.1` (matching the MemberJunction single-copy peer model), and relaxes `@angular/*` `devDependencies` to `^21.1.3` alongside the Vitest test dependencies (`@angular/platform-browser`, `jsdom`, `rxjs`, `vitest`).
 
 ### Page & Section Architecture
 
