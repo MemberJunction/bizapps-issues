@@ -1,17 +1,23 @@
 import { defineConfig } from 'vitest/config';
-import angular from '@analogjs/vite-plugin-angular';
 import { fileURLToPath } from 'node:url';
 
-const specTsconfigPath = fileURLToPath(new URL('./tsconfig.spec.json', import.meta.url));
 const setupPath = fileURLToPath(new URL('./vitest.setup.ts', import.meta.url));
 
 export default defineConfig({
-  plugins: [
-    angular({
-      jit: false,
-      tsconfig: specTsconfigPath,
-    }),
-  ],
+  resolve: {
+    dedupe: [
+      '@angular/core',
+      '@angular/common',
+      '@angular/compiler',
+      '@angular/forms',
+      '@angular/platform-browser',
+      '@angular/platform-browser-dynamic',
+      '@memberjunction/core',
+      '@memberjunction/global',
+      '@memberjunction/ui-primitives-core',
+      'rxjs',
+    ],
+  },
   test: {
     globals: true,
     environment: 'jsdom',
@@ -24,5 +30,10 @@ export default defineConfig({
     minWorkers: 1,
     include: ['src/**/*.spec.ts', 'src/**/*.test.ts'],
     exclude: ['**/node_modules/**', '**/dist/**', '**/generated/**'],
+    server: {
+      deps: {
+        inline: [/@memberjunction\/ng-/, /@memberjunction\/ui-primitives-core/, /@angular\//],
+      },
+    },
   },
 });
