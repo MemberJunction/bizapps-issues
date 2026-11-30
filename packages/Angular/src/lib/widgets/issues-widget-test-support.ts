@@ -75,6 +75,7 @@ class MemoryLocalStorageProvider implements ILocalStorageProvider {
 export interface StubProviderOptions {
     readonly includePeopleEntity?: boolean;
     readonly canReadIssues?: boolean;
+    readonly emptyEntities?: boolean;
 }
 
 /**
@@ -91,6 +92,11 @@ export class StubIssuesWidgetProvider extends ProviderBase {
         super();
         this.runViewHandler = runViewHandler;
         const canReadIssues = options.canReadIssues ?? true;
+
+        if (options.emptyEntities) {
+            this.entitiesList = [];
+            return;
+        }
 
         const issuesEntityId = '99999999-9999-4999-8999-999999999901';
         this.entitiesList = [

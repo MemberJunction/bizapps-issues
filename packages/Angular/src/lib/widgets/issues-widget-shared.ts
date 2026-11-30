@@ -311,8 +311,8 @@ function ReadAppScopeSetting(
 
 /**
  * Checks whether the current user has read metadata permission for `entityName`.
- * When `provider.Entities` is unpopulated (e.g. minimal unit-test provider stubs), returns `true`
- * if `EntityByName` is absent; if metadata is populated and lacks the entity or `CanRead`, returns `false`.
+ * Fails closed (`false`) whenever `provider`, `provider.Entities` (empty or unpopulated),
+ * `EntityByName(entityName)`, `CurrentUser`, or `GetUserPermisions(currentUser)?.CanRead` is absent or falsy.
  */
 export function CanReadEntityMetadata(
     provider: IMetadataProvider | null | undefined,
@@ -323,7 +323,7 @@ export function CanReadEntityMetadata(
     }
     const entities = provider.Entities;
     if (!Array.isArray(entities) || entities.length === 0) {
-        return true;
+        return false;
     }
     const entityInfo = provider.EntityByName?.(entityName);
     if (!entityInfo) {

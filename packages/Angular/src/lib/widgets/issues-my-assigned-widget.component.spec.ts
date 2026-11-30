@@ -11,6 +11,7 @@ import {
     IssuesMyAssignedWidgetComponent,
 } from './issues-my-assigned-widget.component';
 import {
+    CanReadEntityMetadata,
     ISSUES_ENTITY_NAME,
     ISSUE_WIDGET_FIELDS,
     PEOPLE_ENTITY_NAME,
@@ -264,5 +265,33 @@ describe('IssuesMyAssignedWidgetComponent', () => {
 
         expect(provider.runViewCalls).toHaveLength(1);
         expect(fixture.componentInstance.VisibleIssues.map((i) => i.IssueNumber)).toEqual(['APPELLATION-5']);
+    });
+
+    it('fails closed with zero RunView calls when provider.Entities is empty or CanRead is false', async () => {
+        const emptyEntitiesProvider = new StubIssuesWidgetProvider(
+            async () => createIssueRowsResult(ASSIGNED_FIXTURE_ROWS),
+            { emptyEntities: true },
+        );
+        emptyEntitiesProvider.SetTestCurrentUser(createTestUser(emptyEntitiesProvider));
+        expect(CanReadEntityMetadata(emptyEntitiesProvider, ISSUES_ENTITY_NAME)).toBe(false);
+
+        const emptyFixture = mountWidget(emptyEntitiesProvider);
+        await flushWidgetMicrotasks();
+        emptyFixture.detectChanges();
+        expect(emptyEntitiesProvider.runViewCalls).toHaveLength(0);
+        expect(emptyFixture.componentInstance.EmptyReason).toBe('no-scope');
+
+        const deniedProvider = new StubIssuesWidgetProvider(
+            async () => createIssueRowsResult(ASSIGNED_FIXTURE_ROWS),
+            { canReadIssues: false },
+        );
+        deniedProvider.SetTestCurrentUser(createTestUser(deniedProvider));
+        expect(CanReadEntityMetadata(deniedProvider, ISSUES_ENTITY_NAME)).toBe(false);
+
+        const deniedFixture = mountWidget(deniedProvider);
+        await flushWidgetMicrotasks();
+        deniedFixture.detectChanges();
+        expect(deniedProvider.runViewCalls).toHaveLength(0);
+        expect(deniedFixture.componentInstance.EmptyReason).toBe('no-scope');
     });
 });

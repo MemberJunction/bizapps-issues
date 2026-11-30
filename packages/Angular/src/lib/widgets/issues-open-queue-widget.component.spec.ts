@@ -10,7 +10,12 @@ import {
     ISSUES_OPEN_QUEUE_WIDGET_ID,
     IssuesOpenQueueWidgetComponent,
 } from './issues-open-queue-widget.component';
-import { ISSUES_ENTITY_NAME, ISSUE_WIDGET_FIELDS, type IssueWidgetRow } from './issues-widget-shared';
+import {
+    CanReadEntityMetadata,
+    ISSUES_ENTITY_NAME,
+    ISSUE_WIDGET_FIELDS,
+    type IssueWidgetRow,
+} from './issues-widget-shared';
 import {
     OTHER_USER_ID,
     StubIssuesWidgetProvider,
@@ -237,5 +242,35 @@ describe('IssuesOpenQueueWidgetComponent', () => {
         const emptyEl: HTMLElement | null = fixture.nativeElement.querySelector('[data-testid="open-queue-empty"]');
         expect(emptyEl).not.toBeNull();
         expect(emptyEl?.textContent).toContain('Unable to load open queue');
+    });
+
+    it('fails closed in CanReadEntityMetadata when provider.Entities is empty or CanRead is false', async () => {
+        const emptyEntitiesProvider = new StubIssuesWidgetProvider(
+            async () => createIssueRowsResult(OPEN_QUEUE_ROWS),
+            { emptyEntities: true },
+        );
+        emptyEntitiesProvider.SetTestCurrentUser(createTestUser(emptyEntitiesProvider));
+
+        expect(CanReadEntityMetadata(null, ISSUES_ENTITY_NAME)).toBe(false);
+        expect(CanReadEntityMetadata(emptyEntitiesProvider, ISSUES_ENTITY_NAME)).toBe(false);
+
+        const emptyFixture = mountWidget(emptyEntitiesProvider);
+        await flushWidgetMicrotasks();
+        emptyFixture.detectChanges();
+        expect(emptyEntitiesProvider.runViewCalls).toHaveLength(0);
+        expect(emptyFixture.componentInstance.EmptyReason).toBe('no-scope');
+
+        const deniedProvider = new StubIssuesWidgetProvider(
+            async () => createIssueRowsResult(OPEN_QUEUE_ROWS),
+            { canReadIssues: false },
+        );
+        deniedProvider.SetTestCurrentUser(createTestUser(deniedProvider));
+        expect(CanReadEntityMetadata(deniedProvider, ISSUES_ENTITY_NAME)).toBe(false);
+
+        const deniedFixture = mountWidget(deniedProvider);
+        await flushWidgetMicrotasks();
+        deniedFixture.detectChanges();
+        expect(deniedProvider.runViewCalls).toHaveLength(0);
+        expect(deniedFixture.componentInstance.EmptyReason).toBe('no-scope');
     });
 });
