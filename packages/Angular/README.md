@@ -22,7 +22,7 @@ The Issues dashboard, triage command, my-issues hub, and section resource wrappe
 
 ## Dependencies & Pinning
 
-`packages/Angular/package.json` declares `@memberjunction/ui-primitives-core` and `@memberjunction/ng-dashboard-viewer` in `peerDependencies` at `^6.3.0-edge.1` and pins `@angular/*` `devDependencies` to the `21.2.22` era platform anchor while keeping `pnpm-lock.yaml` untouched.
+`packages/Angular/package.json` declares `@memberjunction/ui-primitives-core` in `peerDependencies` at `^6.3.0-edge.1` and pins `@angular/*` `devDependencies` to the `21.2.22` era platform anchor while keeping `pnpm-lock.yaml` untouched.
 
 ## Build & Test
 
