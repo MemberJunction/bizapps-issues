@@ -3,7 +3,13 @@
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src",
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "@mj-biz-apps/issues-actions": ["../Actions/dist/index.d.ts"],
+      "@mj-biz-apps/issues-core": ["../Core/dist/index.d.ts"],
+      "@mj-biz-apps/issues-core-entities-server": ["../CoreEntitiesServer/dist/index.d.ts"],
+      "@mj-biz-apps/issues-entities": ["../Entities/dist/index.d.ts"]
+    }
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules"]

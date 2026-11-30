@@ -2,7 +2,11 @@
   "extends": "../../tsconfig.server.json",
   "compilerOptions": {
     "outDir": "dist",
-    "rootDir": "src"
+    "rootDir": "src",
+    "paths": {
+      "@mj-biz-apps/issues-core": ["../Core/dist/index.d.ts"],
+      "@mj-biz-apps/issues-entities": ["../Entities/dist/index.d.ts"]
+    }
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "src/**/__tests__/**", "src/**/*.test.ts"]
