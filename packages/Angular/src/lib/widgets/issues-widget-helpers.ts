@@ -22,6 +22,12 @@ import {
   type WidgetDiscoveryMetadata,
 } from '@memberjunction/ng-dashboard-viewer';
 import { IssueEngineBase, type mjBizAppsIssuesIssueEntity } from '@mj-biz-apps/issues-entities';
+import {
+  MapIssuePriorityToTone,
+  MapIssueStatusLabel,
+  MapIssueStatusToTone,
+  type IssueBadgeTone,
+} from '../pages/issues-presentation';
 
 /** Shared `--mj-*` CSS layout tokens for Issues compiled Angular widgets. */
 export const ISSUES_WIDGET_SHARED_CSS = `
@@ -137,7 +143,7 @@ export type IssuePriority = mjBizAppsIssuesIssueEntity['Priority'];
 export type IssueSeverity = mjBizAppsIssuesIssueEntity['Severity'];
 
 /** Semantic tone values accepted by MJ UI Primitives badges, metrics, and icons. */
-export type IssuePrimitiveTone = 'neutral' | 'success' | 'warning' | 'error' | 'info';
+export type IssuePrimitiveTone = IssueBadgeTone;
 
 /** Explicit field list for `ResultType: 'simple'` widget queries on `MJ_BizApps_Issues: Issues`. */
 export const ISSUE_WIDGET_FIELDS = [
@@ -527,46 +533,30 @@ export function BuildMyAssignedExtraFilter(
 }
 
 /**
- * Maps issue priority/severity to a canonical MJ UI Primitives tone.
+ * Maps issue priority/severity to a canonical MJ UI Primitives tone using Slice 1 helpers.
  */
 export function ResolveIssuePriorityTone(
   priority: IssuePriority | null | undefined,
 ): IssuePrimitiveTone {
-  switch (priority) {
-    case 'Critical':
-      return 'error';
-    case 'High':
-      return 'warning';
-    case 'Medium':
-      return 'info';
-    case 'Low':
-    default:
-      return 'neutral';
-  }
+  return MapIssuePriorityToTone(priority);
 }
 
 /**
- * Maps an issue status label and lifecycle timestamps to a canonical MJ UI Primitives tone.
+ * Maps an issue status label and lifecycle timestamps to a canonical MJ UI Primitives tone
+ * using Slice 1 helpers.
  */
 export function ResolveIssueStatusTone(
   statusName: string | null | undefined,
   isResolved: boolean = false,
   isClosed: boolean = false,
 ): IssuePrimitiveTone {
-  if (isClosed || isResolved) {
+  if (isResolved) {
     return 'success';
   }
-  const normalized = (statusName ?? '').trim().toLowerCase();
-  if (normalized === 'closed' || normalized === 'resolved') {
-    return 'success';
+  if (isClosed) {
+    return MapIssueStatusToTone('Closed');
   }
-  if (normalized === 'in progress' || normalized === 'triaged') {
-    return 'info';
-  }
-  if (normalized.includes('block') || normalized.includes('escalat')) {
-    return 'warning';
-  }
-  return 'neutral';
+  return MapIssueStatusToTone(statusName);
 }
 
 /**
@@ -661,7 +651,7 @@ export function ComputeIssuesWidgetSummary(
   const topRows: IssueWidgetSummaryItem[] = sorted.slice(0, limit).map((row) => {
     const priority = normalizePriority(row.Priority);
     const severity = normalizeSeverity(row.Severity);
-    const statusName = row.Status?.trim() || 'Open';
+    const statusName = MapIssueStatusLabel(row.Status);
     const isResolved = Boolean(row.ResolvedAt);
     const isClosed = Boolean(row.ClosedAt);
 
