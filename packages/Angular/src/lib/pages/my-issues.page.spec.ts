@@ -69,7 +69,6 @@ describe('MyIssuesPageComponent', () => {
                 RowCount: results.length,
                 ExecutionTime: 1,
                 ErrorMessage: '',
-                UserView: null as never,
             };
         });
 

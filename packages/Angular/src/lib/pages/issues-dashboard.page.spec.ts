@@ -65,7 +65,6 @@ function mockEngineAndRunView(rows: IssueSimpleRow[]): ReturnType<typeof vi.spyO
         RowCount: rows.length,
         ExecutionTime: 1,
         ErrorMessage: '',
-        UserView: null as never,
     }));
 }
 

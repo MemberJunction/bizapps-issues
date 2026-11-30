@@ -40,7 +40,6 @@ function stubBackendCalls(): void {
         RowCount: 0,
         ExecutionTime: 1,
         ErrorMessage: '',
-        UserView: null as never,
     }));
 }
 
@@ -95,12 +94,14 @@ describe('IssuesSectionResources', () => {
                 ],
             }).compileComponents();
 
-            const notifySpy = vi.spyOn(BaseResourceComponent.prototype, 'NotifyLoadComplete');
+            const loadCompleteSpy = vi.fn();
             const fixture = TestBed.createComponent(item.component);
+            expect(fixture.componentInstance.LoadComplete).toBe(false);
+            fixture.componentInstance.LoadCompleteEvent = loadCompleteSpy;
             fixture.detectChanges();
 
-            expect(notifySpy).toHaveBeenCalledTimes(1);
-            notifySpy.mockRestore();
+            expect(fixture.componentInstance.LoadComplete).toBe(true);
+            expect(loadCompleteSpy).toHaveBeenCalledTimes(1);
 
             const host = fixture.nativeElement as HTMLElement;
             const layout = host.querySelector('mj-page-layout');

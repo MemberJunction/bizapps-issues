@@ -14,7 +14,7 @@
   "scripts": {
     "prebuild": "mj codegen manifest --exclude-packages @memberjunction --output ./src/lib/generated/class-registrations-manifest.ts || echo 'Warning: mj codegen manifest not available, using existing manifest'",
     "build": "ngc",
-    "test": "vitest run",
+    "test": "pnpm run test:types && vitest run",
     "test:types": "tsc --noEmit -p tsconfig.spec.json"
   },
   "author": "MemberJunction.com",

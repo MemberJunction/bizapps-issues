@@ -46,7 +46,6 @@ function mockTriageRunView(rows: IssueSimpleRow[]): ReturnType<typeof vi.spyOn> 
         RowCount: rows.length,
         ExecutionTime: 1,
         ErrorMessage: '',
-        UserView: null as never,
     }));
 }
 
