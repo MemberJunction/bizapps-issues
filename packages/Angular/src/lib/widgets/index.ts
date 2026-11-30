@@ -27,6 +27,7 @@ export {
   LoadMyAssignedWidgetData,
   LoadOpenIssueStatusIds,
   LoadOpenQueueWidgetData,
+  LoadScopedIssuesWidgetData,
   MY_ASSIGNED_LOG_OPERATION,
   MY_ASSIGNED_SUPPORTED_SURFACES,
   OPEN_QUEUE_LOG_OPERATION,
@@ -52,6 +53,7 @@ export {
   type IssueWidgetSummaryItem,
   type LoadIssuesWidgetDataOptions,
   type LoadIssuesWidgetDataResult,
+  type LoadScopedIssuesWidgetDataOptions,
   type PersonIdRow,
 } from './issues-widget-helpers';
 

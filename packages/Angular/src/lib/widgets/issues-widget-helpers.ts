@@ -912,16 +912,28 @@ export async function LoadMyAssignedWidgetData(
 }
 
 /**
- * Loads non-terminal Issue Status IDs from {@link IssueEngineBase} when a provider user is present.
+ * Loads non-terminal Issue Status IDs from {@link IssueEngineBase} only after
+ * {@link ResolveIssuesWidgetScope} confirms an allowed, valid-UUID user and host scope.
  */
 export async function LoadOpenIssueStatusIds(
   provider: IMetadataProvider | null | undefined,
   operationName: string,
   logError: IssuesWidgetLogErrorFn = (msg: string) => LogError(msg),
+  scopeOptions?: Omit<IssuesWidgetScopeInput, 'CurrentUser'>,
 ): Promise<string[]> {
   if (!provider?.CurrentUser) {
     return [];
   }
+  const scope = ResolveIssuesWidgetScope({
+    CurrentUser: provider.CurrentUser,
+    HostContext: scopeOptions?.HostContext,
+    RequiredOrganizationId: scopeOptions?.RequiredOrganizationId,
+    RequireOrganizationScope: scopeOptions?.RequireOrganizationScope,
+  });
+  if (scope.Status === 'denied') {
+    return [];
+  }
+
   try {
     await IssueEngineBase.Instance.Config(false, provider.CurrentUser, provider);
     return IssueEngineBase.Instance.IssueStatuses
@@ -932,6 +944,79 @@ export async function LoadOpenIssueStatusIds(
     logError(formatOperationError(operationName, msg));
     return [];
   }
+}
+
+/**
+ * Options for executing a fail-closed, status-aware widget load via
+ * {@link LoadScopedIssuesWidgetData}.
+ */
+export interface LoadScopedIssuesWidgetDataOptions {
+  Provider: IMetadataProvider | null | undefined;
+  RunViewRunner?: IssuesWidgetRunViewRunner | null;
+  HostContext?: Pick<WidgetHostContext, 'userId' | 'organizationId'> | null;
+  RequiredOrganizationId?: string | null;
+  RequireOrganizationScope?: boolean;
+  MaxItems?: number;
+  LogError?: IssuesWidgetLogErrorFn;
+}
+
+/**
+ * Enforces {@link ResolveIssuesWidgetScope} fail-closed before resolving non-terminal
+ * issue status IDs via {@link LoadOpenIssueStatusIds} or querying issue rows, ensuring
+ * denied scopes never invoke `IssueEngineBase.Config` or `RunView`.
+ */
+export async function LoadScopedIssuesWidgetData(
+  options: LoadScopedIssuesWidgetDataOptions,
+  operationName: string,
+  loader: (loaderOptions: LoadIssuesWidgetDataOptions) => Promise<LoadIssuesWidgetDataResult>,
+): Promise<LoadIssuesWidgetDataResult> {
+  const scope = ResolveIssuesWidgetScope({
+    CurrentUser: options.Provider?.CurrentUser,
+    HostContext: options.HostContext,
+    RequiredOrganizationId: options.RequiredOrganizationId,
+    RequireOrganizationScope: options.RequireOrganizationScope,
+  });
+
+  if (scope.Status === 'denied') {
+    return {
+      Denied: true,
+      DeniedReason: scope.Reason,
+      ErrorMessage: null,
+      Summary: EMPTY_ISSUES_WIDGET_SUMMARY,
+    };
+  }
+
+  if (!hasIssuesEntityMetadata(options.Provider)) {
+    return {
+      Denied: false,
+      DeniedReason: null,
+      ErrorMessage: null,
+      Summary: EMPTY_ISSUES_WIDGET_SUMMARY,
+    };
+  }
+
+  const logError = options.LogError ?? ((msg: string) => LogError(msg));
+  const openStatusIds = await LoadOpenIssueStatusIds(
+    options.Provider,
+    operationName,
+    logError,
+    {
+      HostContext: options.HostContext,
+      RequiredOrganizationId: options.RequiredOrganizationId,
+      RequireOrganizationScope: options.RequireOrganizationScope,
+    },
+  );
+
+  return loader({
+    Provider: options.Provider,
+    RunViewRunner: options.RunViewRunner ?? (options.Provider ? RunView.FromMetadataProvider(options.Provider) : undefined),
+    HostContext: options.HostContext,
+    RequiredOrganizationId: options.RequiredOrganizationId,
+    RequireOrganizationScope: options.RequireOrganizationScope,
+    OpenStatusIds: openStatusIds,
+    MaxItems: options.MaxItems,
+    LogError: logError,
+  });
 }
 
 /** Target interface for dispatching an open-record request from a widget row click. */

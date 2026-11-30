@@ -36,7 +36,7 @@ import {
   ISSUES_MY_ASSIGNED_WIDGET_CLASS,
   ISSUES_WIDGET_SHARED_CSS,
   LoadMyAssignedWidgetData,
-  LoadOpenIssueStatusIds,
+  LoadScopedIssuesWidgetData,
   MY_ASSIGNED_LOG_OPERATION,
   ResolveWidgetMaxItems,
   type IssuePriorityCounts,
@@ -214,15 +214,17 @@ export class IssuesMyAssignedWidgetComponent extends BaseDashboardPart {
     this.cdr.markForCheck();
 
     try {
-      const openStatusIds = await LoadOpenIssueStatusIds(provider, MY_ASSIGNED_LOG_OPERATION);
-      const result = await LoadMyAssignedWidgetData({
-        Provider: provider,
-        RunViewRunner: provider ? RunView.FromMetadataProvider(provider) : undefined,
-        HostContext: this._widgetHostProps?.hostContext ?? null,
-        OpenStatusIds: openStatusIds,
-        MaxItems: this.EffectiveMaxItems,
-        LogError: (message: string) => LogError(message),
-      });
+      const result = await LoadScopedIssuesWidgetData(
+        {
+          Provider: provider,
+          RunViewRunner: provider ? RunView.FromMetadataProvider(provider) : undefined,
+          HostContext: this._widgetHostProps?.hostContext ?? null,
+          MaxItems: this.EffectiveMaxItems,
+          LogError: (message: string) => LogError(message),
+        },
+        MY_ASSIGNED_LOG_OPERATION,
+        LoadMyAssignedWidgetData,
+      );
 
       this.ErrorMessage = result.ErrorMessage;
       this.Counts = { ...result.Summary.Counts };

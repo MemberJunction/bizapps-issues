@@ -35,8 +35,8 @@ import {
   ISSUES_OPEN_QUEUE_DISCOVERY_METADATA,
   ISSUES_OPEN_QUEUE_WIDGET_CLASS,
   ISSUES_WIDGET_SHARED_CSS,
-  LoadOpenIssueStatusIds,
   LoadOpenQueueWidgetData,
+  LoadScopedIssuesWidgetData,
   OPEN_QUEUE_LOG_OPERATION,
   ResolveWidgetMaxItems,
   type IssuePriorityCounts,
@@ -214,15 +214,17 @@ export class IssuesOpenQueueWidgetComponent extends BaseDashboardPart {
     this.cdr.markForCheck();
 
     try {
-      const openStatusIds = await LoadOpenIssueStatusIds(provider, OPEN_QUEUE_LOG_OPERATION);
-      const result = await LoadOpenQueueWidgetData({
-        Provider: provider,
-        RunViewRunner: provider ? RunView.FromMetadataProvider(provider) : undefined,
-        HostContext: this._widgetHostProps?.hostContext ?? null,
-        OpenStatusIds: openStatusIds,
-        MaxItems: this.EffectiveMaxItems,
-        LogError: (message: string) => LogError(message),
-      });
+      const result = await LoadScopedIssuesWidgetData(
+        {
+          Provider: provider,
+          RunViewRunner: provider ? RunView.FromMetadataProvider(provider) : undefined,
+          HostContext: this._widgetHostProps?.hostContext ?? null,
+          MaxItems: this.EffectiveMaxItems,
+          LogError: (message: string) => LogError(message),
+        },
+        OPEN_QUEUE_LOG_OPERATION,
+        LoadOpenQueueWidgetData,
+      );
 
       this.ErrorMessage = result.ErrorMessage;
       this.Counts = { ...result.Summary.Counts };

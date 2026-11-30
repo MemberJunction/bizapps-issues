@@ -3,10 +3,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { EntityInfo, type RunViewParams, type RunViewResult, type UserInfo } from '@memberjunction/core';
+import { EntityInfo, UserInfo, type RunViewParams, type RunViewResult } from '@memberjunction/core';
 import { MJGlobal } from '@memberjunction/global';
-import { WIDGET_SURFACES } from '@memberjunction/interactive-component-types';
+import { GraphQLDataProvider } from '@memberjunction/graphql-dataprovider';
+import { WIDGET_SURFACES, type WidgetHostContext } from '@memberjunction/interactive-component-types';
 import { BaseDashboardPart, DiscoverCompiledWidgets } from '@memberjunction/ng-dashboard-viewer';
+import { IssueEngineBase } from '@mj-biz-apps/issues-entities';
 import {
   AreSupportedSurfacesCanonical,
   BuildMyAssignedExtraFilter,
@@ -20,7 +22,9 @@ import {
   IsValidUuid,
   LoadIssuesWidgets,
   LoadMyAssignedWidgetData,
+  LoadOpenIssueStatusIds,
   LoadOpenQueueWidgetData,
+  LoadScopedIssuesWidgetData,
   MY_ASSIGNED_LOG_OPERATION,
   MY_ASSIGNED_SUPPORTED_SURFACES,
   OPEN_QUEUE_LOG_OPERATION,
@@ -74,6 +78,28 @@ function makeProvider(
     EntityByName: (name: string): EntityInfo | undefined =>
       entitySet.has(name) ? new EntityInfo({ Name: name }) : undefined,
   };
+}
+
+class TestMetadataProvider extends GraphQLDataProvider {
+  private readonly _user: UserInfo | null;
+  private readonly _entitySet: Set<string>;
+
+  constructor(
+    user: Pick<UserInfo, 'ID' | 'Email'> | null,
+    knownEntities: readonly string[] = ['MJ_BizApps_Issues: Issues'],
+  ) {
+    super(true);
+    this._user = user ? new UserInfo(undefined, { ID: user.ID, Email: user.Email }) : null;
+    this._entitySet = new Set(knownEntities);
+  }
+
+  public override get CurrentUser(): UserInfo {
+    return this._user ?? super.CurrentUser;
+  }
+
+  public override EntityByName(entityName: string): EntityInfo | undefined {
+    return this._entitySet.has(entityName) ? new EntityInfo({ Name: entityName }) : undefined;
+  }
 }
 
 interface TypedRunViewStubHandle {
@@ -317,6 +343,94 @@ describe('Issues Pluggable Widgets — Fail-Closed Scope & Zero RunView Calls', 
     }
 
     expect(stub.calls.length).toBe(0);
+  });
+
+  it('skips IssueEngineBase.Config and RunView on denied or non-UUID user/host scopes in LoadOpenIssueStatusIds and LoadScopedIssuesWidgetData', async () => {
+    const configSpy = vi.spyOn(IssueEngineBase.Instance, 'Config').mockResolvedValue(undefined);
+    const stub = createTypedRunViewStub(async () => ({
+      Success: true,
+      Results: [makeIssueRow({ ID: '99999999-9999-4999-8999-999999999999' })],
+      RowCount: 1,
+      ExecutionTime: 1,
+      ErrorMessage: '',
+    }));
+
+    try {
+      const deniedStatusInputs: Array<{
+        provider: TestMetadataProvider | null;
+        hostContext?: Pick<WidgetHostContext, 'userId' | 'organizationId'> | null;
+      }> = [
+        { provider: null },
+        { provider: new TestMetadataProvider(null) },
+        { provider: new TestMetadataProvider({ ID: '', Email: 'a@b.org' }) },
+        { provider: new TestMetadataProvider({ ID: '   ', Email: 'a@b.org' }) },
+        { provider: new TestMetadataProvider({ ID: 'not-a-uuid', Email: 'a@b.org' }) },
+        {
+          provider: new TestMetadataProvider({ ID: VALID_USER_ID, Email: 'a@b.org' }),
+          hostContext: { userId: 'not-a-uuid' },
+        },
+        {
+          provider: new TestMetadataProvider({ ID: VALID_USER_ID, Email: 'a@b.org' }),
+          hostContext: { organizationId: '   ' },
+        },
+      ];
+
+      for (const testCase of deniedStatusInputs) {
+        const statusIds = await LoadOpenIssueStatusIds(
+          testCase.provider,
+          OPEN_QUEUE_LOG_OPERATION,
+          undefined,
+          { HostContext: testCase.hostContext },
+        );
+        expect(statusIds).toEqual([]);
+
+        const scopedOpen = await LoadScopedIssuesWidgetData(
+          {
+            Provider: testCase.provider,
+            RunViewRunner: stub.runner,
+            HostContext: testCase.hostContext,
+          },
+          OPEN_QUEUE_LOG_OPERATION,
+          LoadOpenQueueWidgetData,
+        );
+        expect(scopedOpen.Denied).toBe(true);
+        expect(scopedOpen.Summary.Counts.Total).toBe(0);
+        expect(scopedOpen.Summary.TopRows).toEqual([]);
+
+        const scopedAssigned = await LoadScopedIssuesWidgetData(
+          {
+            Provider: testCase.provider,
+            RunViewRunner: stub.runner,
+            HostContext: testCase.hostContext,
+          },
+          MY_ASSIGNED_LOG_OPERATION,
+          LoadMyAssignedWidgetData,
+        );
+        expect(scopedAssigned.Denied).toBe(true);
+        expect(scopedAssigned.Summary.Counts.Total).toBe(0);
+        expect(scopedAssigned.Summary.TopRows).toEqual([]);
+      }
+
+      expect(configSpy).not.toHaveBeenCalled();
+      expect(stub.calls.length).toBe(0);
+
+      const validProvider = new TestMetadataProvider({ ID: VALID_USER_ID, Email: 'claire@morecheese.org' });
+      const allowedOpen = await LoadScopedIssuesWidgetData(
+        {
+          Provider: validProvider,
+          RunViewRunner: stub.runner,
+          HostContext: { userId: VALID_USER_ID, organizationId: VALID_ORG_ID },
+        },
+        OPEN_QUEUE_LOG_OPERATION,
+        LoadOpenQueueWidgetData,
+      );
+      expect(allowedOpen.Denied).toBe(false);
+      expect(configSpy).toHaveBeenCalledTimes(1);
+      expect(configSpy).toHaveBeenCalledWith(false, validProvider.CurrentUser, validProvider);
+      expect(stub.calls.length).toBe(1);
+    } finally {
+      configSpy.mockRestore();
+    }
   });
 });
 
