@@ -209,5 +209,26 @@ describe('issues-presentation helpers', () => {
                 Untriaged: 2,
             });
         });
+
+        it('matches AssignedToMe case-insensitively via UUIDsEqual and ignores blank IDs', () => {
+            const viewerUserId = 'CCCCCCCC-CCCC-CCCC-CCCC-CCCCCCCCCCCC';
+            const rows: IssuePresentationRow[] = [
+                {
+                    ID: 'u1',
+                    Status: 'In Progress',
+                    AssigneeRecordID: `  ${viewerUserId.toLowerCase()}  `,
+                },
+                {
+                    ID: 'u2',
+                    Status: 'New',
+                    AssigneeRecordID: '   ',
+                },
+            ];
+
+            const counts = ComputeIssueKPIs(rows, { PersonID: '   ', UserID: viewerUserId });
+            expect(counts.Open).toBe(2);
+            expect(counts.AssignedToMe).toBe(1);
+            expect(counts.Unassigned).toBe(1);
+        });
     });
 });

@@ -1,3 +1,4 @@
+import { UUIDsEqual } from '@memberjunction/global';
 import type { mjBizAppsIssuesIssueEntity } from '@mj-biz-apps/issues-entities';
 import type { PrimitiveTone } from '@memberjunction/ui-primitives-core/core';
 
@@ -97,20 +98,21 @@ function hasRowAssignee(row: IssuePresentationRow): boolean {
     return row.HasAssignee === 1 || row.HasAssignee === true;
 }
 
+function isNonEmptyId(value: string | null | undefined): value is string {
+    return typeof value === 'string' && value.trim().length > 0;
+}
+
 function isRowAssignedToViewer(
     row: IssuePresentationRow,
     viewer: IssueViewerIdentity | null | undefined,
 ): boolean {
-    if (!viewer) {
+    if (!viewer || !isNonEmptyId(row.AssigneeRecordID)) {
         return false;
     }
-    const assigneeId = normalizeKey(row.AssigneeRecordID);
-    if (!assigneeId) {
-        return false;
-    }
-    const personId = normalizeKey(viewer.PersonID);
-    const userId = normalizeKey(viewer.UserID);
-    return (personId.length > 0 && assigneeId === personId) || (userId.length > 0 && assigneeId === userId);
+    return (
+        (isNonEmptyId(viewer.PersonID) && UUIDsEqual(row.AssigneeRecordID, viewer.PersonID)) ||
+        (isNonEmptyId(viewer.UserID) && UUIDsEqual(row.AssigneeRecordID, viewer.UserID))
+    );
 }
 
 /**
