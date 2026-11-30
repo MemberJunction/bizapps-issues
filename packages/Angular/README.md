@@ -14,7 +14,7 @@ LoadBizAppsIssuesClient();
 
 ### Peer Dependencies
 
-`@mj-biz-apps/issues-ng` declares MemberJunction runtime and Angular packages as caret `peerDependencies` (including `@memberjunction/ui-primitives-core: ^6.3.0-edge.1`) and aligns its `@angular/*` `devDependencies` on `^21.1.3` so workspace builds resolve a single shared `@angular/core` instance.
+`@mj-biz-apps/issues-ng` declares MemberJunction runtime and Angular packages (`@angular/animations`, `@angular/common`, `@angular/core`, `@angular/forms`) as caret `peerDependencies` (`^21.1.3`, alongside `@memberjunction/ui-primitives-core: ^6.3.0-edge.1`), while keeping exact `21.1.3` `@angular/*` `devDependencies` pins to anchor local builds per the BizApps dependency model.
 
 ## Explorer Section Resources
 
