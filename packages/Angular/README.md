@@ -1,10 +1,10 @@
-# @mj-biz-apps/issues-ng
+# `@mj-biz-apps/issues-ng`
 
-Angular dashboards, triage workspaces, section resources, generated forms, and reusable issue components for the **BizApps Issues** MemberJunction Open App.
+Angular dashboards, triage workspaces, section resources, generated forms, pluggable compiled-Angular widgets, and reusable issue components for the **BizApps Issues** MemberJunction Open App (`MemberJunction/bizapps-issues`).
 
 ## Installation & Bootstrap
 
-Import and invoke `LoadBizAppsIssuesClient()` during application initialization so all entity subclasses, generated/custom forms, and `BaseResourceComponent` Explorer sections remain registered in `MJGlobal.Instance.ClassFactory`:
+Import and invoke `LoadBizAppsIssuesClient()` during application initialization so all entity subclasses, generated/custom forms, `BaseResourceComponent` Explorer sections, and compiled `BaseDashboardPart` widgets remain registered in `MJGlobal.Instance.ClassFactory`:
 
 ```typescript
 import { LoadBizAppsIssuesClient } from '@mj-biz-apps/issues-ng';
@@ -14,7 +14,7 @@ LoadBizAppsIssuesClient();
 
 ### Peer Dependencies
 
-`@mj-biz-apps/issues-ng` declares MemberJunction runtime and Angular packages (`@angular/animations`, `@angular/common`, `@angular/core`, `@angular/forms`) as caret `peerDependencies` (`^21.1.3`, alongside `@memberjunction/ui-primitives-core: ^6.3.0-edge.1`) and aligns its `@angular/*` `devDependencies` on `^21.1.3` so workspace builds resolve a single shared `@angular/core` instance.
+`@mj-biz-apps/issues-ng` declares MemberJunction runtime and Angular packages (`@angular/animations`, `@angular/common`, `@angular/core`, `@angular/forms`) as caret `peerDependencies` (`^21.1.3`, alongside `@memberjunction/ui-primitives-core: ^6.3.0-edge.1`, `@memberjunction/ng-dashboard-viewer: ^6.3.0-edge.1`, and `@memberjunction/interactive-component-types: ^6.3.0-edge.1`) and aligns its `@angular/*` `devDependencies` on `^21.1.3` so workspace builds resolve a single shared `@angular/core` instance.
 
 ## Explorer Section Resources
 
@@ -26,6 +26,28 @@ LoadBizAppsIssuesClient();
 | `MyIssuesSectionResource` | `<bizapps-my-issues-section-resource>` | `My Issues` | `<bizapps-my-issues-page>` |
 | `IssueTriageSectionResource` | `<bizapps-issue-triage-section-resource>` | `Triage & SLAs` | `<bizapps-issue-triage-page>` |
 | `IssueTypesSectionResource` | `<bizapps-issue-types-section-resource>` | `Types & Workflows` | `<bizapps-issue-types-page>` |
+
+## Pluggable Compiled Angular Widgets
+
+Both widgets are standalone Angular components registered with `@RegisterClass(BaseDashboardPart, ...)` and retained from tree-shaking via `LoadIssuesWidgets()` (called automatically by `LoadBizAppsIssuesClient()`). Neither widget is declared or exported in `IssuesModule`.
+
+### Widget Catalog
+
+| Registration Key | Component | Title | Icon | Kind | Source App | Supported Surfaces |
+| --- | --- | --- | --- | --- | --- | --- |
+| `IssuesOpenQueueWidget` | `IssuesOpenQueueWidgetComponent` | Open Issue Queue | `fa-solid fa-bug` | `compiled-angular` | `Issues` | `home`, `dashboard`, `desktop-widget` |
+| `IssuesMyAssignedWidget` | `IssuesMyAssignedWidgetComponent` | My Assigned Issues | `fa-solid fa-list-check` | `compiled-angular` | `Issues` | `home`, `dashboard`, `tray`, `companion` |
+
+### Widget Architecture & Security Guarantees
+
+- **Canonical Host & Discovery Contract**: Both components implement `WidgetHostProps` (`@memberjunction/interactive-component-types`) and expose `static readonly WidgetDiscoveryMetadata: WidgetDiscoveryMetadata` (`@memberjunction/ng-dashboard-viewer`) using only canonical `WIDGET_SURFACES` values.
+- **Fail-Closed Identity & Scope Resolution**: `ResolveIssuesWidgetScope()` returns `'denied'` when `CurrentUser` is missing, `CurrentUser.ID` is blank or non-UUID, or a supplied/required host `userId` or `organizationId` is blank or non-UUID. Denied scopes short-circuit to an empty state with zero `RunView` queries.
+- **Lightweight Batched Data Access**: `LoadOpenQueueWidgetData()` and `LoadMyAssignedWidgetData()` query `MJ_BizApps_Issues: Issues` with `ResultType: 'simple'`, explicit field projections, and batched `ExtraFilter` predicates (`ClosedAt IS NULL`, `StatusID IN (...)`, `AssigneeRecordID IN (...)`). Load failures log via `LogError` with explicit operation names (`IssuesOpenQueueWidget: load queue` / `IssuesMyAssignedWidget: load assigned issues`).
+- **UI Primitives & Tokens**: Templates compose `@memberjunction/ui-primitives-core/angular` (`mj-surface` with `Level="bare"`, `[Frameless]="true"`, `Padding="none"`, `mj-card`, `mj-metric`, `mj-badge`, `mj-row`, and `mj-icon`) styled exclusively with `--mj-*` CSS custom properties and Slice 1 tone/label helpers from `src/lib/pages/issues-presentation.ts`.
+
+### Visual Verification
+
+- **Status**: Pending live MJ Explorer review (verified via `ngc` compilation, strict TypeScript spec type-checking, and Vitest unit tests in this slice).
 
 ## UI Primitives Adoption (`@memberjunction/ui-primitives-core/angular`)
 
