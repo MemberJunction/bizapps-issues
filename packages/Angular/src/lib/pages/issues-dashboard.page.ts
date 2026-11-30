@@ -2,7 +2,6 @@ import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject }
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RunView } from '@memberjunction/core';
-import { NavigationService } from '@memberjunction/ng-shared';
 import { MJPageLayoutComponent } from '@memberjunction/ng-ui-components';
 import {
     MJBadgeComponent,
@@ -529,7 +528,6 @@ const DASHBOARD_CSS = `
 })
 export class IssuesDashboardPageComponent implements OnInit {
     private cdr = inject(ChangeDetectorRef);
-    private navService = inject(NavigationService, { optional: true });
 
     public ViewMode: IssueViewMode = 'kanban';
     public AllIssues: IssueCardItem[] = [];
