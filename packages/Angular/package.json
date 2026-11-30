@@ -47,7 +47,6 @@
     "@angular/core": "21.2.22",
     "@angular/forms": "21.2.22",
     "@angular/platform-browser": "21.2.22",
-    "@memberjunction/ui-primitives-core": "^6.3.0-edge.1",
     "jsdom": "^26.1.0",
     "typescript": "^5.9.3",
     "vitest": "^4.0.18"
