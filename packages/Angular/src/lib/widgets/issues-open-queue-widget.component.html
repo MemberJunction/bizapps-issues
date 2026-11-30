@@ -1,0 +1,127 @@
+<mj-surface
+  class="mji-open-queue-surface"
+  Level="bare"
+  [Frameless]="true"
+  Padding="none"
+  [attr.data-surface]="SurfaceKey">
+  <div mjSurfaceBody class="mji-open-queue-shell">
+    <mj-card class="mji-open-queue-card" Level="elevated" Elevation="sm" Padding="sm" Gap="sm">
+      <div mjCardHeader class="mji-widget-header">
+        <div class="mji-widget-title-group">
+          <mj-icon Name="activity" Size="sm" Tone="info" [Decorative]="true" />
+          <div class="mji-widget-heading">
+            <h3 class="mji-widget-title">Issues: Open Queue</h3>
+            @if (!IsCompactSurface) {
+              <p class="mji-widget-subtitle">Active open issues &amp; triage backlog</p>
+            }
+          </div>
+        </div>
+        <div class="mji-widget-header-actions">
+          @if (TotalOpenCount > 0 && EmptyReason === null) {
+            <mj-badge Tone="info" Variant="subtle" Size="xs" Pill>{{ TotalOpenCount }} open</mj-badge>
+          }
+          <button
+            type="button"
+            class="mji-widget-action-btn"
+            aria-label="Refresh open issues"
+            (click)="Refresh()">
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <div mjCardBody class="mji-widget-body">
+        @if (!IsCompactSurface && EmptyReason === null && !IsLoading) {
+          <div class="mji-metrics-strip">
+            <mj-metric
+              Label="Open"
+              [Value]="TotalOpenCount"
+              Size="xs"
+              Density="xs"
+              Tone="info" />
+            <mj-metric
+              Label="Critical"
+              [Value]="CriticalCount"
+              Size="xs"
+              Density="xs"
+              [Tone]="CriticalCount > 0 ? 'error' : 'neutral'" />
+            <mj-metric
+              Label="High"
+              [Value]="HighCount"
+              Size="xs"
+              Density="xs"
+              [Tone]="HighCount > 0 ? 'warning' : 'neutral'" />
+          </div>
+        }
+
+        @if (IsLoading) {
+          <div class="mji-widget-state mji-widget-loading" data-testid="open-queue-loading" aria-live="polite">
+            <mj-icon Name="circle" Size="sm" Tone="info" [Decorative]="true" />
+            <span>Loading open issues...</span>
+          </div>
+        } @else if (EmptyReason !== null) {
+          <div
+            class="mji-widget-state"
+            [class.mji-widget-error]="EmptyReason === 'error'"
+            [class.mji-widget-empty]="EmptyReason !== 'error'"
+            data-testid="open-queue-empty"
+            [attr.role]="EmptyReason === 'error' ? 'alert' : 'status'">
+            <mj-icon
+              [Name]="EmptyReason === 'error' ? 'alert-triangle' : (EmptyReason === 'no-scope' ? 'info' : 'check')"
+              Size="sm"
+              [Tone]="EmptyReason === 'error' ? 'error' : (EmptyReason === 'no-scope' ? 'neutral' : 'success')"
+              [Decorative]="true" />
+            <div class="mji-state-copy">
+              <span class="mji-state-title">{{ EmptyTitle }}</span>
+              <span class="mji-state-message">{{ EmptyMessage }}</span>
+            </div>
+            @if (EmptyReason === 'error') {
+              <button
+                type="button"
+                class="mji-widget-retry-btn"
+                (click)="Refresh()">
+                Retry
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="mji-issue-rows" role="list">
+            @for (issue of VisibleIssues; track issue.ID) {
+              <mj-row
+                class="mji-issue-row"
+                [Density]="IsCompactSurface ? 'xs' : 'sm'"
+                [Interactive]="true"
+                [Tone]="issue.SeverityTone"
+                (AfterSelect)="OnOpenIssue(issue)">
+                <span mjRowLeading class="mji-row-leading" aria-hidden="true">
+                  <mj-icon
+                    [Name]="issue.IconName"
+                    Size="sm"
+                    [Tone]="issue.SeverityTone"
+                    [Decorative]="true" />
+                </span>
+                <span mjRowContent class="mji-row-content">
+                  <span class="mji-row-title-line">
+                    <span class="mji-issue-number">{{ issue.IssueNumber }}</span>
+                    <span class="mji-issue-title">{{ issue.Title }}</span>
+                  </span>
+                  <span class="mji-row-meta">{{ issue.AppScope }} · {{ issue.CreatedAtLabel }}</span>
+                </span>
+                <span mjRowTrailing class="mji-row-trailing">
+                  <mj-badge [Tone]="issue.SeverityTone" Variant="subtle" Size="xs" Pill>
+                    {{ issue.Severity }}
+                  </mj-badge>
+                  @if (!IsCompactSurface) {
+                    <mj-badge [Tone]="issue.StatusTone" Variant="outline" Size="xs">
+                      {{ issue.StatusName }}
+                    </mj-badge>
+                  }
+                </span>
+              </mj-row>
+            }
+          </div>
+        }
+      </div>
+    </mj-card>
+  </div>
+</mj-surface>

@@ -18,6 +18,7 @@ import './lib/custom/custom-forms.module';
 // Import issues module and section resources
 import './lib/issues.module';
 import { LoadIssuesSectionResources } from './lib/sections/issues-sections.component';
+import { LoadIssuesWidgets } from './lib/widgets/index';
 
 // Import class registrations manifest
 import { CLASS_REGISTRATIONS } from './lib/generated/class-registrations-manifest';
@@ -55,6 +56,29 @@ export {
     LoadIssuesSectionResources,
 } from './lib/sections/issues-sections.component';
 
+// Pluggable Dashboard Widgets (standalone @RegisterClass(BaseDashboardPart, ...) components)
+export {
+    ISSUES_MY_ASSIGNED_SUPPORTED_SURFACES,
+    ISSUES_MY_ASSIGNED_WIDGET_CLASS,
+    ISSUES_MY_ASSIGNED_WIDGET_ID,
+    ISSUES_MY_ASSIGNED_WIDGET_METADATA,
+    ISSUES_OPEN_QUEUE_SUPPORTED_SURFACES,
+    ISSUES_OPEN_QUEUE_WIDGET_CLASS,
+    ISSUES_OPEN_QUEUE_WIDGET_ID,
+    ISSUES_OPEN_QUEUE_WIDGET_METADATA,
+    IssuesMyAssignedWidgetComponent,
+    IssuesOpenQueueWidgetComponent,
+    LoadIssuesWidgets,
+} from './lib/widgets/index';
+export type {
+    IssueWidgetDisplayItem,
+    IssueWidgetEmptyReason,
+    IssueWidgetRow,
+    IssuesWidgetDefaultSpan,
+    IssuesWidgetDiscoveryMetadata,
+    IssuesWidgetScope,
+} from './lib/widgets/index';
+
 /**
  * Bootstrap function called during MJExplorer initialization.
  * Static imports above handle all registration.
@@ -62,5 +86,6 @@ export {
 export function LoadBizAppsIssuesClient(): void {
   // Static imports ensure all classes are registered.
   LoadIssuesSectionResources();
+  LoadIssuesWidgets();
   void CLASS_REGISTRATIONS;
 }

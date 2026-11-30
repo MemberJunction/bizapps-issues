@@ -1,0 +1,196 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+.mji-open-queue-surface,
+.mji-open-queue-shell,
+.mji-open-queue-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+.mji-widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mj-space-2, 8px);
+}
+
+.mji-widget-title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--mj-space-2, 8px);
+  min-width: 0;
+}
+
+.mji-widget-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mji-widget-title {
+  margin: 0;
+  font-size: var(--mj-text-sm, 14px);
+  font-weight: var(--mj-font-semibold, 600);
+  color: var(--mj-text-primary);
+  line-height: var(--mj-leading-tight, 1.25);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mji-widget-subtitle {
+  margin: 0;
+  font-size: var(--mj-text-xs, 12px);
+  color: var(--mj-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mji-widget-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--mj-space-1-5, 6px);
+  flex-shrink: 0;
+}
+
+.mji-widget-action-btn,
+.mji-widget-retry-btn {
+  padding: var(--mj-space-1, 4px) var(--mj-space-2, 8px);
+  border-radius: var(--mj-radius-control, 8px);
+  border: 1px solid var(--mj-border-default);
+  background: var(--mj-bg-surface);
+  color: var(--mj-text-secondary);
+  font-size: var(--mj-text-xs, 12px);
+  font-weight: var(--mj-font-medium, 500);
+  cursor: pointer;
+  transition: background var(--mj-transition-fast, 150ms ease);
+}
+
+.mji-widget-action-btn:hover,
+.mji-widget-retry-btn:hover {
+  background: var(--mj-bg-surface-hover);
+  color: var(--mj-text-primary);
+}
+
+.mji-widget-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-2-5, 10px);
+  min-width: 0;
+}
+
+.mji-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--mj-space-2, 8px);
+  padding: var(--mj-space-2, 8px);
+  border-radius: var(--mj-radius-md, 8px);
+  background: var(--mj-bg-surface-sunken);
+  border: 1px solid var(--mj-border-subtle);
+}
+
+.mji-issue-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-1, 4px);
+}
+
+.mji-row-leading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mji-row-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-0-5, 2px);
+  min-width: 0;
+}
+
+.mji-row-title-line {
+  display: flex;
+  align-items: center;
+  gap: var(--mj-space-1-5, 6px);
+  min-width: 0;
+}
+
+.mji-issue-number {
+  font-size: var(--mj-text-xs, 12px);
+  font-weight: var(--mj-font-semibold, 600);
+  color: var(--mj-text-link);
+  flex-shrink: 0;
+}
+
+.mji-issue-title {
+  font-size: var(--mj-text-sm, 14px);
+  font-weight: var(--mj-font-medium, 500);
+  color: var(--mj-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mji-row-meta {
+  font-size: var(--mj-text-xs, 12px);
+  color: var(--mj-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mji-row-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mj-space-1, 4px);
+  flex-shrink: 0;
+}
+
+.mji-widget-state {
+  display: flex;
+  align-items: center;
+  gap: var(--mj-space-2, 8px);
+  padding: var(--mj-space-3, 12px);
+  border-radius: var(--mj-radius-md, 8px);
+  background: var(--mj-bg-surface-sunken);
+  border: 1px solid var(--mj-border-subtle);
+  color: var(--mj-text-secondary);
+  font-size: var(--mj-text-xs, 12px);
+}
+
+.mji-widget-error {
+  border-color: var(--mj-status-error-border);
+  background: var(--mj-status-error-bg);
+  color: var(--mj-status-error-text);
+  justify-content: space-between;
+}
+
+.mji-state-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-0-5, 2px);
+  flex: 1;
+  min-width: 0;
+}
+
+.mji-state-title {
+  font-weight: var(--mj-font-semibold, 600);
+  color: var(--mj-text-primary);
+}
+
+.mji-state-message {
+  color: var(--mj-text-secondary);
+}
+
+:host ::ng-deep [data-surface="desktop-widget"] .mji-widget-header {
+  gap: var(--mj-space-1-5, 6px);
+}
