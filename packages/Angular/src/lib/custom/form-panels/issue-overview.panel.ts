@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RegisterClassEx } from '@memberjunction/global';
 import { BaseFormPanel } from '@memberjunction/ng-base-forms';
 import type { mjBizAppsIssuesIssueEntity } from '@mj-biz-apps/issues-entities';
@@ -20,14 +20,17 @@ import type { mjBizAppsIssuesIssueEntity } from '@mj-biz-apps/issues-entities';
 @Component({
     standalone: false,
     selector: 'mji-issue-overview-panel',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <mj-collapsible-panel
             SectionKey="overview"
             SectionName="Overview">
-            <mji-issue-overview
-                [Record]="Record"
-                [FormComponent]="FormComponent">
-            </mji-issue-overview>
+            <mj-surface Level="bare" [Frameless]="true" Padding="none">
+                <mji-issue-overview
+                    [Record]="Record"
+                    [FormComponent]="FormComponent">
+                </mji-issue-overview>
+            </mj-surface>
         </mj-collapsible-panel>
     `,
 })
