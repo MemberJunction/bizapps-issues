@@ -19,11 +19,21 @@
 -- =============================================================================
 
 
+
+SET ANSI_NULLS ON;
+
+GO
+
+SET QUOTED_IDENTIFIER ON;
+
+GO
+
+
 -- 1. Persisted computed RecordUUID columns & filtered indexes
 
 IF COL_LENGTH(N'${flyway:defaultSchema}.Issue', N'AssigneeRecordUUID') IS NULL
 BEGIN
-    ALTER TABLE [${flyway:defaultSchema}].[Issue] ADD [AssigneeRecordUUID] AS TRY_CONVERT(UNIQUEIDENTIFIER, CASE WHEN [AssigneeRecordID] LIKE N'ID|%' THEN SUBSTRING([AssigneeRecordID], 4, 36) ELSE [AssigneeRecordID] END) PERSISTED;
+    ALTER TABLE [${flyway:defaultSchema}].[Issue] ADD [AssigneeRecordUUID] AS TRY_CONVERT(UNIQUEIDENTIFIER, CASE WHEN LTRIM(RTRIM([AssigneeRecordID])) LIKE N'ID|%' THEN SUBSTRING(LTRIM(RTRIM([AssigneeRecordID])), 4, 36) ELSE LTRIM(RTRIM([AssigneeRecordID])) END) PERSISTED;
 END;
 GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IDX_Issue_AssigneeEntityID_AssigneeRecordUUID' AND object_id = OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]'))
@@ -36,7 +46,7 @@ GO
 
 IF COL_LENGTH(N'${flyway:defaultSchema}.Issue', N'SourceRecordUUID') IS NULL
 BEGIN
-    ALTER TABLE [${flyway:defaultSchema}].[Issue] ADD [SourceRecordUUID] AS TRY_CONVERT(UNIQUEIDENTIFIER, CASE WHEN [SourceRecordID] LIKE N'ID|%' THEN SUBSTRING([SourceRecordID], 4, 36) ELSE [SourceRecordID] END) PERSISTED;
+    ALTER TABLE [${flyway:defaultSchema}].[Issue] ADD [SourceRecordUUID] AS TRY_CONVERT(UNIQUEIDENTIFIER, CASE WHEN LTRIM(RTRIM([SourceRecordID])) LIKE N'ID|%' THEN SUBSTRING(LTRIM(RTRIM([SourceRecordID])), 4, 36) ELSE LTRIM(RTRIM([SourceRecordID])) END) PERSISTED;
 END;
 GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IDX_Issue_SourceEntityID_SourceRecordUUID' AND object_id = OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]'))
@@ -271,7 +281,7 @@ BEGIN
     ) VALUES (
         '8F42D10D-8086-441E-8CA3-BFF119F46701', '7124A46D-EA35-4C8B-BBBB-F19287ED0F9B', N'IssueComments: Author Person', N'Grants the comment author (Person) Read/Update access with Source-derived visibility tiers.', N'Owner', '7124A46D-EA35-4C8B-BBBB-F19287ED0F9B',
         N'ID', N'Person', N'AuthorPersonID',
-        N'Source', N'{"email":2,"external":2,"internal":1}', 1,
+        N'Source', N'{"inbound":2,"internal":1,"outbound":2}', 1,
         1, 1, 1, 1, 0, 0,
         NULL, NULL, 1, 10
     );
@@ -286,7 +296,7 @@ BEGIN
         [PrincipalSourceType] = N'Person',
         [PrincipalIDField] = N'AuthorPersonID',
         [VisibilityField] = N'Source',
-        [VisibilityTierMapJSON] = N'{"email":2,"external":2,"internal":1}',
+        [VisibilityTierMapJSON] = N'{"inbound":2,"internal":1,"outbound":2}',
         [DefaultMaxVisibilityTier] = 1,
         [InheritUpHierarchy] = 1,
         [PropagatesToLinked] = 1,
@@ -1253,7 +1263,7 @@ BEGIN
                 i.[ID] AS [RecordUUID],
                 LOWER(CONVERT(NVARCHAR(36), i.[ID])) AS [RecordKey],
                 CAST(N'User' AS NVARCHAR(50)) AS [PrincipalType],
-                TRY_CONVERT(UNIQUEIDENTIFIER, TRIM(N' ' + NCHAR(9) + NCHAR(10) + NCHAR(11) + NCHAR(12) + NCHAR(13) + NCHAR(160) FROM CONVERT(NVARCHAR(MAX), i.[AssigneeRecordID]))) AS [PrincipalID],
+                i.[AssigneeRecordUUID] AS [PrincipalID],
                 CAST(1 AS BIT) AS [CanRead],
                 CAST(1 AS BIT) AS [CanUpdate],
                 CAST(0 AS BIT) AS [CanDelete],
@@ -1268,7 +1278,7 @@ BEGIN
             FROM inserted AS i
             WHERE i.[ID] IS NOT NULL
   AND DATALENGTH(LOWER(CONVERT(NVARCHAR(36), i.[ID]))) > 0
-  AND TRY_CONVERT(UNIQUEIDENTIFIER, TRIM(N' ' + NCHAR(9) + NCHAR(10) + NCHAR(11) + NCHAR(12) + NCHAR(13) + NCHAR(160) FROM CONVERT(NVARCHAR(MAX), i.[AssigneeRecordID]))) IS NOT NULL
+  AND i.[AssigneeRecordUUID] IS NOT NULL
   AND (i.[AssigneeEntityID] = N'E1238F34-2837-EF11-86D4-6045BDEE16E6')
             UNION ALL
             SELECT
@@ -1276,7 +1286,7 @@ BEGIN
                 i.[ID] AS [RecordUUID],
                 LOWER(CONVERT(NVARCHAR(36), i.[ID])) AS [RecordKey],
                 CAST(N'Employee' AS NVARCHAR(50)) AS [PrincipalType],
-                TRY_CONVERT(UNIQUEIDENTIFIER, TRIM(N' ' + NCHAR(9) + NCHAR(10) + NCHAR(11) + NCHAR(12) + NCHAR(13) + NCHAR(160) FROM CONVERT(NVARCHAR(MAX), i.[AssigneeRecordID]))) AS [PrincipalID],
+                i.[AssigneeRecordUUID] AS [PrincipalID],
                 CAST(1 AS BIT) AS [CanRead],
                 CAST(1 AS BIT) AS [CanUpdate],
                 CAST(0 AS BIT) AS [CanDelete],
@@ -1291,7 +1301,7 @@ BEGIN
             FROM inserted AS i
             WHERE i.[ID] IS NOT NULL
   AND DATALENGTH(LOWER(CONVERT(NVARCHAR(36), i.[ID]))) > 0
-  AND TRY_CONVERT(UNIQUEIDENTIFIER, TRIM(N' ' + NCHAR(9) + NCHAR(10) + NCHAR(11) + NCHAR(12) + NCHAR(13) + NCHAR(160) FROM CONVERT(NVARCHAR(MAX), i.[AssigneeRecordID]))) IS NOT NULL
+  AND i.[AssigneeRecordUUID] IS NOT NULL
   AND (i.[AssigneeEntityID] = N'D5238F34-2837-EF11-86D4-6045BDEE16E6')
             UNION ALL
             SELECT
@@ -1299,7 +1309,7 @@ BEGIN
                 i.[ID] AS [RecordUUID],
                 LOWER(CONVERT(NVARCHAR(36), i.[ID])) AS [RecordKey],
                 CAST(N'Person' AS NVARCHAR(50)) AS [PrincipalType],
-                TRY_CONVERT(UNIQUEIDENTIFIER, TRIM(N' ' + NCHAR(9) + NCHAR(10) + NCHAR(11) + NCHAR(12) + NCHAR(13) + NCHAR(160) FROM CONVERT(NVARCHAR(MAX), i.[AssigneeRecordID]))) AS [PrincipalID],
+                i.[AssigneeRecordUUID] AS [PrincipalID],
                 CAST(1 AS BIT) AS [CanRead],
                 CAST(1 AS BIT) AS [CanUpdate],
                 CAST(0 AS BIT) AS [CanDelete],
@@ -1314,7 +1324,7 @@ BEGIN
             FROM inserted AS i
             WHERE i.[ID] IS NOT NULL
   AND DATALENGTH(LOWER(CONVERT(NVARCHAR(36), i.[ID]))) > 0
-  AND TRY_CONVERT(UNIQUEIDENTIFIER, TRIM(N' ' + NCHAR(9) + NCHAR(10) + NCHAR(11) + NCHAR(12) + NCHAR(13) + NCHAR(160) FROM CONVERT(NVARCHAR(MAX), i.[AssigneeRecordID]))) IS NOT NULL
+  AND i.[AssigneeRecordUUID] IS NOT NULL
   AND (i.[AssigneeEntityID] = N'7A94ADA9-7880-4FAE-97D8-DB0E934C3F5F')
         ) AS u
         GROUP BY u.[EntityID], u.[RecordUUID], u.[RecordKey], u.[PrincipalType], u.[PrincipalID], u.[SourceKind], u.[SourceEntityID], u.[SourceRecordKey];
@@ -1333,7 +1343,7 @@ ON [${flyway:defaultSchema}].[IssueComment]
 WITH EXECUTE AS N'mj_rls_trigger_exec'
 AFTER INSERT, UPDATE, DELETE
 AS
--- @mj-rls-policy-hash: 4451c54d253b0a4452a17cb7ae829ae3fb50e48c8a54bca6dfc95968fa5008e4
+-- @mj-rls-policy-hash: 4cbcdac490ea9f7324ae465fd5a37a4f6d3fd76b3c09dd8013530be06f87297f
 BEGIN
     SET NOCOUNT ON;
 
@@ -1398,7 +1408,7 @@ BEGIN
                 CAST(1 AS BIT) AS [CanUpdate],
                 CAST(0 AS BIT) AS [CanDelete],
                 CAST(0 AS BIT) AS [CanShare],
-                CAST(CASE i.[Source] WHEN N'email' THEN 2 WHEN N'external' THEN 2 WHEN N'internal' THEN 1 ELSE 1 END AS TINYINT) AS [MaxVisibilityTier],
+                CAST(CASE i.[Source] WHEN N'inbound' THEN 2 WHEN N'internal' THEN 1 WHEN N'outbound' THEN 2 ELSE 1 END AS TINYINT) AS [MaxVisibilityTier],
                 CAST(1 AS BIT) AS [InheritUpHierarchy],
                 CAST(1 AS BIT) AS [PropagatesToLinked],
                 CAST(N'Owner' AS NVARCHAR(30)) AS [SourceKind],
@@ -1601,7 +1611,7 @@ SELECT
     N'Person',
     s.[AuthorPersonID],
     1, 1, 0, 0,
-    CAST(CASE s.[Source] WHEN N'email' THEN 2 WHEN N'external' THEN 2 WHEN N'internal' THEN 1 ELSE 1 END AS TINYINT),
+    CAST(CASE s.[Source] WHEN N'inbound' THEN 2 WHEN N'internal' THEN 1 WHEN N'outbound' THEN 2 ELSE 1 END AS TINYINT),
     1, 1,
     N'Owner',
     '7124A46D-EA35-4C8B-BBBB-F19287ED0F9B',

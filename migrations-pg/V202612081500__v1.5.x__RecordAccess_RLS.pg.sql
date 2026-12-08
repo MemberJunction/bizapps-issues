@@ -22,10 +22,10 @@ BEGIN
         ALTER TABLE "${flyway:defaultSchema}"."Issue"
             ADD COLUMN "AssigneeRecordUUID" uuid GENERATED ALWAYS AS (
                 CASE
-                    WHEN "AssigneeRecordID" ~* '^id\|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-                        THEN substring("AssigneeRecordID" FROM 4 FOR 36)::uuid
-                    WHEN "AssigneeRecordID" ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-                        THEN "AssigneeRecordID"::uuid
+                    WHEN btrim("AssigneeRecordID") ~* '^id\|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                        THEN substring(btrim("AssigneeRecordID") FROM 4 FOR 36)::uuid
+                    WHEN btrim("AssigneeRecordID") ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                        THEN btrim("AssigneeRecordID")::uuid
                     ELSE NULL
                 END
             ) STORED;
@@ -47,10 +47,10 @@ BEGIN
         ALTER TABLE "${flyway:defaultSchema}"."Issue"
             ADD COLUMN "SourceRecordUUID" uuid GENERATED ALWAYS AS (
                 CASE
-                    WHEN "SourceRecordID" ~* '^id\|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-                        THEN substring("SourceRecordID" FROM 4 FOR 36)::uuid
-                    WHEN "SourceRecordID" ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-                        THEN "SourceRecordID"::uuid
+                    WHEN btrim("SourceRecordID") ~* '^id\|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                        THEN substring(btrim("SourceRecordID") FROM 4 FOR 36)::uuid
+                    WHEN btrim("SourceRecordID") ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                        THEN btrim("SourceRecordID")::uuid
                     ELSE NULL
                 END
             ) STORED;
@@ -243,7 +243,7 @@ INSERT INTO "${mjSchema}"."EntityAccessPolicy" (
 ) VALUES (
     '8F42D10D-8086-441E-8CA3-BFF119F46701'::uuid, '7124A46D-EA35-4C8B-BBBB-F19287ED0F9B'::uuid, 'IssueComments: Author Person', 'Grants the comment author (Person) Read/Update access with Source-derived visibility tiers.', 'Owner', '7124A46D-EA35-4C8B-BBBB-F19287ED0F9B'::uuid,
     'ID', 'Person', 'AuthorPersonID',
-    'Source', '{"email":2,"external":2,"internal":1}', 1,
+    'Source', '{"inbound":2,"internal":1,"outbound":2}', 1,
     TRUE, TRUE, TRUE, TRUE, FALSE, FALSE,
     NULL, NULL, TRUE, 10
 )
@@ -1201,7 +1201,7 @@ BEGIN
             i."ID" AS "RecordUUID",
             (i."ID")::text::varchar(350) AS "RecordKey",
             'User'::varchar(50) AS "PrincipalType",
-            (CASE WHEN btrim((i."AssigneeRecordID")::text, E' \t\r\n\f\v\u00a0') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN btrim((i."AssigneeRecordID")::text, E' \t\r\n\f\v\u00a0')::uuid ELSE NULL::uuid END) AS "PrincipalID",
+            i."AssigneeRecordUUID" AS "PrincipalID",
             TRUE AS "CanRead",
             TRUE AS "CanUpdate",
             FALSE AS "CanDelete",
@@ -1216,7 +1216,7 @@ BEGIN
         FROM new_tbl AS i
         WHERE i."ID" IS NOT NULL
   AND char_length((i."ID")::text) > 0
-  AND (CASE WHEN btrim((i."AssigneeRecordID")::text, E' \t\r\n\f\v\u00a0') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN btrim((i."AssigneeRecordID")::text, E' \t\r\n\f\v\u00a0')::uuid ELSE NULL::uuid END) IS NOT NULL
+  AND i."AssigneeRecordUUID" IS NOT NULL
   AND (i."AssigneeEntityID" = 'E1238F34-2837-EF11-86D4-6045BDEE16E6')
         UNION ALL
         SELECT
@@ -1224,7 +1224,7 @@ BEGIN
             i."ID" AS "RecordUUID",
             (i."ID")::text::varchar(350) AS "RecordKey",
             'Employee'::varchar(50) AS "PrincipalType",
-            (CASE WHEN btrim((i."AssigneeRecordID")::text, E' \t\r\n\f\v\u00a0') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN btrim((i."AssigneeRecordID")::text, E' \t\r\n\f\v\u00a0')::uuid ELSE NULL::uuid END) AS "PrincipalID",
+            i."AssigneeRecordUUID" AS "PrincipalID",
             TRUE AS "CanRead",
             TRUE AS "CanUpdate",
             FALSE AS "CanDelete",
@@ -1239,7 +1239,7 @@ BEGIN
         FROM new_tbl AS i
         WHERE i."ID" IS NOT NULL
   AND char_length((i."ID")::text) > 0
-  AND (CASE WHEN btrim((i."AssigneeRecordID")::text, E' \t\r\n\f\v\u00a0') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN btrim((i."AssigneeRecordID")::text, E' \t\r\n\f\v\u00a0')::uuid ELSE NULL::uuid END) IS NOT NULL
+  AND i."AssigneeRecordUUID" IS NOT NULL
   AND (i."AssigneeEntityID" = 'D5238F34-2837-EF11-86D4-6045BDEE16E6')
         UNION ALL
         SELECT
@@ -1247,7 +1247,7 @@ BEGIN
             i."ID" AS "RecordUUID",
             (i."ID")::text::varchar(350) AS "RecordKey",
             'Person'::varchar(50) AS "PrincipalType",
-            (CASE WHEN btrim((i."AssigneeRecordID")::text, E' \t\r\n\f\v\u00a0') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN btrim((i."AssigneeRecordID")::text, E' \t\r\n\f\v\u00a0')::uuid ELSE NULL::uuid END) AS "PrincipalID",
+            i."AssigneeRecordUUID" AS "PrincipalID",
             TRUE AS "CanRead",
             TRUE AS "CanUpdate",
             FALSE AS "CanDelete",
@@ -1262,7 +1262,7 @@ BEGIN
         FROM new_tbl AS i
         WHERE i."ID" IS NOT NULL
   AND char_length((i."ID")::text) > 0
-  AND (CASE WHEN btrim((i."AssigneeRecordID")::text, E' \t\r\n\f\v\u00a0') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN btrim((i."AssigneeRecordID")::text, E' \t\r\n\f\v\u00a0')::uuid ELSE NULL::uuid END) IS NOT NULL
+  AND i."AssigneeRecordUUID" IS NOT NULL
   AND (i."AssigneeEntityID" = '7A94ADA9-7880-4FAE-97D8-DB0E934C3F5F')
     ) AS u
     GROUP BY u."EntityID", u."RecordUUID", u."RecordKey", u."PrincipalType", u."PrincipalID", u."SourceKind", u."SourceEntityID", u."SourceRecordKey";
@@ -1316,7 +1316,7 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = pg_catalog, "${mjSchema}", "${flyway:defaultSchema}", pg_temp
 AS $fn$
--- @mj-rls-policy-hash: 001fa6acdf848e46f4a5b8121c70ec3c2366571c38499326ea3a2e3206ce1421
+-- @mj-rls-policy-hash: f789404f1b1d061d1e9d7878b53485cacf2b268876ce5175f792c3432125b666
 BEGIN
     IF TG_OP = 'DELETE' THEN
         DELETE FROM "${mjSchema}"."RecordAccessGrant" AS rag
@@ -1380,7 +1380,7 @@ BEGIN
             TRUE AS "CanUpdate",
             FALSE AS "CanDelete",
             FALSE AS "CanShare",
-            CAST(CASE i."Source" WHEN 'email' THEN 2 WHEN 'external' THEN 2 WHEN 'internal' THEN 1 ELSE 1 END AS SMALLINT) AS "MaxVisibilityTier",
+            CAST(CASE i."Source" WHEN 'inbound' THEN 2 WHEN 'internal' THEN 1 WHEN 'outbound' THEN 2 ELSE 1 END AS SMALLINT) AS "MaxVisibilityTier",
             TRUE AS "InheritUpHierarchy",
             TRUE AS "PropagatesToLinked",
             'Owner'::varchar(30) AS "SourceKind",
@@ -1398,7 +1398,7 @@ BEGIN
 END;
 $fn$;
 
-COMMENT ON FUNCTION "${flyway:defaultSchema}"."trgIssueComment_ProjectEntityAccessPolicy_func"() IS '@mj-rls-policy-hash: 001fa6acdf848e46f4a5b8121c70ec3c2366571c38499326ea3a2e3206ce1421';
+COMMENT ON FUNCTION "${flyway:defaultSchema}"."trgIssueComment_ProjectEntityAccessPolicy_func"() IS '@mj-rls-policy-hash: f789404f1b1d061d1e9d7878b53485cacf2b268876ce5175f792c3432125b666';
 
 REVOKE ALL ON FUNCTION "${flyway:defaultSchema}"."trgIssueComment_ProjectEntityAccessPolicy_func"() FROM PUBLIC;
 
@@ -1624,7 +1624,7 @@ SELECT
     'Person',
     s."AuthorPersonID",
     TRUE, TRUE, FALSE, FALSE,
-    CAST(CASE s."Source" WHEN 'email' THEN 2 WHEN 'external' THEN 2 WHEN 'internal' THEN 1 ELSE 1 END AS SMALLINT),
+    CAST(CASE s."Source" WHEN 'inbound' THEN 2 WHEN 'internal' THEN 1 WHEN 'outbound' THEN 2 ELSE 1 END AS SMALLINT),
     TRUE, TRUE,
     'Owner',
     '7124A46D-EA35-4C8B-BBBB-F19287ED0F9B'::uuid,

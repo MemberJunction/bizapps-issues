@@ -150,7 +150,7 @@
       "PrincipalSourceType": "Person",
       "PrincipalIDField": "AuthorPersonID",
       "VisibilityField": "Source",
-      "VisibilityTierMapJSON": "{\"email\":2,\"external\":2,\"internal\":1}",
+      "VisibilityTierMapJSON": "{\"inbound\":2,\"internal\":1,\"outbound\":2}",
       "DefaultMaxVisibilityTier": 1,
       "InheritUpHierarchy": true,
       "PropagatesToLinked": true,
