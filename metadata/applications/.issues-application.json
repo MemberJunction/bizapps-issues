@@ -17,7 +17,8 @@
       "Name": "Issues",
       "Description": "Issue tracking, defect triage, Kanban resolution boards, SLA monitoring, and customer feedback management across MemberJunction.",
       "Icon": "fa-solid fa-bug",
-      "DefaultForNewUser": true,
+      "DefaultForNewUser": false,
+      "DefaultSequence": 420,
       "DefaultNavItems": [
         {
           "Label": "Issues",
