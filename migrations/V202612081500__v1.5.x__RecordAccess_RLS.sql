@@ -40,7 +40,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IDX_Issue_AssigneeEntity
 BEGIN
     CREATE NONCLUSTERED INDEX [IDX_Issue_AssigneeEntityID_AssigneeRecordUUID]
         ON [${flyway:defaultSchema}].[Issue] ([AssigneeEntityID], [AssigneeRecordUUID])
-        WHERE [AssigneeRecordUUID] IS NOT NULL;
+        WHERE [AssigneeEntityID] IS NOT NULL;
 END;
 GO
 
@@ -53,7 +53,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IDX_Issue_SourceEntityID
 BEGIN
     CREATE NONCLUSTERED INDEX [IDX_Issue_SourceEntityID_SourceRecordUUID]
         ON [${flyway:defaultSchema}].[Issue] ([SourceEntityID], [SourceRecordUUID])
-        WHERE [SourceRecordUUID] IS NOT NULL;
+        WHERE [SourceEntityID] IS NOT NULL;
 END;
 GO
 

@@ -34,7 +34,7 @@ END $mj_col$;
 
 CREATE INDEX IF NOT EXISTS "IDX_Issue_AssigneeEntityID_AssigneeRecordUUID"
     ON "${flyway:defaultSchema}"."Issue" ("AssigneeEntityID", "AssigneeRecordUUID")
-    WHERE "AssigneeRecordUUID" IS NOT NULL;
+    WHERE "AssigneeEntityID" IS NOT NULL;
 
 DO $mj_col$
 BEGIN
@@ -59,7 +59,7 @@ END $mj_col$;
 
 CREATE INDEX IF NOT EXISTS "IDX_Issue_SourceEntityID_SourceRecordUUID"
     ON "${flyway:defaultSchema}"."Issue" ("SourceEntityID", "SourceRecordUUID")
-    WHERE "SourceRecordUUID" IS NOT NULL;
+    WHERE "SourceEntityID" IS NOT NULL;
 
 
 -- 2. Declarative EntityAccessPolicy metadata
