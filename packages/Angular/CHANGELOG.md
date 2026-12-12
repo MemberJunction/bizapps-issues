@@ -1,5 +1,36 @@
 # @mj-biz-apps/issues-ng
 
+## 7.0.0
+
+### Major Changes
+
+- 98039ee: Release `v7.0.0` for the MemberJunction `6.3` release line (`>=6.3.0-edge.4 <6.4.0`) and BizApps `7.0.0` (`common`, `tasks`), including MJ 6.3 Record Access RLS migrations and metadata sync.
+
+### Minor Changes
+
+- 3e7ab83: Set `Issues` application to `DefaultForNewUser: false` and `DefaultSequence: 420`, and add declarative metadata disablement for the generated `__mj_BizAppsIssues` schema application.
+- 93b8f37: Bind `Get Records` / `Get Record` actions on the Issues Chief of Staff skill and fix Untriaged / New issue counter on Triage & SLA Command to recognize the default `New` lifecycle status alongside `Reported`.
+- 8dcbd2e: Adopt MJ Core Record Access & Hierarchy RLS framework (Slice 7B): declarative EntityAccessPolicy metadata, persisted AssigneeRecordUUID/SourceRecordUUID columns, dual-DB projection triggers, atomic backfill, and Native/Native RLS filters for Issues and Issue Comments.
+- b58be05: Register compiled Issues dashboard part widgets (`IssuesOpenQueueWidget`, `IssuesMyAssignedWidget`) as `MJ: Components` child records in `metadata/applications/.issues-application.json` for central Part Gallery discovery.
+- 78553a9: Add two standalone pluggable compiled-Angular Issues widgets (`IssuesOpenQueueWidget` and `IssuesMyAssignedWidget`) registered under `BaseDashboardPart` with canonical `WidgetDiscoveryMetadata`, fail-closed scoped `RunView` queries, `LoadIssuesWidgets()` retention, and pure helper Vitest specs.
+- 7c6d1d9: Adopt `@memberjunction/ui-primitives-core/angular` across Issues dashboard pages and section wrappers (`IssuesDashboardPageComponent`, `IssueTriagePageComponent`, `MyIssuesPageComponent`, `issues-sections.component.ts`), add `@memberjunction/ui-primitives-core` peer dependency and align `@angular/*` `devDependencies` on `^21.1.3`, and extract pure typed tone/label/KPI helpers with Vitest unit tests.
+
+### Patch Changes
+
+- 2dc67e5: Consolidate remaining security hardening fixes from #37, #48, and #87 on top of #90:
+  
+  - **Server-stamped comment authorship (`IssueCommentEntityServer`)**: Register priority-2 server subclass for `MJ_BizApps_Issues: Issue Comments` that stamps `AuthorPersonID`/`AuthorEmail` from `ContextCurrentUser` on insert (overriding client values), freezes authorship fields on update, and restricts content edits (`Body`, `Source`, `IssueID`) to the original author.
+  - **Parameterized & bounded sequence allocation (`SequenceService` + `IssueEntityServer`)**: Bind `AppScope` as a positional parameter (`?` on SQL Server, `$1` on PostgreSQL) instead of inlining a SQL literal, strip NUL bytes and bound scope length to 50 characters, validate `AppScope` against `^[A-Za-z0-9 _-]{1,50}$` on issue insert, and log `IssueNumber` update-tampering attempts while restoring the stored value.
+  - **Viewer-scoped "My Issues" page (`MyIssuesPageComponent`)**: Filter `LoadData()` to the signed-in user's `ReporterEmail` via `EscapeSQLString` (returning empty lists when no user is identified) instead of returning the 50 newest issues org-wide.
+  - **Script credential hygiene (`scripts/pg-objectmodel-test.mjs`)**: Remove committed password fallback and fail fast when `PGPASSWORD` is unset.
+- 4de1f6a: Add shared `IssueEngineBase` (`BaseEngine` with active `ProviderToUse` override and `CanRead` gating), harden `IssueEngine`, replace repeated Issue Types/Statuses `RunView` waterfalls in Angular views with cached engine lookups, tighten typed `simple` projections with explicit `Fields`, and document the 5-Rule BizApps Performance & Caching Standard in `CLAUDE.md` and `AGENTS.md`.
+- 6a96f45: Migrate the read-only Issue hero header (`IssueHeroHeaderPanel`) and overview (`IssueOverviewPanel` / `IssueOverviewComponent`) form panels to `@memberjunction/ui-primitives-core/angular` (`mj-surface`, `mj-card`, `mj-stat-tile`, `mj-metric`, `mj-badge`, `mj-row`, `mj-icon`) with semantic `--mj-*` design tokens, extract pure presentation helpers (`issue-overview-presentation.ts`) with Vitest unit tests, and sync `packages/Angular/README.md`.
+- Updated dependencies [4de1f6a]
+- Updated dependencies [21b9792]
+- Updated dependencies [98039ee]
+- Updated dependencies [8dcbd2e]
+  - @mj-biz-apps/issues-entities@7.0.0
+
 ## 1.5.0
 
 ### Minor Changes
