@@ -19,8 +19,8 @@
   "author": "MemberJunction.com",
   "license": "BUSL-1.1",
   "devDependencies": {
-    "@mj-biz-apps/common-entities": "5.34.0",
-    "@mj-biz-apps/tasks-entities": "1.2.3",
+    "@mj-biz-apps/common-entities": "7.0.0",
+    "@mj-biz-apps/tasks-entities": "7.0.0",
     "typescript": "^5.9.3",
     "vitest": "^4.0.18",
     "vite": "^7.1.5",
@@ -30,14 +30,14 @@
     "@mj-biz-apps/issues-entities": "6.3.0-edge.1"
   },
   "peerDependencies": {
-    "@memberjunction/core": "^6.3.0-edge.1",
-    "@memberjunction/core-entities": "^6.3.0-edge.1",
-    "@memberjunction/global": "^6.3.0-edge.1",
-    "@memberjunction/sqlserver-dataprovider": "^6.3.0-edge.1",
-    "@memberjunction/actions": "^6.3.0-edge.1",
-    "@memberjunction/actions-base": "^6.3.0-edge.1",
-    "@mj-biz-apps/common-entities": ">=5.34.0 <7.0.0",
-    "@mj-biz-apps/tasks-entities": ">=1.2.3 <7.0.0",
+    "@memberjunction/core": ">=6.3.0-edge.4 <6.4.0",
+    "@memberjunction/core-entities": ">=6.3.0-edge.4 <6.4.0",
+    "@memberjunction/global": ">=6.3.0-edge.4 <6.4.0",
+    "@memberjunction/sqlserver-dataprovider": ">=6.3.0-edge.4 <6.4.0",
+    "@memberjunction/actions": ">=6.3.0-edge.4 <6.4.0",
+    "@memberjunction/actions-base": ">=6.3.0-edge.4 <6.4.0",
+    "@mj-biz-apps/common-entities": ">=7.0.0 <8.0.0",
+    "@mj-biz-apps/tasks-entities": ">=7.0.0 <8.0.0",
     "rxjs": "^7.8.2"
   },
   "repository": {
