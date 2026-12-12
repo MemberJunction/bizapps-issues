@@ -2050,7 +2050,7 @@ npx playwright-cli close
 
 ## Release lines
 
-`next` is built on MJ Edge and never publishes. Production releases come from release lines (`lts/<MJ major.minor>`), listed in `release-lines.json`. Land every change on `next` first, then add a `backport lts/X.Y` label; a PR that adds a migration needs a label for every open line, or its files listed as edge-only in `release-lines.json`. Never open a PR straight into a line or into `main`. Full rules, publishing and the line cut: [guides/RELEASE_LINES.md](guides/RELEASE_LINES.md).
+`next` normally tracks MJ Edge and does not publish; production releases come from release lines (`lts/<MJ major.minor>`), listed in `release-lines.json`. **Exception (MJ 6.3 / v7.x):** the `6.3` line currently publishes `latest` directly from `next` through `main` (see [guides/RELEASE_LINES.md](guides/RELEASE_LINES.md)) while `6.1` is maintained on `lts/6.1`. Land every change on `next` first, then add a `backport lts/X.Y` label when targeting an LTS line; never open a PR straight into an LTS branch or into `main`. Full rules, publishing and the line cut: [guides/RELEASE_LINES.md](guides/RELEASE_LINES.md).
 
 ## Metadata ships as release migrations
 
