@@ -18,6 +18,7 @@ import './lib/custom/custom-forms.module';
 // Import issues module and section resources
 import './lib/issues.module';
 import { LoadIssuesSectionResources } from './lib/sections/issues-sections.component';
+import { LoadIssuesWidgets } from './lib/widgets/index';
 
 // Import class registrations manifest
 import { CLASS_REGISTRATIONS } from './lib/generated/class-registrations-manifest';
@@ -46,6 +47,17 @@ export { MyIssuesPageComponent } from './lib/pages/my-issues.page';
 export { IssueTriagePageComponent } from './lib/pages/issue-triage.page';
 export { IssueTypesPageComponent } from './lib/pages/issue-types.page';
 
+// Pluggable Compiled Angular Widgets
+export {
+    IssuesOpenQueueWidgetComponent,
+    IssuesMyAssignedWidgetComponent,
+    ISSUES_OPEN_QUEUE_WIDGET_CLASS,
+    ISSUES_MY_ASSIGNED_WIDGET_CLASS,
+    ISSUES_OPEN_QUEUE_DISCOVERY_METADATA,
+    ISSUES_MY_ASSIGNED_DISCOVERY_METADATA,
+    LoadIssuesWidgets,
+} from './lib/widgets/index';
+
 // Section Resources (DriverClasses)
 export {
     IssuesSectionResource,
@@ -62,5 +74,6 @@ export {
 export function LoadBizAppsIssuesClient(): void {
   // Static imports ensure all classes are registered.
   LoadIssuesSectionResources();
+  LoadIssuesWidgets();
   void CLASS_REGISTRATIONS;
 }

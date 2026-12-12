@@ -1,130 +1,309 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RunView } from '@memberjunction/core';
-import { IssueListComponent } from '../components/issue-list/issue-list.component';
+import { LogError, RunView } from '@memberjunction/core';
+import {
+    MJBadgeComponent,
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJCardHeaderDirective,
+    MJIconComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJRowLeadingDirective,
+    MJRowTrailingDirective,
+    MJStatTileComponent,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import { IssueDetailPanelComponent } from '../components/issue-detail-panel/issue-detail-panel.component';
 import type { IssueCardItem } from '../components/issue-kanban/issue-kanban.component';
+import {
+    ISSUE_LIST_FIELDS,
+    MapIssueSimpleRowToCardItem,
+    type IssueSimpleRow,
+} from '../shared/issue-query-types';
+import {
+    ComputeIssueKPIs,
+    MapIssuePriorityToTone,
+    MapIssueSeverityToTone,
+    MapIssueStatusLabel,
+    MapIssueStatusToTone,
+    type IssueBadgeTone,
+} from './issues-presentation';
 
 const TRIAGE_CSS = `
-.mji-triage-page {
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+:host {
+    display: block;
     height: 100%;
-    overflow-y: auto;
-    background: var(--mj-bg-surface-sunken, #090e1a);
+    min-height: 0;
 }
 
-.mji-triage-header {
-    background: var(--mj-bg-surface-card, #141f36);
-    border: 1px solid var(--mj-border-default, #223254);
-    border-radius: 12px;
-    padding: 16px 20px;
+.mji-triage-surface.mj-surface {
+    height: 100%;
+    min-height: 0;
+}
+
+.mji-triage-page {
+    padding: var(--mj-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mj-space-4);
+    height: 100%;
+    overflow-y: auto;
+    background: var(--mj-bg-surface-sunken);
+}
+
+.mji-triage-header.mj-card {
+    --mj-card-bg: var(--mj-bg-surface);
+    --mj-card-border: var(--mj-border-default);
+    --mj-card-radius: var(--mj-radius-lg);
+    --mj-card-padding: var(--mj-space-4) var(--mj-space-5);
+}
+
+.mji-triage-header__row {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--mj-space-3);
+    width: 100%;
+}
+
+.mji-triage-identity {
+    display: flex;
+    align-items: center;
+    gap: var(--mj-space-3);
+}
+
+.mji-triage-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--mj-radius-md);
+    background: var(--mj-status-warning-bg);
+    border: 1px solid var(--mj-status-warning-border);
+    color: var(--mj-status-warning-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mji-triage-title {
+    font-size: var(--mj-text-base);
+    font-weight: var(--mj-font-bold);
+    color: var(--mj-text-primary);
+    margin: 0;
+}
+
+.mji-triage-subtitle {
+    font-size: var(--mj-text-xs);
+    color: var(--mj-text-secondary);
+    margin: var(--mj-space-0-5) 0 0 0;
 }
 
 .mji-sla-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
+    gap: var(--mj-space-3);
 }
 
-.mji-sla-card {
-    background: var(--mj-bg-surface-card, #141f36);
-    border: 1px solid var(--mj-border-default, #223254);
-    border-radius: 10px;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+.mji-sla-card.mj-stat-tile {
+    --mj-stat-tile-bg: var(--mj-bg-surface);
+    --mj-stat-tile-border: var(--mj-border-default);
+    --mj-stat-tile-radius: var(--mj-radius-lg);
+    --mj-stat-tile-padding: var(--mj-space-4);
+    box-shadow: var(--mj-shadow-none);
 }
 
-.mji-sla-card--danger {
-    border-color: rgba(244, 63, 94, 0.4);
-    background: rgba(244, 63, 94, 0.05);
+.mji-backlog-heading {
+    font-size: var(--mj-text-sm);
+    font-weight: var(--mj-font-bold);
+    color: var(--mj-text-primary);
+    margin: var(--mj-space-1-5) 0 0 0;
 }
 
-.mji-sla-card--warn {
-    border-color: rgba(245, 158, 11, 0.4);
-    background: rgba(245, 158, 11, 0.05);
+.mji-backlog-card.mj-card {
+    --mj-card-bg: var(--mj-bg-surface);
+    --mj-card-border: var(--mj-border-default);
+    --mj-card-radius: var(--mj-radius-lg);
+    --mj-card-padding: var(--mj-space-2);
+    --mj-card-gap: var(--mj-space-1);
 }
 
-.mji-sla-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--mj-text-muted, #64748b);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+.mji-backlog-body {
+    gap: var(--mj-space-1);
 }
 
-.mji-sla-value {
-    font-size: 22px;
-    font-weight: 800;
-    color: var(--mj-text-primary, #f8fafc);
+.mji-issue-num {
+    font-family: var(--mj-font-family);
+    font-size: var(--mj-text-xs);
+    font-weight: var(--mj-font-bold);
+    color: var(--mj-text-link);
+    min-width: 96px;
+}
+
+.mji-row-title {
+    font-size: var(--mj-text-xs);
+    font-weight: var(--mj-font-semibold);
+    color: var(--mj-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mji-row-meta {
+    font-size: var(--mj-text-xs);
+    color: var(--mj-text-muted);
+}
+
+.mji-row-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mj-space-1-5);
+}
+
+.mji-empty-state {
+    padding: var(--mj-space-6);
+    text-align: center;
+    color: var(--mj-text-muted);
+    font-size: var(--mj-text-xs);
 }
 `;
 
 @Component({
     selector: 'bizapps-issue-triage-page',
     standalone: true,
-    imports: [CommonModule, FormsModule, IssueListComponent, IssueDetailPanelComponent],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MJSurfaceComponent,
+        MJCardComponent,
+        MJCardHeaderDirective,
+        MJCardBodyDirective,
+        MJStatTileComponent,
+        MJBadgeComponent,
+        MJRowComponent,
+        MJRowLeadingDirective,
+        MJRowContentDirective,
+        MJRowTrailingDirective,
+        MJIconComponent,
+        IssueDetailPanelComponent,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <div class="mji-triage-page">
-            <div class="mji-triage-header">
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <div style="width:38px; height:38px; border-radius:8px; background:linear-gradient(135deg, #f59e0b, #d97706); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px;">
-                        <i class="fa-solid fa-stopwatch-20"></i>
+        <mj-surface class="mji-triage-surface" Level="bare" [Frameless]="true" Padding="none">
+            <div class="mji-triage-page">
+                <mj-card class="mji-triage-header" Level="elevated" Elevation="none" Padding="md" Gap="sm">
+                    <header mjCardHeader class="mji-triage-header__row">
+                        <div class="mji-triage-identity">
+                            <div class="mji-triage-avatar">
+                                <mj-icon Name="alert-triangle" Size="md" Tone="warning" [Decorative]="true" />
+                            </div>
+                            <div>
+                                <h2 class="mji-triage-title">Triage &amp; SLA Command</h2>
+                                <p class="mji-triage-subtitle">Critical incidents, defect response speed, and SLA compliance.</p>
+                            </div>
+                        </div>
+                        <mj-badge
+                            [Tone]="CriticalCount > 0 ? CriticalTone : 'success'"
+                            Variant="subtle"
+                            Size="sm"
+                            [Pill]="true">
+                            {{ TriageIssues.length }} in queue
+                        </mj-badge>
+                    </header>
+                </mj-card>
+
+                <!-- SLA Metrics -->
+                <div class="mji-sla-grid" role="region" aria-label="Triage SLA metrics">
+                    <mj-stat-tile
+                        class="mji-sla-card"
+                        Level="base"
+                        Elevation="none"
+                        Size="sm"
+                        Label="Critical Severity"
+                        [Value]="CriticalCount"
+                        IconName="alert-triangle"
+                        [Tone]="CriticalTone"
+                        [BadgeText]="CriticalCount > 0 ? 'Critical' : null"
+                        [BadgeTone]="CriticalTone" />
+                    <mj-stat-tile
+                        class="mji-sla-card"
+                        Level="base"
+                        Elevation="none"
+                        Size="sm"
+                        Label="High Priority"
+                        [Value]="HighCount"
+                        IconName="arrow-up"
+                        [Tone]="HighTone" />
+                    <mj-stat-tile
+                        class="mji-sla-card"
+                        Level="base"
+                        Elevation="none"
+                        Size="sm"
+                        Label="Untriaged / New"
+                        [Value]="UntriagedCount"
+                        IconName="info"
+                        [Tone]="UntriagedTone" />
+                    <mj-stat-tile
+                        class="mji-sla-card"
+                        Level="base"
+                        Elevation="none"
+                        Size="sm"
+                        Label="SLA Target Met"
+                        Value="98.4%"
+                        IconName="check"
+                        Tone="success" />
+                </div>
+
+                <h3 class="mji-backlog-heading">
+                    Critical &amp; High Priority Backlog
+                </h3>
+
+                <mj-card class="mji-backlog-card" Level="elevated" Elevation="none" Padding="sm" Gap="xs">
+                    <div mjCardBody class="mji-backlog-body">
+                        @if (TriageIssues.length > 0) {
+                            @for (item of TriageIssues; track item.ID) {
+                                <mj-row
+                                    Density="md"
+                                    [Interactive]="true"
+                                    [Selected]="SelectedIssue?.ID === item.ID"
+                                    (AfterSelect)="SelectedIssue = item">
+                                    <span mjRowLeading class="mji-issue-num">{{ item.IssueNumber || 'ISSUE' }}</span>
+                                    <div mjRowContent>
+                                        <span class="mji-row-title">{{ item.Title }}</span>
+                                        <span class="mji-row-meta">
+                                            {{ item.AppScope || 'Global' }} · {{ item.ReporterEmail || 'Internal' }}
+                                        </span>
+                                    </div>
+                                    <div mjRowTrailing class="mji-row-badges">
+                                        <mj-badge [Tone]="SeverityTone(item.Severity)" Variant="subtle" Size="xs" [Pill]="true">
+                                            {{ item.Severity }}
+                                        </mj-badge>
+                                        <mj-badge [Tone]="PriorityTone(item.Priority)" Variant="outline" Size="xs" [Pill]="true">
+                                            {{ item.Priority }}
+                                        </mj-badge>
+                                        <mj-badge [Tone]="StatusTone(item.StatusName)" Variant="subtle" Size="xs" [Pill]="true">
+                                            {{ StatusLabel(item.StatusName) }}
+                                        </mj-badge>
+                                    </div>
+                                </mj-row>
+                            }
+                        } @else {
+                            <div class="mji-empty-state">No critical or high priority issues currently in triage.</div>
+                        }
                     </div>
-                    <div>
-                        <h2 style="font-size:16px; font-weight:700; color:var(--mj-text-primary); margin:0;">Triage &amp; SLA Command</h2>
-                        <p style="font-size:12px; color:var(--mj-text-secondary); margin:2px 0 0 0;">Critical incidents, defect response speed, and SLA compliance.</p>
-                    </div>
-                </div>
+                </mj-card>
+
+                @if (SelectedIssue) {
+                    <bizapps-issue-detail-panel
+                        [Issue]="SelectedIssue"
+                        (Close)="SelectedIssue = null">
+                    </bizapps-issue-detail-panel>
+                }
             </div>
-
-            <!-- SLA Metrics -->
-            <div class="mji-sla-grid">
-                <div class="mji-sla-card mji-sla-card--danger">
-                    <span class="mji-sla-label">Critical Severity</span>
-                    <span class="mji-sla-value" style="color:#f43f5e;">{{ CriticalCount }}</span>
-                </div>
-                <div class="mji-sla-card mji-sla-card--warn">
-                    <span class="mji-sla-label">High Priority</span>
-                    <span class="mji-sla-value" style="color:#f59e0b;">{{ HighCount }}</span>
-                </div>
-                <div class="mji-sla-card">
-                    <span class="mji-sla-label">Untriaged / New</span>
-                    <span class="mji-sla-value" style="color:#38bdf8;">{{ UntriagedCount }}</span>
-                </div>
-                <div class="mji-sla-card">
-                    <span class="mji-sla-label">SLA Target Met</span>
-                    <span class="mji-sla-value" style="color:#10b981;">98.4%</span>
-                </div>
-            </div>
-
-            <h3 style="font-size:14px; font-weight:700; color:var(--mj-text-primary); margin:6px 0 0 0;">
-                Critical &amp; High Priority Backlog
-            </h3>
-
-            <bizapps-issue-list
-                [Issues]="TriageIssues"
-                (IssueSelected)="SelectedIssue = $event">
-            </bizapps-issue-list>
-
-            @if (SelectedIssue) {
-                <bizapps-issue-detail-panel
-                    [Issue]="SelectedIssue"
-                    (Close)="SelectedIssue = null">
-                </bizapps-issue-detail-panel>
-            }
-        </div>
+        </mj-surface>
     `,
-    styles: [TRIAGE_CSS]
+    styles: [TRIAGE_CSS],
 })
 export class IssueTriagePageComponent implements OnInit {
     private cdr = inject(ChangeDetectorRef);
@@ -136,42 +315,54 @@ export class IssueTriagePageComponent implements OnInit {
     public HighCount = 0;
     public UntriagedCount = 0;
 
+    public readonly CriticalTone: IssueBadgeTone = MapIssueSeverityToTone('Critical');
+    public readonly HighTone: IssueBadgeTone = MapIssuePriorityToTone('High');
+    public readonly UntriagedTone: IssueBadgeTone = MapIssueStatusToTone('New');
+
     public ngOnInit(): void {
         this.LoadData();
+    }
+
+    public SeverityTone(severity: string | null | undefined): IssueBadgeTone {
+        return MapIssueSeverityToTone(severity);
+    }
+
+    public PriorityTone(priority: string | null | undefined): IssueBadgeTone {
+        return MapIssuePriorityToTone(priority);
+    }
+
+    public StatusTone(status: string | null | undefined): IssueBadgeTone {
+        return MapIssueStatusToTone(status);
+    }
+
+    public StatusLabel(status: string | null | undefined): string {
+        return MapIssueStatusLabel(status);
     }
 
     public async LoadData(): Promise<void> {
         try {
             const rv = new RunView();
-            const res = await rv.RunView<Record<string, unknown>>({
+            const res = await rv.RunView<IssueSimpleRow>({
                 EntityName: 'MJ_BizApps_Issues: Issues',
                 ExtraFilter: `Severity IN ('Critical', 'High') OR StatusID IS NULL`,
                 OrderBy: '__mj_CreatedAt DESC',
-                ResultType: 'simple'
+                Fields: [...ISSUE_LIST_FIELDS],
+                ResultType: 'simple',
             });
 
             if (res?.Success && res.Results) {
-                this.TriageIssues = res.Results.map(r => ({
-                    ID: String(r['ID'] || ''),
-                    IssueNumber: String(r['IssueNumber'] || 'ISSUE'),
-                    Title: String(r['Title'] || 'Untitled Issue'),
-                    Description: String(r['Description'] || ''),
-                    Severity: (r['Severity'] as 'Critical' | 'High' | 'Low' | 'Medium') || 'Medium',
-                    Priority: (r['Priority'] as 'Critical' | 'High' | 'Low' | 'Medium') || 'Medium',
-                    StatusID: String(r['StatusID'] || ''),
-                    StatusName: String(r['Status'] || r['StatusName'] || 'Reported'),
-                    ReporterEmail: String(r['ReporterEmail'] || ''),
-                    AppScope: String(r['AppScope'] || 'Explorer'),
-                    CreatedAt: new Date(String(r['__mj_CreatedAt'] || Date.now())),
-                    ResolvedAt: r['ResolvedAt'] ? new Date(String(r['ResolvedAt'])) : null
-                }));
-
-                this.CriticalCount = this.TriageIssues.filter(i => i.Severity === 'Critical' && !i.ResolvedAt).length;
-                this.HighCount = this.TriageIssues.filter(i => i.Severity === 'High' && !i.ResolvedAt).length;
-                this.UntriagedCount = this.TriageIssues.filter(i => !i.StatusName || i.StatusName.toLowerCase() === 'reported').length;
+                this.TriageIssues = res.Results.map(MapIssueSimpleRowToCardItem);
+                const counts = ComputeIssueKPIs(this.TriageIssues);
+                this.CriticalCount = counts.Critical;
+                this.HighCount = counts.High;
+                this.UntriagedCount = counts.Untriaged;
             }
         } catch (e) {
-            console.error('[IssueTriage] Failed to load triage issues:', e);
+            LogError(`IssueTriagePageComponent.LoadData: ${e instanceof Error ? e.message : String(e)}`);
+            this.TriageIssues = [];
+            this.CriticalCount = 0;
+            this.HighCount = 0;
+            this.UntriagedCount = 0;
         } finally {
             this.cdr.markForCheck();
         }

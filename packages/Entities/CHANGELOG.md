@@ -1,5 +1,20 @@
 # @mj-biz-apps/issues-entities
 
+## 7.0.0
+
+### Major Changes
+
+- 98039ee: Release `v7.0.0` for the MemberJunction `6.3` release line (`>=6.3.0-edge.4 <6.4.0`) and BizApps `7.0.0` (`common`, `tasks`), including MJ 6.3 Record Access RLS migrations and metadata sync.
+
+### Minor Changes
+
+- 21b9792: Fix SQL Server `Msg 10609` filtered-index creation failure in `V202612081500__v1.5.x__RecordAccess_RLS` (and its PostgreSQL twin) by filtering on the non-computed `AssigneeEntityID` and `SourceEntityID` columns instead of persisted computed `*RecordUUID` columns.
+- 8dcbd2e: Adopt MJ Core Record Access & Hierarchy RLS framework (Slice 7B): declarative EntityAccessPolicy metadata, persisted AssigneeRecordUUID/SourceRecordUUID columns, dual-DB projection triggers, atomic backfill, and Native/Native RLS filters for Issues and Issue Comments.
+
+### Patch Changes
+
+- 4de1f6a: Add shared `IssueEngineBase` (`BaseEngine` with active `ProviderToUse` override and `CanRead` gating), harden `IssueEngine`, replace repeated Issue Types/Statuses `RunView` waterfalls in Angular views with cached engine lookups, tighten typed `simple` projections with explicit `Fields`, and document the 5-Rule BizApps Performance & Caching Standard in `CLAUDE.md` and `AGENTS.md`.
+
 ## 1.5.0
 
 ### Minor Changes

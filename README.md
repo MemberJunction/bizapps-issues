@@ -1,364 +1,166 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/MemberJunction/MJ/raw/main/MJ_logo_dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://github.com/MemberJunction/MJ/raw/main/MJ_logo.webp">
-    <img alt="MemberJunction" src="https://github.com/MemberJunction/MJ/raw/main/MJ_logo.webp" width="220">
-  </picture>
-</p>
+# MemberJunction BizApps — Issues
 
-<h1 align="center">BizApps Issues</h1>
+**Association-grade case, ticket, defect triage, and SLA management built natively on MemberJunction.** Track appellation disputes, cold-chain excursions, sensory lab tickets, customer feedback, and engineering defects with atomic per-scope numbering (`APPELLATION-1`, `COLD-CHAIN-1`), server-enforced authorship and lifecycle timestamps, polymorphic assignees and origins, predictive escalation scoring, and a grounded **Chief of Staff AI Triage Copilot**.
 
-<p align="center">
-  <strong>Reusable issue / case / ticket management for the <a href="https://github.com/MemberJunction/MJ">MemberJunction</a> platform</strong>
-</p>
+> **Explore the complete functional & architectural walkthrough:** **[`docs/SHOWCASE_GUIDE.md`](docs/SHOWCASE_GUIDE.md)**
 
-<p align="center">
-  <a href="#installation">Install</a> &middot;
-  <a href="#entity-model">Entity Model</a> &middot;
-  <a href="#how-it-fits">How It Fits</a> &middot;
-  <a href="plans/IMPLEMENTATION_PLAN.md">Implementation Plan</a>
-</p>
-
-<p align="center">
-  <img alt="MJ Version" src="https://img.shields.io/badge/MemberJunction-6.1.0--edge.2-blue?style=flat-square" />
-  <img alt="Angular" src="https://img.shields.io/badge/Angular-21-DD0031?style=flat-square&logo=angular&logoColor=white" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" />
-  <a href="./LICENSE"><img alt="License: BUSL-1.1" src="https://img.shields.io/badge/License-BUSL--1.1-green?style=flat-square" /></a>
-  <img alt="Node" src="https://img.shields.io/badge/Node-18%2B-339933?style=flat-square&logo=node.js&logoColor=white" />
-  <img alt="Status" src="https://img.shields.io/badge/Status-Pre--release%20(v1%20in%20progress)-orange?style=flat-square" />
-</p>
+![Issues Kanban Board — Lifecycle Columns, KPIs & International Cheese Federation Cases](docs/images/readme/01-issues-kanban-board.png)
 
 ---
 
-> ⚠️ **Status: early development.** This repository is being built out from the
-> [implementation plan](plans/IMPLEMENTATION_PLAN.md). The entities, packages, and components
-> described below are the **v1 design target**, not yet a shipped release. See the plan for the
-> phased build order and current scope.
+## Why BizApps Issues?
 
-Issue, case, and ticket tracking is a universal need -- products collect bug reports and feature
-requests, support teams manage cases, and apps need a way for users to send feedback and hear back.
-BizApps Issues provides this as a reusable **MemberJunction Open App**: a thin, shared foundation of
-issue/case primitives that any MJ application can depend on, rather than each app reinventing its own
-ticketing tables and workflow.
+Instead of scattering support cases, bug reports, and operational escalations across ad-hoc tables, **BizApps Issues** provides a single reusable case/ticket foundation on top of **BizApps Common** and **BizApps Tasks**:
 
-It is deliberately **thin by design**. Heavy ticketing experiences (SLAs, queues, customer portals,
-knowledge bases) are expected to be built *on top* of this app -- most notably by
-[Izzy](https://github.com/MemberJunction/izzy) -- and external trackers (GitHub, Zendesk, Jira) plug
-in through a provider abstraction rather than being hardcoded into the framework core.
+| Capability | Powered By | What You Get Out of the Box |
+|---|---|---|
+| **Visual Kanban & List Operations** | `IssuesSectionResource` (`@mj-biz-apps/issues-ng`) | Drag-free instant switch between 6-stage Kanban boards (`New`, `Triaged`, `In Progress`, `Waiting on Reporter`, `Resolved`, `Closed`) and filterable Severity/Priority/Scope tables with live KPI counters |
+| **Atomic Per-Scope Numbering** | `IssueEntityServer` + `spAssignNextIssueNumber` | Server-assigned, immutable human-readable keys scoped by `AppScope` (e.g., `APPELLATION-1`, `COLD-CHAIN-1`, `SENSORY-LAB-1`, `CERTIFICATION-1`) — impossible for clients to forge or collide |
+| **Tamper-Proof Authorship & Lifecycle** | `IssueEntityServer` & `IssueCommentEntityServer` | Automatic `ResolvedAt` and `ClosedAt` stamping on status transitions, server-derived `AuthorPersonID`/`AuthorEmail` from `ContextCurrentUser`, author-only comment edits, and channel-agnostic `inbound`/`outbound`/`internal` comment direction |
+| **Polymorphic Assignees & Origins** | `EntityField.EntityIDFieldName` | Assign any case to a human (`MJ_BizApps_Common: People`) or an AI Agent (`MJ: AI Agents`), and link `SourceEntityID`/`SourceRecordID` to any MemberJunction entity record |
+| **Predictive Escalation Scoring** | `vwIssues` + Predictive Studio columns | Materialized `PredictedCriticalEscalationProbability` (`0.0000`–`1.0000`) and `PredictedEscalationRiskBand` (`Low`, `Medium`, `High`, `Critical`) ready for automated triage prioritization |
+| **Chief of Staff AI Triage Copilot** | `Issues` Chief of Staff Skill (`Get Records` / `Get Record`) | Natural-language triage briefings in `/app/chat` that query live entities under the caller's exact permissions and cite clickable issue records with zero unintended mutations |
 
 ---
 
-## How It Fits
+## Visual Tour
 
-BizApps Issues sits in the BizApps layer cake, building on
-[BizApps Tasks](https://github.com/MemberJunction/bizapps-tasks) and
-[BizApps Common](https://github.com/MemberJunction/bizapps-common):
+> All 7 screenshots below are captured deterministically at `1440x900` HiDPI from the public-safe **International Cheese Federation (More Cheese)** showcase dataset (`pnpm run seed:showcase` + `pnpm run screenshots:refresh`). See **[`docs/SHOWCASE_GUIDE.md`](docs/SHOWCASE_GUIDE.md)** for the full end-to-end walkthrough.
 
-```
-bizapps-common   People, Organizations, Addresses          __mj_BizAppsCommon
-      ▲
-bizapps-tasks    Tasks, Task Types (action hooks), links    __mj_BizAppsTasks
-      ▲
-bizapps-issues   Issues, Issue Types, Statuses, Comments    __mj_BizAppsIssues   ◄── this app
-      ▲
-Izzy             SLAs, queues, portal, KB, agent triage
-```
+### 1. Issues Kanban Board & Live KPI Strip
+Operations directors land on an executive KPI strip (`Active Issues`, `Critical Severity`, `In Triage`, `Resolved`, `Closed`) above live workflow columns spanning `New`, `Triaged`, `In Progress`, `Waiting on Reporter`, `Resolved`, and `Closed`.
 
-**An Issue is the *case*; Tasks are the *work*.** Rather than reinventing assignment, dependencies,
-and Kanban/Gantt, BizApps Issues reuses BizApps Tasks: resolving an issue spawns `Task` records
-linked back to the issue via the existing polymorphic `TaskLink`. `IssueType` mirrors the proven
-`TaskType` **action-hook pattern** (`OnCreate`, `OnStatusChange`, `OnAssign`, `OnClose`) so issue
-lifecycle automation is declarative.
+![Issues Kanban Board](docs/images/readme/01-issues-kanban-board.png)
 
----
+### 2. Issues List & Severity / Priority Matrix
+Switch to List view for high-density sorting and filtering across severity, priority, lifecycle status, application scope (`Appellation`, `Cold-Chain`, `Sensory-Lab`, `Certification`, `Congress`), and reporter.
 
-## Installation
+![Issues List Matrix](docs/images/readme/02-issues-list-matrix.png)
 
-BizApps Issues is a [MemberJunction Open App](https://github.com/MemberJunction/MJ/tree/main/packages/OpenApp).
-Once published, install it into any MJ environment using the [MJ CLI](https://github.com/MemberJunction/MJ/tree/main/packages/MJCLI):
+### 3. Issue Detail Slideover & Multi-Author Threaded Discussion
+Click any case (such as `APPELLATION-1` — *PDO Comté 24-Month Labeling Dispute*) to inspect attributes, transition status, jump to the full MJ left-nav entity form, and collaborate across `inbound`, `internal`, and `outbound` comment threads with server-verified authorship.
 
-```bash
-mj app install https://github.com/MemberJunction/bizapps-issues
-```
+![Issue Detail Drawer and Comments](docs/images/readme/03-issue-detail-and-comments.png)
 
-This single command:
+### 4. Personal Queue (`My Issues` Hub)
+Every staff member and reporter gets a focused view toggling between **Reported by Me** and **Active Unresolved** cases so follow-ups never slip through the cracks.
 
-1. Fetches the `mj-app.json` manifest from this repository
-2. Validates MJ version compatibility (`>=6.1.0-edge.2 <7.0.0`)
-3. Installs the dependencies [BizApps Tasks](https://github.com/MemberJunction/bizapps-tasks) and [BizApps Common](https://github.com/MemberJunction/bizapps-common) if not already present
-4. Creates the `__mj_BizAppsIssues` database schema
-5. Runs Skyway migrations to create the tables
-6. Loads seed data (issue types + statuses) via mj-sync metadata
-7. Installs npm packages into your MJAPI and MJExplorer workspaces
-8. Configures server bootstrap (`@mj-biz-apps/issues-server`) in `mj.config.cjs`
-9. Adds client bootstrap (`@mj-biz-apps/issues-ng`) to `open-app-bootstrap.generated.ts`
+![My Issues Hub](docs/images/readme/04-my-issues-hub.png)
 
-After installation, restart MJAPI and rebuild MJExplorer to activate.
+### 5. Triage & SLA Command
+Escalation leads focus strictly on `Critical Severity`, `High Priority`, and `Untriaged / New` cases with SLA target tracking and instant access to detail drawers.
 
-### Manage the App
+![Triage and SLA Command](docs/images/readme/05-triage-and-sla-command.png)
 
-```bash
-mj app list                     # See installed apps
-mj app info bizapps-issues      # Show details and version
-mj app upgrade bizapps-issues   # Upgrade to latest release
-mj app disable bizapps-issues   # Temporarily disable
-mj app enable bizapps-issues    # Re-enable
-mj app remove bizapps-issues    # Uninstall (--keep-data to preserve schema)
-```
+### 6. Configurable Issue Types & Lifecycle Workflows
+Review configured `Issue Types` (`Bug`, `Feature Request`, `Question`, `Feedback` with default priorities and lifecycle Action hooks) alongside ordered `Lifecycle Statuses` (`New` through `Won't Fix`, flagging `Resolved` and `Terminal` gates).
+
+![Types and Workflows](docs/images/readme/06-types-and-workflows.png)
+
+### 7. Chief of Staff AI Triage Copilot (`/app/chat`)
+Ask natural-language triage questions in MemberJunction Chat — the **`Issues`** Chief of Staff skill queries live entities via `Get Records` / `Get Record` under the caller's exact permissions to deliver a grounded escalation briefing with clickable issue record pills.
+
+![Chief of Staff AI Triage Copilot](docs/images/readme/07-chief-of-staff-ai-triage.png)
 
 ---
 
-## What You Get
+## Architecture
 
-### Database Tables (v1)
+```mermaid
+flowchart TB
+    subgraph UI["Issues Angular App (@mj-biz-apps/issues-ng)"]
+        DASH["Issues Dashboard (Kanban & List + Detail Drawer)"]
+        MY["My Issues Hub"]
+        TRI["Triage & SLA Command"]
+        TYP["Types & Workflows"]
+    end
 
-All tables live in the `__mj_BizAppsIssues` SQL schema, deployed via migrations.
+    subgraph Domain["Issues Domain (@mj-biz-apps/issues-core · entities · server · actions)"]
+        ENT["IssueEntityServer & IssueCommentEntityServer (Atomic IssueNumber, Timestamps, Author Guard)"]
+        ENG["IssueEngine & IssueWorkService (Issue-to-Task Handoff & Lifecycle Hooks)"]
+        COS["Chief of Staff Skill: Issues (Get Records & Get Record Tools)"]
+    end
 
-| Category | Tables | Purpose |
-|----------|--------|---------|
-| **Core** | Issue | The case / ticket / feedback record, with polymorphic reporter, assignee, and source |
-| **Classification** | IssueType, IssueStatus | Lifecycle automation (action hooks) and workflow states |
-| **Collaboration** | IssueComment | Threaded discussion (internal / email; external reserved for sync) |
+    subgraph Upstream["Upstream OpenApps (mj-app.json Dependencies)"]
+        COM["BizApps Common (People & Organizations)"]
+        TSK["BizApps Tasks (Tasks & Task Types)"]
+    end
 
-> **Work items are not a new table.** Issues produce `Task` records from
-> [BizApps Tasks](https://github.com/MemberJunction/bizapps-tasks), linked back via the existing
-> polymorphic `TaskLink` -- so sub-tasks, multi-person assignment, dependencies, and Kanban/Gantt
-> come for free.
+    subgraph MJ["MemberJunction Core Platform"]
+        GQL["GraphQL API, Permissions & Action Engine"]
+        AI["AI Framework & Chief of Staff"]
+    end
 
-**Planned for v1.1 (external sync):** `IssueProvider` and `IssueExternalLink`, backing a pluggable
-`BaseIssueProvider` abstraction (GitHub first; Zendesk / Jira / Izzy later) plus a generic webhook
-endpoint and reporter email notifications.
-
-### TypeScript Packages
-
-| Package | NPM Name | Role |
-|---------|----------|------|
-| **Entities** | `@mj-biz-apps/issues-entities` | Strongly-typed entity classes with Zod validation |
-| **Actions** | `@mj-biz-apps/issues-actions` | Server-side action handlers |
-| **Core** | `@mj-biz-apps/issues-core` | IssueEngine, IssueService, issue→task spawning, lifecycle hooks |
-| **Server** | `@mj-biz-apps/issues-server` | GraphQL resolvers and server bootstrap |
-| **Angular** | `@mj-biz-apps/issues-ng` | UI components, generated forms, the "Report an Issue" entry point |
-
----
-
-## Form chrome
-
-The Issue form uses MJ's **left-nav** layout. Comments stay first-class. On a Person, reported Issues are Primary; created-by Issues and authored comments are None.
-
----
-
-## Entity Model
-
-```
-┌────────────┐     ┌──────────────────────┐     ┌───────────────┐
-│ IssueType  │────►│        Issue         │◄────│  IssueStatus  │
-│            │     │                      │     │  (workflow)   │
-│ On…ActionID│     │  Severity / Priority │     └───────────────┘
-│ Default-   │     │  Reporter (Person /  │
-│ TaskTypeID │     │   email)             │
-└─────┬──────┘     │  Assignee (poly:     │     ┌───────────────┐
-      │            │   Person or Agent)   │────►│ IssueComment  │
-      │            │  Source (poly: any   │     │ (internal /   │
-      │            │   record)            │     │  email)       │
-      ▼            └──────────┬───────────┘     └───────────────┘
- BizApps Tasks                │ spawns + links via TaskLink
- TaskType                     ▼
-                    BizApps Tasks: Task
+    UI --> Domain
+    ENT --> COM
+    ENG --> TSK
+    COS --> AI
+    Domain --> GQL
 ```
 
-### Key Design Patterns
+### Package Map
 
-**Polymorphic assignee** -- `AssigneeEntityID` + `AssigneeRecordID` (copied from BizApps Tasks) let
-an issue be assigned to a Person *or* an AI Agent, so agent-driven triage needs no schema change.
-
-**Polymorphic source** -- `SourceEntityID` + `SourceRecordID` capture *what the issue is about* --
-any record in the system -- so feedback can point at the exact thing it concerns.
-
-**Type-driven lifecycle** -- `IssueType` carries `OnCreate / OnStatusChange / OnAssign / OnClose`
-action FKs (the BizApps Tasks `TaskType` pattern) plus an optional `DefaultTaskTypeID`, so triaging
-an issue can auto-create work of the right type.
-
-**Pluggable external trackers (v1.1)** -- a `BaseIssueProvider` abstraction keeps GitHub/Zendesk/Jira
-sync out of the framework core. Each provider implements create/update/comment + webhook
-verify/normalize; a single generic endpoint routes by provider type.
-
-See the [Implementation Plan](plans/IMPLEMENTATION_PLAN.md) for the complete schema-level field
-lists, migration conventions, and phased build order.
-
----
-
-## Seed Data
-
-Loaded via mj-sync **metadata files** (`metadata/`), not SQL inserts -- so values are
-version-controlled, declarative, and customizable per deployment.
-
-| Type Table | Included Records |
-|------------|-----------------|
-| **IssueType** | Bug, Feature Request, Question, Feedback |
-| **IssueStatus** | New, Triaged, In Progress, Waiting on Reporter, Resolved, Closed, Won't Fix |
-
----
-
-## Using BizApps Issues in Your Code
-
-> API names below reflect the v1 design target and will be confirmed once CodeGen runs.
-
-### Creating an Issue
-
-```typescript
-import { Metadata } from '@memberjunction/core';
-import { IssueEntity } from '@mj-biz-apps/issues-entities';
-
-const md = new Metadata();
-const issue = await md.GetEntityObject<IssueEntity>('MJ.BizApps.Issues: Issues');
-issue.Title = 'Export to CSV fails on large datasets';
-issue.Description = 'Times out above ~50k rows.';
-issue.ReporterEmail = 'user@example.com';
-// IssueTypeID / StatusID resolved to the seeded "Bug" / "New" defaults
-await issue.Save();
-```
-
-### Querying Issues
-
-```typescript
-import { RunView } from '@memberjunction/core';
-
-const rv = new RunView();
-const result = await rv.RunView<IssueEntity>({
-    EntityName: 'MJ.BizApps.Issues: Issues',
-    ExtraFilter: "Severity = 'High'",
-    OrderBy: '__mj_CreatedAt DESC',
-    ResultType: 'entity_object'
-});
-```
-
----
-
-## Relationship to Izzy and "Phone Home" Feedback
-
-This app is the shared substrate for two consumers:
-
-- **Izzy** builds its Freshdesk/Zendesk-style support experience *on top of* these entities
-  (extending, not duplicating), and can register itself as an issue provider.
-- **MJC cloud feedback** uses BizApps Issues as the destination for in-product "Report an Issue /
-  Submit Feedback" -- the entry point is surfaced through a framework **Shell Extension** rather than
-  being hardcoded into MJ core. This supersedes the bespoke feedback machinery proposed in
-  [MJ PR #2699](https://github.com/MemberJunction/MJ/pull/2699), re-homing it as the GitHub provider.
-
----
-
-## Building an App That Depends on BizApps Issues
-
-Declare the dependency in your `mj-app.json`:
-
-```json
-{
-  "dependencies": [
-    {
-      "name": "mj-bizapps-issues",
-      "repository": "https://github.com/MemberJunction/bizapps-issues",
-      "versionRange": ">=1.0.0 <2.0.0"
-    }
-  ]
-}
-```
-
-When users install your app, the MJ CLI installs BizApps Issues (and its own dependencies, BizApps
-Tasks and BizApps Common) first if they aren't already present.
-
----
-
-## Contributing (Developer Setup)
-
-```bash
-git clone https://github.com/MemberJunction/bizapps-issues.git
-cd bizapps-issues
-npm install
-```
-
-### Configure Environment
-
-Create a `.env` file at the repo root:
-
-```env
-DB_HOST=localhost
-DB_PORT=1433
-DB_DATABASE=YourDatabase
-DB_USERNAME=sa
-DB_PASSWORD=yourpassword
-GRAPHQL_PORT=4101
-```
-
-### Deploy and Build
-
-```bash
-npm run mj:migrate                   # Create schema and tables
-npx mj-sync push --dir ./metadata    # Load seed data (issue types + statuses)
-npm run mj:codegen                   # Generate TypeScript/GraphQL/Angular code
-npm run build                        # Build all packages (Turborepo)
-```
-
-### Run Development Servers
-
-```bash
-npm run start:api      # GraphQL server at localhost:4101
-npm run start:explorer # Angular app at localhost:4301
-```
-
----
-
-## Repository Structure
-
-```
-bizapps-issues/
-├── mj-app.json                    # MJ Open App manifest
-├── apps/
-│   ├── MJAPI/                     # GraphQL API server (port 4101)
-│   └── MJExplorer/                # Angular UI application (port 4301)
+```text
+MemberJunction/bizapps-issues (@mj-biz-apps/issues-*)
 ├── packages/
-│   ├── Entities/                   # @mj-biz-apps/issues-entities
-│   ├── Actions/                    # @mj-biz-apps/issues-actions
-│   ├── Core/                       # @mj-biz-apps/issues-core
-│   ├── Server/                     # @mj-biz-apps/issues-server
-│   └── Angular/                    # @mj-biz-apps/issues-ng
-├── migrations/                     # Skyway SQL migrations
-├── metadata/                       # Seed data (synced via mj-sync)
-└── plans/
-    └── IMPLEMENTATION_PLAN.md      # Design + phased build plan
-```
-
-### Build Dependency Graph
-
-```
-Entities ──► Actions ──► Server ──► MJAPI
-    │            │
-    │            └──► Core
-    └──────► Angular ────────────► MJExplorer
+│   ├── Entities/              → @mj-biz-apps/issues-entities            (CodeGen entities & IssueEngineBase)
+│   ├── Core/                  → @mj-biz-apps/issues-core                (IssueEngine, IssueService, IssueWorkService)
+│   ├── CoreEntitiesServer/    → @mj-biz-apps/issues-core-entities-server (IssueEntityServer, IssueCommentEntityServer, SequenceService)
+│   ├── Actions/               → @mj-biz-apps/issues-actions             (Issue lifecycle actions)
+│   ├── Server/                → @mj-biz-apps/issues-server              (OpenApp server bootstrap)
+│   ├── Angular/               → @mj-biz-apps/issues-ng                  (Kanban, List, Detail Drawer, My Issues, Triage, Types)
+│   └── IntegrationTests/      → @mj-biz-apps/issues-integration-tests   (Dual-DBMS integration check bundles)
+├── migrations/                → SQL Server migrations (__mj_BizAppsIssues)
+├── migrations-pg/             → PostgreSQL migrations (__mj_BizAppsIssues)
+├── metadata/                  → mj-sync metadata (Application, Roles, IssueTypes, IssueStatus, Chief of Staff skill)
+├── scripts/                   → More Cheese ICF showcase seeder & Playwright README screenshot capture
+└── test-harnesses/            → Integration runner & live full-stack CRUD/Permissions/LLM suite
 ```
 
 ---
 
-## Tech Stack
+## Schema Overview (`__mj_BizAppsIssues`)
 
-| Layer | Technology | Version |
-|-------|-----------|---------|
-| **Platform** | [MemberJunction](https://github.com/MemberJunction/MJ) | 6.1.0-edge.2 |
-| **Runtime** | Node.js | 18+ |
-| **Language** | TypeScript | 5.9 |
-| **Database** | SQL Server / Azure SQL | 2019+ |
-| **API** | GraphQL (Apollo Server) | -- |
-| **UI Framework** | Angular | 21 |
-| **Build** | Turborepo | 2.x |
-| **Validation** | Zod | 3.x |
+All 5 tables live in `__mj_BizAppsIssues` (SQL Server and PostgreSQL):
+
+- **`Issue`** — Core case/ticket record (`IssueNumber`, `Title`, `Description`, `IssueTypeID`, `StatusID`, `Severity`, `Priority`, `ReporterPersonID`, `ReporterEmail`, polymorphic `AssigneeEntityID`/`AssigneeRecordID`, polymorphic `SourceEntityID`/`SourceRecordID`, `AppScope`, `ResolvedAt`, `ClosedAt`, `PredictedCriticalEscalationProbability`, `PredictedEscalationRiskBand`, `PredictedEscalationScoredAt`).
+- **`IssueComment`** — Threaded conversation (`IssueID`, `Body`, server-stamped `AuthorPersonID`/`AuthorEmail`, channel-agnostic `Source` in `inbound | internal | outbound`).
+- **`IssueType`** — Classification catalog (`Bug`, `Feature Request`, `Question`, `Feedback`) with `DefaultPriority`, `DefaultTaskTypeID`, and lifecycle action hooks (`OnCreate`, `OnStatusChange`, `OnAssign`, `OnClose`).
+- **`IssueStatus`** — Ordered workflow stages (`New`, `Triaged`, `In Progress`, `Waiting on Reporter`, `Resolved`, `Closed`, `Won't Fix`) with `IsDefault`, `IsResolved`, and `IsTerminal`.
+- **`IssueNumberSequence`** — Atomic per-scope sequence counters managed exclusively by `spAssignNextIssueNumber`.
+
+---
+
+## Quick Start & Testing
+
+```bash
+# 1. Build all packages
+pnpm run build:packages
+
+# 2. Run unit tests across all packages
+pnpm run test
+
+# 3. Apply migrations & push metadata (from a staging copy)
+pnpm run mj:migrate
+
+# 4. Seed the More Cheese (International Cheese Federation) showcase dataset
+pnpm run seed:showcase
+
+# 5. Run live full-stack CRUD + multi-persona GraphQL + Chief of Staff LLM tests
+pnpm run test:integration:live
+
+# 6. Refresh all 7 HiDPI README screenshots (1440x900 @2x, < 500 KB, 0 console errors)
+pnpm run screenshots:refresh -- --url http://localhost:4209 --out docs/images/readme
+```
+
+### Documentation & Reusable Skills
+
+- **[`docs/SHOWCASE_GUIDE.md`](docs/SHOWCASE_GUIDE.md)** — Complete International Cheese Federation (More Cheese) functional & architectural walkthrough, AI prompts, permission matrix, and test coverage.
+- **[`.claude/skills/refresh-readme-screenshots/SKILL.md`](.claude/skills/refresh-readme-screenshots/SKILL.md)** (mirrored in [`.agents/skills/refresh-readme-screenshots/SKILL.md`](.agents/skills/refresh-readme-screenshots/SKILL.md)) — Reusable coding-agent skill to re-seed, capture, and visually QA README screenshots.
+- **[`docs/README_SCREENSHOTS_PLAYBOOK.md`](docs/README_SCREENSHOTS_PLAYBOOK.md)** — End-to-end screenshot pipeline and 7-point visual QA rubric.
 
 ---
 
 ## License
 
 Business Source License 1.1 — see [LICENSE](./LICENSE) for details.
-
----
-
-<p align="center">
-  Built on <a href="https://github.com/MemberJunction/MJ">MemberJunction</a> -- the metadata-driven application platform.
-</p>

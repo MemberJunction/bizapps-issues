@@ -1,180 +1,145 @@
-import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { RegisterClassEx } from '@memberjunction/global';
 import { BaseFormPanel } from '@memberjunction/ng-base-forms';
 import { UserInfoEngine } from '@memberjunction/core-entities';
 import type { mjBizAppsIssuesIssueEntity } from '@mj-biz-apps/issues-entities';
+import {
+    BuildHeroStatTiles,
+    FormatHeroLifecycleStatus,
+    MapPriorityBadgePresentation,
+    MapSeverityBadgePresentation,
+    ResolveHeroHeaderMetadata,
+    type HeroStatTileDefinition,
+    type IssueBadgePresentation,
+} from './issue-overview-presentation';
 
 const ISSUE_HERO_CSS = `
-.mji-hero {
-    display: flex;
-    flex-direction: column;
-    gap: var(--mj-space-3, 12px);
-    padding: 16px 20px;
-    margin-bottom: 16px;
-    background: var(--mj-bg-surface-card, #141f36);
-    border: 1px solid var(--mj-border-default, #223254);
-    border-radius: var(--mj-radius-lg, 14px);
-    transition: all 0.2s ease;
+:host {
+    display: block;
+    margin-bottom: var(--mj-space-4);
 }
 
-.mji-hero--collapsed {
-    padding: 12px 16px;
+.mji-hero-card.mj-card {
+    --mj-card-bg: var(--mj-bg-surface);
+    --mj-card-border: var(--mj-border-default);
+    --mj-card-radius: var(--mj-radius-lg);
 }
 
 .mji-hero__main-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: var(--mj-space-4);
     width: 100%;
 }
 
 .mji-hero__identity {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: var(--mj-space-3);
     min-width: 0;
 }
 
 .mji-hero__avatar {
     width: 44px;
     height: 44px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #f43f5e, #be123c);
-    color: #ffffff;
+    border-radius: var(--mj-radius-md);
+    background: var(--mj-status-error-bg);
+    border: 1px solid var(--mj-status-error-border);
+    color: var(--mj-status-error-text);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
     flex-shrink: 0;
+    transition: all var(--mj-transition-fast);
 }
 
-.mji-hero--collapsed .mji-hero__avatar {
+.mji-hero__avatar--collapsed {
     width: 30px;
     height: 30px;
-    font-size: 12px;
-    border-radius: 6px;
+    border-radius: var(--mj-radius-sm);
 }
 
 .mji-hero__copy {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--mj-space-0-5);
     min-width: 0;
 }
 
 .mji-hero__title-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mj-space-2);
     flex-wrap: wrap;
 }
 
-.mji-hero__title {
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--mj-text-primary, #f8fafc);
-    margin: 0;
-    line-height: 1.25;
+.mji-hero__issue-num {
+    font-family: var(--mj-font-family);
+    font-size: var(--mj-text-sm);
+    font-weight: var(--mj-font-bold);
+    color: var(--mj-text-link);
 }
 
-.mji-hero--collapsed .mji-hero__title {
-    font-size: 14px;
+.mji-hero__title {
+    font-size: var(--mj-text-lg);
+    font-weight: var(--mj-font-bold);
+    color: var(--mj-text-primary);
+    margin: 0;
+    line-height: var(--mj-leading-tight);
+}
+
+.mji-hero__title--collapsed {
+    font-size: var(--mj-text-sm);
 }
 
 .mji-hero__meta {
     display: flex;
     align-items: center;
-    gap: 8px;
-    color: var(--mj-text-secondary, #94a3b8);
-    font-size: 12.5px;
+    gap: var(--mj-space-2);
+    color: var(--mj-text-secondary);
+    font-size: var(--mj-text-xs);
+    flex-wrap: wrap;
 }
 
 .mji-hero__collapse-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: var(--mj-radius-sm, 6px);
-    background: var(--mj-bg-surface, #111a2e);
-    border: 1px solid var(--mj-border-default, #223254);
-    color: var(--mj-text-secondary, #94a3b8);
+    width: var(--mj-control-height-sm);
+    height: var(--mj-control-height-sm);
+    border-radius: var(--mj-radius-sm);
+    background: var(--mj-bg-surface-sunken);
+    border: 1px solid var(--mj-border-default);
+    color: var(--mj-text-secondary);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all var(--mj-transition-fast);
     flex-shrink: 0;
 }
 
 .mji-hero__collapse-btn:hover {
-    color: var(--mj-text-primary, #f8fafc);
-    border-color: var(--mj-brand-primary, #38bdf8);
-    background: rgba(56, 189, 248, 0.1);
+    color: var(--mj-text-primary);
+    border-color: var(--mj-brand-primary);
+    background: var(--mj-bg-surface-hover);
 }
 
 .mji-hero__expanded {
-    padding-top: 14px;
-    border-top: 1px solid var(--mj-border-subtle, rgba(255, 255, 255, 0.06));
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    animation: mjiFadeIn 0.2s ease;
+    padding-top: var(--mj-space-3);
+    border-top: 1px solid var(--mj-border-subtle);
 }
 
 .mji-hero__stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-    gap: 12px;
+    gap: var(--mj-space-3);
 }
 
-.mji-stat {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.mji-stat__label {
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--mj-text-muted, #64748b);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.mji-stat__value {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--mj-text-primary, #f8fafc);
-}
-
-.mji-stat__value--accent { color: var(--mj-brand-primary, #38bdf8); }
-.mji-stat__value--warn { color: var(--mj-status-warning, #f59e0b); }
-.mji-stat__value--danger { color: var(--mj-status-error, #ef4444); }
-.mji-stat__value--success { color: var(--mj-status-success, #10b981); }
-
-.mji-badge {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 9999px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.mji-badge--danger { background: rgba(244, 63, 94, 0.15); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.3); }
-.mji-badge--warn { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
-.mji-badge--info { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
-.mji-badge--success { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
-
-.mji-code {
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 600;
-    color: var(--mj-brand-primary, #38bdf8);
-}
-
-@keyframes mjiFadeIn {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
+.mji-hero__stat-tile.mj-stat-tile {
+    --mj-stat-tile-bg: var(--mj-bg-surface-sunken);
+    --mj-stat-tile-border: var(--mj-border-subtle);
+    --mj-stat-tile-padding: var(--mj-space-2) var(--mj-space-3);
+    --mj-stat-tile-gap: var(--mj-space-1);
+    box-shadow: var(--mj-shadow-none);
 }
 `;
 
@@ -190,70 +155,98 @@ const ISSUE_HERO_CSS = `
 @Component({
     standalone: false,
     selector: 'mji-issue-hero-header-panel',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <div class="mji-hero" [class.mji-hero--collapsed]="IsCollapsed">
-            <div class="mji-hero__main-row">
-                <div class="mji-hero__identity">
-                    <div class="mji-hero__avatar">
-                        <i class="fa-solid fa-bug" aria-hidden="true"></i>
-                    </div>
-                    <div class="mji-hero__copy">
-                        <div class="mji-hero__title-row">
-                            @if (IssueNumber) {
-                                <span class="mji-code" style="font-size: 14px;">{{ IssueNumber }}</span>
-                            }
-                            <h1 class="mji-hero__title">{{ Title }}</h1>
-                            <span [class]="SeverityBadgeClass">{{ Severity }}</span>
-                            <span [class]="PriorityBadgeClass">{{ Priority }}</span>
+        <mj-surface Level="bare" [Frameless]="true" Padding="none">
+            <mj-card
+                class="mji-hero-card"
+                Level="elevated"
+                Elevation="none"
+                [Padding]="IsCollapsed ? 'sm' : 'md'"
+                Gap="sm">
+                <header mjCardHeader class="mji-hero__main-row">
+                    <div class="mji-hero__identity">
+                        <div class="mji-hero__avatar" [class.mji-hero__avatar--collapsed]="IsCollapsed">
+                            <mj-icon
+                                Name="alert-triangle"
+                                [Size]="IsCollapsed ? 'sm' : 'md'"
+                                Tone="error"
+                                [Decorative]="true" />
                         </div>
-                        <div class="mji-hero__meta">
-                            @if (ReporterInfo) {
-                                <span>Reported by <strong>{{ ReporterInfo }}</strong></span>
-                                <span>&bull;</span>
-                            }
-                            @if (AppScope) {
-                                <span>Scope: <strong>{{ AppScope }}</strong></span>
-                                <span>&bull;</span>
-                            }
-                            <span>Severity: <strong>{{ Severity }}</strong></span>
+                        <div class="mji-hero__copy">
+                            <div class="mji-hero__title-row">
+                                @if (IssueNumber) {
+                                    <span class="mji-hero__issue-num">{{ IssueNumber }}</span>
+                                }
+                                <h1 class="mji-hero__title" [class.mji-hero__title--collapsed]="IsCollapsed">
+                                    {{ Title }}
+                                </h1>
+                                <mj-badge
+                                    [Tone]="SeverityBadge.Tone"
+                                    [Variant]="SeverityBadge.Variant"
+                                    Size="xs"
+                                    [Pill]="true">
+                                    {{ Severity }}
+                                </mj-badge>
+                                <mj-badge
+                                    [Tone]="PriorityBadge.Tone"
+                                    [Variant]="PriorityBadge.Variant"
+                                    Size="xs"
+                                    [Pill]="true">
+                                    {{ Priority }}
+                                </mj-badge>
+                            </div>
+                            <div class="mji-hero__meta">
+                                @if (ReporterInfo) {
+                                    <span>Reported by <strong>{{ ReporterInfo }}</strong></span>
+                                    <span>&bull;</span>
+                                }
+                                @if (AppScope) {
+                                    <span>Scope: <strong>{{ AppScope }}</strong></span>
+                                    <span>&bull;</span>
+                                }
+                                <span>Severity: <strong>{{ Severity }}</strong></span>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <button class="mji-hero__collapse-btn" (click)="ToggleCollapse()" [title]="IsCollapsed ? 'Expand details' : 'Collapse details'" type="button">
-                    <i class="fa-solid" [class.fa-chevron-up]="!IsCollapsed" [class.fa-chevron-down]="IsCollapsed"></i>
-                </button>
-            </div>
+                    <button
+                        type="button"
+                        class="mji-hero__collapse-btn"
+                        (click)="ToggleCollapse()"
+                        [title]="IsCollapsed ? 'Expand details' : 'Collapse details'"
+                        [attr.aria-label]="IsCollapsed ? 'Expand details' : 'Collapse details'"
+                        [attr.aria-expanded]="!IsCollapsed">
+                        <i
+                            class="fa-solid"
+                            [class.fa-chevron-up]="!IsCollapsed"
+                            [class.fa-chevron-down]="IsCollapsed"
+                            aria-hidden="true"></i>
+                    </button>
+                </header>
 
-            @if (!IsCollapsed) {
-                <div class="mji-hero__expanded">
-                    <div class="mji-hero__stats">
-                        <div class="mji-stat">
-                            <span class="mji-stat__label">Severity</span>
-                            <span class="mji-stat__value" [class.mji-stat__value--danger]="Severity === 'Critical' || Severity === 'High'">
-                                {{ Severity }}
-                            </span>
-                        </div>
-                        <div class="mji-stat">
-                            <span class="mji-stat__label">Priority</span>
-                            <span class="mji-stat__value" [class.mji-stat__value--warn]="Priority === 'Critical' || Priority === 'High'">
-                                {{ Priority }}
-                            </span>
-                        </div>
-                        <div class="mji-stat">
-                            <span class="mji-stat__label">Lifecycle</span>
-                            <span class="mji-stat__value mji-stat__value--accent">{{ StatusLabel }}</span>
-                        </div>
-                        <div class="mji-stat">
-                            <span class="mji-stat__label">App Scope</span>
-                            <span class="mji-stat__value mji-stat__value--success">{{ AppScope || 'Global' }}</span>
+                @if (!IsCollapsed) {
+                    <div mjCardBody class="mji-hero__expanded">
+                        <div class="mji-hero__stats" role="region" aria-label="Issue hero metrics">
+                            @for (tile of HeroStatTiles; track tile.Key) {
+                                <mj-stat-tile
+                                    class="mji-hero__stat-tile"
+                                    Level="sunken"
+                                    Elevation="none"
+                                    Size="xs"
+                                    [Label]="tile.Label"
+                                    [Value]="tile.Value"
+                                    [IconName]="tile.IconName"
+                                    [IconTone]="tile.Tone"
+                                    [Tone]="tile.Tone" />
+                            }
                         </div>
                     </div>
-                </div>
-            }
-        </div>
+                }
+            </mj-card>
+        </mj-surface>
     `,
-    styles: [ISSUE_HERO_CSS]
+    styles: [ISSUE_HERO_CSS],
 })
 export class IssueHeroHeaderPanel extends BaseFormPanel<mjBizAppsIssuesIssueEntity> implements OnInit {
     private cdr = inject(ChangeDetectorRef);
@@ -272,59 +265,53 @@ export class IssueHeroHeaderPanel extends BaseFormPanel<mjBizAppsIssuesIssueEnti
             } catch {
                 this.IsCollapsed = false;
             }
+            this.cdr.markForCheck();
         }
     }
 
     public ToggleCollapse(): void {
         this.IsCollapsed = !this.IsCollapsed;
         UserInfoEngine.Instance.SetSettingDebounced(this.StorageKey, JSON.stringify(this.IsCollapsed));
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
     }
 
     public get IssueNumber(): string {
-        return this.Record?.IssueNumber || '';
+        return ResolveHeroHeaderMetadata(this.Record).IssueNumber;
     }
 
     public get Title(): string {
-        return this.Record?.Title || 'New Issue';
+        return ResolveHeroHeaderMetadata(this.Record).Title;
     }
 
     public get Severity(): string {
-        return this.Record?.Severity || 'Medium';
+        return ResolveHeroHeaderMetadata(this.Record).Severity;
     }
 
     public get Priority(): string {
-        return this.Record?.Priority || 'Medium';
+        return ResolveHeroHeaderMetadata(this.Record).Priority;
     }
 
     public get AppScope(): string {
-        return this.Record?.AppScope || '';
+        return ResolveHeroHeaderMetadata(this.Record).AppScope;
     }
 
     public get ReporterInfo(): string {
-        return this.Record?.ReporterEmail || 'Internal Team';
+        return ResolveHeroHeaderMetadata(this.Record).ReporterInfo;
     }
 
     public get StatusLabel(): string {
-        if (this.Record?.ClosedAt) return 'Closed';
-        if (this.Record?.ResolvedAt) return 'Resolved';
-        return 'Active Triage';
+        return FormatHeroLifecycleStatus(this.Record);
     }
 
-    public get SeverityBadgeClass(): string {
-        switch (this.Severity) {
-            case 'Critical': return 'mji-badge mji-badge--danger';
-            case 'High': return 'mji-badge mji-badge--warn';
-            case 'Low': return 'mji-badge mji-badge--info';
-            default: return 'mji-badge mji-badge--info';
-        }
+    public get SeverityBadge(): IssueBadgePresentation {
+        return MapSeverityBadgePresentation(this.Severity);
     }
 
-    public get PriorityBadgeClass(): string {
-        switch (this.Priority) {
-            case 'Critical': return 'mji-badge mji-badge--danger';
-            case 'High': return 'mji-badge mji-badge--warn';
-            default: return 'mji-badge mji-badge--info';
-        }
+    public get PriorityBadge(): IssueBadgePresentation {
+        return MapPriorityBadgePresentation(this.Priority);
+    }
+
+    public get HeroStatTiles(): readonly HeroStatTileDefinition[] {
+        return BuildHeroStatTiles(this.Record);
     }
 }

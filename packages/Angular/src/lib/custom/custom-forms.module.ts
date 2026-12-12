@@ -5,6 +5,15 @@ import { FormsModule } from '@angular/forms';
 // MemberJunction Imports
 import { BaseFormsModule } from '@memberjunction/ng-base-forms';
 import { LinkDirectivesModule } from '@memberjunction/ng-link-directives';
+import {
+  MJBadgeComponent,
+  MJCardBodyDirective,
+  MJCardComponent,
+  MJCardHeaderDirective,
+  MJIconComponent,
+  MJStatTileComponent,
+  MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 
 // Standalone feature components
 import { ReportIssueComponent } from '../components/report-issue/report-issue.component';
@@ -26,6 +35,13 @@ const PANELS = [
     FormsModule,
     BaseFormsModule,
     LinkDirectivesModule,
+    MJSurfaceComponent,
+    MJCardComponent,
+    MJCardHeaderDirective,
+    MJCardBodyDirective,
+    MJStatTileComponent,
+    MJBadgeComponent,
+    MJIconComponent,
     ReportIssueComponent,
     IssueOverviewComponent,
   ],
