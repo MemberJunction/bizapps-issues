@@ -98,8 +98,9 @@ where every `6.3` migration already lives in order:
    (The `protect-lts` ruleset covers `lts/*` automatically.)
 2. On `next`, update `release-lines.json` in one PR:
    - Flip `lines["6.3"]` from `"branch": "next"`, `"releasesThrough": "main"`, `"status": "open"` to
-     `"branch": "lts/6.3"`, `"releasesThrough": "branch"`, `"status": "lts"` (and optionally graduate
-     `mjVersion` forward to GA `"6.3.0"` in the same PR or beforehand).
+     `"branch": "lts/6.3"`, `"releasesThrough": "branch"`, `"status": "lts"`, and graduate
+     `mjVersion` forward to GA `"6.3.0"` in the same PR (or beforehand) — `lines: record` requires
+     a non-prerelease `mjVersion` on any non-`next` branch.
    - Add `lines["6.4"]` with `"branch": "next"`, `"releasesThrough": "main"`, `"status": "open"`,
      `"mjVersion": "6.4.0-edge.1"`, `"appMajor": 8`.
 3. `ValidateTransition` explicitly allows this one-way `"next"` → `"lts/6.3"` graduation (while

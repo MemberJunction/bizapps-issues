@@ -62,6 +62,260 @@ CREATE INDEX IF NOT EXISTS "IDX_Issue_SourceEntityID_SourceRecordUUID"
     WHERE "SourceEntityID" IS NOT NULL;
 
 
+-- 1b. Rebuild vwIssuesGenerated, vwIssues, spCreateIssue, and spUpdateIssue
+-- PostgreSQL fixes a view's column list at creation time, so adding AssigneeRecordUUID and
+-- SourceRecordUUID above does not automatically expose them on vwIssuesGenerated / vwIssues.
+-- The "UI: Accessible Issues" RLS filter references SourceRecordUUID on vwIssues, so both views
+-- (and spCreateIssue / spUpdateIssue, which return SETOF vwIssues and are dropped by CASCADE)
+-- must be recreated here.
+
+DROP VIEW IF EXISTS "${flyway:defaultSchema}"."vwIssues" CASCADE;
+DROP VIEW IF EXISTS "${flyway:defaultSchema}"."vwIssuesGenerated";
+
+CREATE VIEW "${flyway:defaultSchema}"."vwIssuesGenerated"
+AS
+SELECT
+    i.*,
+    mjBizAppsIssuesIssueType_IssueTypeID."Name" AS "IssueType",
+    mjBizAppsIssuesIssueStatus_StatusID."Name" AS "Status",
+    mjBizAppsCommonPerson_ReporterPersonID."DisplayName" AS "ReporterPerson",
+    MJEntity_AssigneeEntityID."Name" AS "AssigneeEntity",
+    MJEntity_SourceEntityID."Name" AS "SourceEntity",
+    mjBizAppsCommonPerson_CreatedByPersonID."DisplayName" AS "CreatedByPerson"
+FROM
+    "${flyway:defaultSchema}"."Issue" AS i
+INNER JOIN
+    "${flyway:defaultSchema}"."IssueType" AS mjBizAppsIssuesIssueType_IssueTypeID
+  ON
+    i."IssueTypeID" = mjBizAppsIssuesIssueType_IssueTypeID."ID"
+INNER JOIN
+    "${flyway:defaultSchema}"."IssueStatus" AS mjBizAppsIssuesIssueStatus_StatusID
+  ON
+    i."StatusID" = mjBizAppsIssuesIssueStatus_StatusID."ID"
+LEFT OUTER JOIN
+    "__mj_bizappscommon"."Person" AS mjBizAppsCommonPerson_ReporterPersonID
+  ON
+    i."ReporterPersonID" = mjBizAppsCommonPerson_ReporterPersonID."ID"
+LEFT OUTER JOIN
+    "${mjSchema}"."Entity" AS MJEntity_AssigneeEntityID
+  ON
+    i."AssigneeEntityID" = MJEntity_AssigneeEntityID."ID"
+LEFT OUTER JOIN
+    "${mjSchema}"."Entity" AS MJEntity_SourceEntityID
+  ON
+    i."SourceEntityID" = MJEntity_SourceEntityID."ID"
+LEFT OUTER JOIN
+    "__mj_bizappscommon"."Person" AS mjBizAppsCommonPerson_CreatedByPersonID
+  ON
+    i."CreatedByPersonID" = mjBizAppsCommonPerson_CreatedByPersonID."ID";
+
+CREATE VIEW "${flyway:defaultSchema}"."vwIssues"
+AS
+SELECT
+    g.*,
+    -- Engineered features for Predictive Studio escalation modeling
+    CASE
+        WHEN COALESCE(c."CommentsCount", 0) >= 3 THEN 'Escalated'
+        ELSE 'Standard'
+    END AS "IsCriticalEscalation",
+    COALESCE(c."CommentsCount", 0) AS "CommentsCount",
+    CASE WHEN g."AssigneeRecordID" IS NOT NULL THEN 1 ELSE 0 END AS "HasAssignee",
+    COALESCE(LENGTH(g."Title"), 0)::INTEGER AS "TitleLength",
+    COALESCE(LENGTH(g."Description"), 0)::BIGINT AS "DescriptionLength"
+FROM
+    "${flyway:defaultSchema}"."vwIssuesGenerated" AS g
+LEFT OUTER JOIN (
+    SELECT "IssueID", COUNT(*)::INTEGER AS "CommentsCount"
+    FROM "${flyway:defaultSchema}"."IssueComment"
+    GROUP BY "IssueID"
+) AS c ON c."IssueID" = g."ID";
+
+DO $$ BEGIN GRANT SELECT ON "${flyway:defaultSchema}"."vwIssuesGenerated" TO "cdp_UI", "cdp_Developer", "cdp_Integration"; EXCEPTION WHEN undefined_object THEN NULL; END $$;
+DO $$ BEGIN GRANT SELECT ON "${flyway:defaultSchema}"."vwIssues" TO "cdp_UI", "cdp_Developer", "cdp_Integration"; EXCEPTION WHEN undefined_object THEN NULL; END $$;
+
+CREATE OR REPLACE FUNCTION "${flyway:defaultSchema}"."spCreateIssue"(
+    p_id UUID DEFAULT NULL,
+    p_issuenumber_clear boolean DEFAULT false,
+    p_issuenumber varchar(50) DEFAULT NULL,
+    p_title varchar(500) DEFAULT NULL,
+    p_description_clear boolean DEFAULT false,
+    p_description TEXT DEFAULT NULL,
+    p_issuetypeid UUID DEFAULT NULL,
+    p_statusid UUID DEFAULT NULL,
+    p_severity varchar(20) DEFAULT NULL,
+    p_priority varchar(20) DEFAULT NULL,
+    p_reporterpersonid_clear boolean DEFAULT false,
+    p_reporterpersonid UUID DEFAULT NULL,
+    p_reporteremail_clear boolean DEFAULT false,
+    p_reporteremail varchar(320) DEFAULT NULL,
+    p_assigneeentityid_clear boolean DEFAULT false,
+    p_assigneeentityid UUID DEFAULT NULL,
+    p_assigneerecordid_clear boolean DEFAULT false,
+    p_assigneerecordid varchar(450) DEFAULT NULL,
+    p_sourceentityid_clear boolean DEFAULT false,
+    p_sourceentityid UUID DEFAULT NULL,
+    p_sourcerecordid_clear boolean DEFAULT false,
+    p_sourcerecordid varchar(450) DEFAULT NULL,
+    p_appscope_clear boolean DEFAULT false,
+    p_appscope varchar(255) DEFAULT NULL,
+    p_resolvedat_clear boolean DEFAULT false,
+    p_resolvedat TIMESTAMPTZ DEFAULT NULL,
+    p_closedat_clear boolean DEFAULT false,
+    p_closedat TIMESTAMPTZ DEFAULT NULL,
+    p_createdbypersonid_clear boolean DEFAULT false,
+    p_createdbypersonid UUID DEFAULT NULL,
+    p_predictedcriticalescalationprobability_clear boolean DEFAULT false,
+    p_predictedcriticalescalationprobability decimal(5, 4) DEFAULT NULL,
+    p_predictedescalationriskband_clear boolean DEFAULT false,
+    p_predictedescalationriskband varchar(20) DEFAULT NULL,
+    p_predictedescalationscoredat_clear boolean DEFAULT false,
+    p_predictedescalationscoredat TIMESTAMPTZ DEFAULT NULL
+) RETURNS SETOF "${flyway:defaultSchema}"."vwIssues" AS $$
+DECLARE
+    v_new_id UUID;
+BEGIN
+    v_new_id := COALESCE(p_id, gen_random_uuid());
+    INSERT INTO "${flyway:defaultSchema}"."Issue"
+        (
+            "ID",
+            "IssueNumber",
+                "Title",
+                "Description",
+                "IssueTypeID",
+                "StatusID",
+                "Severity",
+                "Priority",
+                "ReporterPersonID",
+                "ReporterEmail",
+                "AssigneeEntityID",
+                "AssigneeRecordID",
+                "SourceEntityID",
+                "SourceRecordID",
+                "AppScope",
+                "ResolvedAt",
+                "ClosedAt",
+                "CreatedByPersonID",
+                "PredictedCriticalEscalationProbability",
+                "PredictedEscalationRiskBand",
+                "PredictedEscalationScoredAt"
+        )
+    VALUES
+        (
+            v_new_id,
+            CASE WHEN p_issuenumber_clear = true THEN NULL ELSE COALESCE(p_issuenumber, NULL) END,
+                p_title,
+                CASE WHEN p_description_clear = true THEN NULL ELSE COALESCE(p_description, NULL) END,
+                p_issuetypeid,
+                p_statusid,
+                COALESCE(p_severity, 'Medium'),
+                COALESCE(p_priority, 'Medium'),
+                CASE WHEN p_reporterpersonid_clear = true THEN NULL ELSE COALESCE(p_reporterpersonid, NULL) END,
+                CASE WHEN p_reporteremail_clear = true THEN NULL ELSE COALESCE(p_reporteremail, NULL) END,
+                CASE WHEN p_assigneeentityid_clear = true THEN NULL ELSE COALESCE(p_assigneeentityid, NULL) END,
+                CASE WHEN p_assigneerecordid_clear = true THEN NULL ELSE COALESCE(p_assigneerecordid, NULL) END,
+                CASE WHEN p_sourceentityid_clear = true THEN NULL ELSE COALESCE(p_sourceentityid, NULL) END,
+                CASE WHEN p_sourcerecordid_clear = true THEN NULL ELSE COALESCE(p_sourcerecordid, NULL) END,
+                CASE WHEN p_appscope_clear = true THEN NULL ELSE COALESCE(p_appscope, NULL) END,
+                CASE WHEN p_resolvedat_clear = true THEN NULL ELSE COALESCE(p_resolvedat, NULL) END,
+                CASE WHEN p_closedat_clear = true THEN NULL ELSE COALESCE(p_closedat, NULL) END,
+                CASE WHEN p_createdbypersonid_clear = true THEN NULL ELSE COALESCE(p_createdbypersonid, NULL) END,
+                CASE WHEN p_predictedcriticalescalationprobability_clear = true THEN NULL ELSE COALESCE(p_predictedcriticalescalationprobability, NULL) END,
+                CASE WHEN p_predictedescalationriskband_clear = true THEN NULL ELSE COALESCE(p_predictedescalationriskband, NULL) END,
+                CASE WHEN p_predictedescalationscoredat_clear = true THEN NULL ELSE COALESCE(p_predictedescalationscoredat, NULL) END
+        )
+    ;
+
+    RETURN QUERY
+    SELECT * FROM "${flyway:defaultSchema}"."vwIssues"
+    WHERE "ID" = v_new_id;
+END;
+$$ LANGUAGE plpgsql;
+
+DO $$ BEGIN GRANT EXECUTE ON FUNCTION "${flyway:defaultSchema}"."spCreateIssue" TO "cdp_Developer", "cdp_Integration", "cdp_UI"; EXCEPTION WHEN undefined_object THEN NULL; END $$;
+
+CREATE OR REPLACE FUNCTION "${flyway:defaultSchema}"."spUpdateIssue"(
+    p_id UUID,
+    p_issuenumber_clear boolean DEFAULT false,
+    p_issuenumber varchar(50) DEFAULT NULL,
+    p_title varchar(500) DEFAULT NULL,
+    p_description_clear boolean DEFAULT false,
+    p_description TEXT DEFAULT NULL,
+    p_issuetypeid UUID DEFAULT NULL,
+    p_statusid UUID DEFAULT NULL,
+    p_severity varchar(20) DEFAULT NULL,
+    p_priority varchar(20) DEFAULT NULL,
+    p_reporterpersonid_clear boolean DEFAULT false,
+    p_reporterpersonid UUID DEFAULT NULL,
+    p_reporteremail_clear boolean DEFAULT false,
+    p_reporteremail varchar(320) DEFAULT NULL,
+    p_assigneeentityid_clear boolean DEFAULT false,
+    p_assigneeentityid UUID DEFAULT NULL,
+    p_assigneerecordid_clear boolean DEFAULT false,
+    p_assigneerecordid varchar(450) DEFAULT NULL,
+    p_sourceentityid_clear boolean DEFAULT false,
+    p_sourceentityid UUID DEFAULT NULL,
+    p_sourcerecordid_clear boolean DEFAULT false,
+    p_sourcerecordid varchar(450) DEFAULT NULL,
+    p_appscope_clear boolean DEFAULT false,
+    p_appscope varchar(255) DEFAULT NULL,
+    p_resolvedat_clear boolean DEFAULT false,
+    p_resolvedat TIMESTAMPTZ DEFAULT NULL,
+    p_closedat_clear boolean DEFAULT false,
+    p_closedat TIMESTAMPTZ DEFAULT NULL,
+    p_createdbypersonid_clear boolean DEFAULT false,
+    p_createdbypersonid UUID DEFAULT NULL,
+    p_predictedcriticalescalationprobability_clear boolean DEFAULT false,
+    p_predictedcriticalescalationprobability decimal(5, 4) DEFAULT NULL,
+    p_predictedescalationriskband_clear boolean DEFAULT false,
+    p_predictedescalationriskband varchar(20) DEFAULT NULL,
+    p_predictedescalationscoredat_clear boolean DEFAULT false,
+    p_predictedescalationscoredat TIMESTAMPTZ DEFAULT NULL
+) RETURNS SETOF "${flyway:defaultSchema}"."vwIssues" AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE "${flyway:defaultSchema}"."Issue"
+    SET
+        "IssueNumber" = CASE WHEN p_issuenumber_clear = true THEN NULL ELSE COALESCE(p_issuenumber, "IssueNumber") END,
+        "Title" = COALESCE(p_title, "Title"),
+        "Description" = CASE WHEN p_description_clear = true THEN NULL ELSE COALESCE(p_description, "Description") END,
+        "IssueTypeID" = COALESCE(p_issuetypeid, "IssueTypeID"),
+        "StatusID" = COALESCE(p_statusid, "StatusID"),
+        "Severity" = COALESCE(p_severity, "Severity"),
+        "Priority" = COALESCE(p_priority, "Priority"),
+        "ReporterPersonID" = CASE WHEN p_reporterpersonid_clear = true THEN NULL ELSE COALESCE(p_reporterpersonid, "ReporterPersonID") END,
+        "ReporterEmail" = CASE WHEN p_reporteremail_clear = true THEN NULL ELSE COALESCE(p_reporteremail, "ReporterEmail") END,
+        "AssigneeEntityID" = CASE WHEN p_assigneeentityid_clear = true THEN NULL ELSE COALESCE(p_assigneeentityid, "AssigneeEntityID") END,
+        "AssigneeRecordID" = CASE WHEN p_assigneerecordid_clear = true THEN NULL ELSE COALESCE(p_assigneerecordid, "AssigneeRecordID") END,
+        "SourceEntityID" = CASE WHEN p_sourceentityid_clear = true THEN NULL ELSE COALESCE(p_sourceentityid, "SourceEntityID") END,
+        "SourceRecordID" = CASE WHEN p_sourcerecordid_clear = true THEN NULL ELSE COALESCE(p_sourcerecordid, "SourceRecordID") END,
+        "AppScope" = CASE WHEN p_appscope_clear = true THEN NULL ELSE COALESCE(p_appscope, "AppScope") END,
+        "ResolvedAt" = CASE WHEN p_resolvedat_clear = true THEN NULL ELSE COALESCE(p_resolvedat, "ResolvedAt") END,
+        "ClosedAt" = CASE WHEN p_closedat_clear = true THEN NULL ELSE COALESCE(p_closedat, "ClosedAt") END,
+        "CreatedByPersonID" = CASE WHEN p_createdbypersonid_clear = true THEN NULL ELSE COALESCE(p_createdbypersonid, "CreatedByPersonID") END,
+        "PredictedCriticalEscalationProbability" = CASE WHEN p_predictedcriticalescalationprobability_clear = true THEN NULL ELSE COALESCE(p_predictedcriticalescalationprobability, "PredictedCriticalEscalationProbability") END,
+        "PredictedEscalationRiskBand" = CASE WHEN p_predictedescalationriskband_clear = true THEN NULL ELSE COALESCE(p_predictedescalationriskband, "PredictedEscalationRiskBand") END,
+        "PredictedEscalationScoredAt" = CASE WHEN p_predictedescalationscoredat_clear = true THEN NULL ELSE COALESCE(p_predictedescalationscoredat, "PredictedEscalationScoredAt") END
+    WHERE
+        "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+
+    IF v_updated_count = 0 THEN
+        -- Nothing was updated, return empty result set
+        RETURN;
+    END IF;
+
+    -- Return the updated record from the base view
+    RETURN QUERY
+    SELECT * FROM "${flyway:defaultSchema}"."vwIssues"
+    WHERE "ID" = p_id;
+END;
+$$ LANGUAGE plpgsql;
+
+DO $$ BEGIN GRANT EXECUTE ON FUNCTION "${flyway:defaultSchema}"."spUpdateIssue" TO "cdp_Developer", "cdp_Integration", "cdp_UI"; EXCEPTION WHEN undefined_object THEN NULL; END $$;
+
+
 -- 2. Declarative EntityAccessPolicy metadata
 
 INSERT INTO "${mjSchema}"."EntityAccessPolicy" (
