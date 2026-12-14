@@ -28,9 +28,17 @@ const TYPES_CSS = `
     justify-content: space-between;
 }
 
+.mji-types-header > div {
+    min-width: 0;
+}
+
+.mji-types-header > div > div:first-child {
+    flex-shrink: 0;
+}
+
 .mji-grid-2 {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
     gap: 16px;
 }
 
@@ -42,6 +50,14 @@ const TYPES_CSS = `
     display: flex;
     flex-direction: column;
     gap: 12px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.mji-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .mji-card-h {
@@ -74,6 +90,26 @@ const TYPES_CSS = `
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     color: var(--mj-text-secondary, #94a3b8);
 }
+
+@media (max-width: 640px) {
+    .mji-types-page {
+        padding: var(--mj-space-3);
+        gap: var(--mj-space-3);
+    }
+
+    .mji-types-header {
+        padding: var(--mj-space-3) var(--mj-space-4);
+    }
+
+    .mji-card {
+        padding: var(--mj-space-3);
+    }
+
+    .mji-table th,
+    .mji-table td {
+        padding: var(--mj-space-2);
+    }
+}
 `;
 
 @Component({
@@ -102,27 +138,29 @@ const TYPES_CSS = `
                         <i class="fa-solid fa-folder-tree" style="color:var(--mj-brand-primary);"></i>
                         Issue Types ({{ Types.length }})
                     </div>
-                    <table class="mji-table">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Description</th>
-                                <th>Default Priority</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (t of Types; track t.ID) {
+                    <div class="mji-table-scroll">
+                        <table class="mji-table">
+                            <thead>
                                 <tr>
-                                    <td style="color:var(--mj-text-primary); font-weight:600;">
-                                        <i [class]="t.IconClass || 'fa-solid fa-tag'" style="margin-right: 6px; color: var(--mj-brand-primary);"></i>
-                                        {{ t.Name }}
-                                    </td>
-                                    <td>{{ t.Description || 'Standard issue type' }}</td>
-                                    <td>{{ t.DefaultPriority || 'Medium' }}</td>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Default Priority</th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @for (t of Types; track t.ID) {
+                                    <tr>
+                                        <td style="color:var(--mj-text-primary); font-weight:600;">
+                                            <i [class]="t.IconClass || 'fa-solid fa-tag'" style="margin-right: 6px; color: var(--mj-brand-primary);"></i>
+                                            {{ t.Name }}
+                                        </td>
+                                        <td>{{ t.Description || 'Standard issue type' }}</td>
+                                        <td>{{ t.DefaultPriority || 'Medium' }}</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
                 <!-- 2. Issue Lifecycle Statuses -->
@@ -131,26 +169,28 @@ const TYPES_CSS = `
                         <i class="fa-solid fa-bars-staggered" style="color:#10b981;"></i>
                         Lifecycle Statuses ({{ Statuses.length }})
                     </div>
-                    <table class="mji-table">
-                        <thead>
-                            <tr>
-                                <th>Seq</th>
-                                <th>Status Name</th>
-                                <th>Resolved</th>
-                                <th>Terminal</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (s of Statuses; track s.ID) {
+                    <div class="mji-table-scroll">
+                        <table class="mji-table">
+                            <thead>
                                 <tr>
-                                    <td>{{ s.Sequence }}</td>
-                                    <td style="color:var(--mj-text-primary); font-weight:600;">{{ s.Name }}</td>
-                                    <td>{{ s.IsResolved ? 'Yes' : 'No' }}</td>
-                                    <td>{{ s.IsTerminal ? 'Yes' : 'No' }}</td>
+                                    <th>Seq</th>
+                                    <th>Status Name</th>
+                                    <th>Resolved</th>
+                                    <th>Terminal</th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @for (s of Statuses; track s.ID) {
+                                    <tr>
+                                        <td>{{ s.Sequence }}</td>
+                                        <td style="color:var(--mj-text-primary); font-weight:600;">{{ s.Name }}</td>
+                                        <td>{{ s.IsResolved ? 'Yes' : 'No' }}</td>
+                                        <td>{{ s.IsTerminal ? 'Yes' : 'No' }}</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
