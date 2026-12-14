@@ -1,8 +1,9 @@
-import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LogError, Metadata } from '@memberjunction/core';
 import { SaveWithFeedback } from '../../shared/save-feedback';
+import { ResolveIssueTypeID } from './issue-type-default';
 import type { mjBizAppsIssuesIssueStatusEntity, mjBizAppsIssuesIssueTypeEntity, mjBizAppsIssuesIssueEntity } from '@mj-biz-apps/issues-entities';
 
 const ISSUE_EDIT_CSS = `
@@ -231,7 +232,7 @@ const ISSUE_EDIT_CSS = `
 
                 <div class="mji-modal-footer">
                     <button class="mji-btn mji-btn--secondary" (click)="Cancel.emit()" type="button">Cancel</button>
-                    <button class="mji-btn mji-btn--primary" [disabled]="!Title.trim() || IsSaving" (click)="SaveIssue()" type="button">
+                    <button class="mji-btn mji-btn--primary" [disabled]="!Title.trim() || !IssueTypeID || IsSaving" (click)="SaveIssue()" type="button">
                         {{ IsSaving ? 'Saving...' : 'Create Issue' }}
                     </button>
                 </div>
@@ -240,8 +241,18 @@ const ISSUE_EDIT_CSS = `
     `,
     styles: [ISSUE_EDIT_CSS]
 })
-export class IssueEditPanelComponent implements OnInit {
-    @Input() public IssueTypes: mjBizAppsIssuesIssueTypeEntity[] = [];
+export class IssueEditPanelComponent {
+    private _issueTypes: mjBizAppsIssuesIssueTypeEntity[] = [];
+
+    /** May arrive after the modal opens; the chosen type is re-resolved on every change. */
+    @Input()
+    public set IssueTypes(value: mjBizAppsIssuesIssueTypeEntity[]) {
+        this._issueTypes = value ?? [];
+        this.IssueTypeID = ResolveIssueTypeID(this.IssueTypeID, this._issueTypes);
+    }
+    public get IssueTypes(): mjBizAppsIssuesIssueTypeEntity[] {
+        return this._issueTypes;
+    }
     @Input() public Statuses: mjBizAppsIssuesIssueStatusEntity[] = [];
     @Output() public Saved = new EventEmitter<void>();
     @Output() public Cancel = new EventEmitter<void>();
@@ -258,12 +269,6 @@ export class IssueEditPanelComponent implements OnInit {
     public ErrorMessage: string | null = null;
 
     private cdr = inject(ChangeDetectorRef);
-
-    public ngOnInit(): void {
-        if (this.IssueTypes.length > 0) {
-            this.IssueTypeID = this.IssueTypes[0].ID;
-        }
-    }
 
     public async SaveIssue(): Promise<void> {
         if (!this.Title.trim() || this.IsSaving) return;
