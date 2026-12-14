@@ -410,6 +410,16 @@ export const mjBizAppsIssuesIssueSchema = z.object({
         * * Display Name: Escalation Scored At
         * * SQL Data Type: datetimeoffset
         * * Description: Timestamp when this issue was last scored by the predictive escalation model.`),
+    AssigneeRecordUUID: z.string().nullable().describe(`
+        * * Field Name: AssigneeRecordUUID
+        * * Display Name: Assignee Record UUID
+        * * SQL Data Type: uniqueidentifier
+        * * Description: Persisted computed UUID extracted from AssigneeRecordID for indexed RecordAccessGrant RLS lookups. Read-only.`),
+    SourceRecordUUID: z.string().nullable().describe(`
+        * * Field Name: SourceRecordUUID
+        * * Display Name: Source Record UUID
+        * * SQL Data Type: uniqueidentifier
+        * * Description: Persisted computed UUID extracted from SourceRecordID for indexed RecordAccessGrant RLS lookups. Read-only.`),
     IssueType: z.string().describe(`
         * * Field Name: IssueType
         * * Display Name: Issue Type
@@ -1539,6 +1549,26 @@ export class mjBizAppsIssuesIssueEntity extends BaseEntity<mjBizAppsIssuesIssueE
     }
     set PredictedEscalationScoredAt(value: Date | null) {
         this.Set('PredictedEscalationScoredAt', value);
+    }
+
+    /**
+    * * Field Name: AssigneeRecordUUID
+    * * Display Name: Assignee Record UUID
+    * * SQL Data Type: uniqueidentifier
+    * * Description: Persisted computed UUID extracted from AssigneeRecordID for indexed RecordAccessGrant RLS lookups. Read-only.
+    */
+    get AssigneeRecordUUID(): string | null {
+        return this.Get('AssigneeRecordUUID');
+    }
+
+    /**
+    * * Field Name: SourceRecordUUID
+    * * Display Name: Source Record UUID
+    * * SQL Data Type: uniqueidentifier
+    * * Description: Persisted computed UUID extracted from SourceRecordID for indexed RecordAccessGrant RLS lookups. Read-only.
+    */
+    get SourceRecordUUID(): string | null {
+        return this.Get('SourceRecordUUID');
     }
 
     /**
