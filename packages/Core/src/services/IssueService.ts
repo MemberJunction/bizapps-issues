@@ -28,6 +28,50 @@ export interface CreateIssueParams {
   SourceRecordID?: string | null;
   AppScope?: string | null;
   CreatedByPersonID?: string | null;
+  OrganizationID?: string | null;
+  FirstResponseDueAt?: Date | null;
+  ResolutionDueAt?: Date | null;
+  FirstRespondedAt?: Date | null;
+  ExternalSyncKey?: string | null;
+  ExternalSyncProvider?: string | null;
+}
+
+export type IssueSlaMilestoneStatus = 'Met' | 'Breached' | 'Pending' | 'NotConfigured';
+
+export interface IssueSlaEvaluation {
+  FirstResponseStatus: IssueSlaMilestoneStatus;
+  ResolutionStatus: IssueSlaMilestoneStatus;
+  IsAnyBreached: boolean;
+}
+
+export interface IssueSlaSnapshot {
+  FirstResponseDueAt: Date | null;
+  FirstRespondedAt: Date | null;
+  ResolutionDueAt: Date | null;
+  ResolvedAt: Date | null;
+}
+
+function evaluateMilestone(dueAt: Date | null, completedAt: Date | null, now: Date): IssueSlaMilestoneStatus {
+  if (!dueAt) {
+    return 'NotConfigured';
+  }
+  if (completedAt) {
+    return completedAt.getTime() <= dueAt.getTime() ? 'Met' : 'Breached';
+  }
+  return now.getTime() > dueAt.getTime() ? 'Breached' : 'Pending';
+}
+
+/**
+ * Pure deterministic SLA evaluator for first-response and resolution milestones.
+ */
+export function EvaluateIssueSlaStatus(issue: IssueSlaSnapshot, now: Date = new Date()): IssueSlaEvaluation {
+  const FirstResponseStatus = evaluateMilestone(issue.FirstResponseDueAt, issue.FirstRespondedAt, now);
+  const ResolutionStatus = evaluateMilestone(issue.ResolutionDueAt, issue.ResolvedAt, now);
+  return {
+    FirstResponseStatus,
+    ResolutionStatus,
+    IsAnyBreached: FirstResponseStatus === 'Breached' || ResolutionStatus === 'Breached',
+  };
 }
 
 /**
@@ -83,6 +127,12 @@ export class IssueService {
     issue.SourceRecordID = params.SourceRecordID ?? null;
     issue.AppScope = params.AppScope ?? null;
     issue.CreatedByPersonID = params.CreatedByPersonID ?? null;
+    issue.OrganizationID = params.OrganizationID ?? null;
+    issue.FirstResponseDueAt = params.FirstResponseDueAt ?? null;
+    issue.ResolutionDueAt = params.ResolutionDueAt ?? null;
+    issue.FirstRespondedAt = params.FirstRespondedAt ?? null;
+    issue.ExternalSyncKey = params.ExternalSyncKey ?? null;
+    issue.ExternalSyncProvider = params.ExternalSyncProvider ?? null;
 
     if (!(await issue.Save())) {
       LogError(`IssueService.CreateIssue: save failed: ${issue.LatestResult?.CompleteMessage ?? 'unknown error'}`);
@@ -159,6 +209,24 @@ export class IssueService {
       return false;
     }
     return this.TransitionStatus(issue, statusID, contextUser);
+  }
+
+  /**
+   * Idempotently stamps FirstRespondedAt if not already recorded and saves the issue.
+   */
+  public async RecordFirstResponse(
+    issue: mjBizAppsIssuesIssueEntity,
+    respondedAt: Date = new Date(),
+  ): Promise<boolean> {
+    if (issue.FirstRespondedAt) {
+      return true;
+    }
+    issue.FirstRespondedAt = respondedAt;
+    if (!(await issue.Save())) {
+      LogError(`IssueService.RecordFirstResponse: save failed: ${issue.LatestResult?.CompleteMessage ?? 'unknown error'}`);
+      return false;
+    }
+    return true;
   }
 
   // ------------------------------------------------------------------
