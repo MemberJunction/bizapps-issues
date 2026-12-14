@@ -228,10 +228,16 @@ COMMENT ON COLUMN __mj_BizAppsIssues."Issue"."SourceRecordUUID" IS 'Persisted co
  * the EntityField/EntityIndex metadata sync, their field categories, and the refresh
  * of vwIssuesGenerated and vwIssues.
  *
- * Only the sections for these two fields are kept, verbatim. The same run also
- * regenerated unchanged Issue/Issue Comment views and procedures with grants to
- * host-specific roles, and added an unrelated Issue Comments.Issue field that the
- * released vwIssueComments does not return; those sections are left out.
+ * Only the sections for these two fields are kept, verbatim. The rest of the run is
+ * left out because it goes beyond #130 and cannot ship as is (see docs/migrations.md):
+ *   - vwIssueComments gains an `Issue` column and an Issue Comments.Issue EntityField.
+ *     This release's generated entity and GraphQL code lack that field, so comment
+ *     saves would fail ("Cannot query field Issue") until that code is regenerated.
+ *   - vwIssuesGenerated's IssueType and IssueStatus joins become LEFT OUTER JOIN, and
+ *     spCreateIssue, spUpdateIssue and spCreateIssueComment get a new result lookup.
+ *   - The common schema is written as a literal name where released migrations use
+ *     the mjSchema placeholder, which would need a hand edit.
+ * The full regeneration is tracked in MemberJunction/bizapps-issues#133.
  *
  * Do NOT edit this section by hand. If the hand-written part above changes, re-run
  * CodeGen and replace this whole section.
