@@ -200,7 +200,9 @@ describe('migrations register every added column as an EntityField (issue #130)'
  * Released migrations are immutable, so the rule applies from the first migration written after it.
  */
 const GUARD_RULE_FROM_VERSION = '202612131830';
-const CODEGEN_BANNER = /CODEGEN/;
+// The banner line itself (` * CODEGEN OUTPUT` inside a block comment), not any mention of CODEGEN: a stray
+// `-- CODEGEN note` above a guard must not hide it.
+const CODEGEN_BANNER = /^\s*\*\s*CODEGEN OUTPUT\s*$/m;
 const EXISTENCE_GUARDS: ReadonlyArray<{ name: string; pattern: RegExp }> = [
     { name: 'IF OBJECT_ID(...)', pattern: /\bIF\s+OBJECT_ID\s*\(/i },
     { name: 'IF COL_LENGTH(...)', pattern: /\bIF\s+COL_LENGTH\s*\(/i },
@@ -213,6 +215,11 @@ function handWrittenPart(sql: string): string {
     return stripComments(banner ? sql.slice(0, banner.index) : sql);
 }
 
+function findExistenceGuards(sql: string): string[] {
+    const handWritten = handWrittenPart(sql);
+    return EXISTENCE_GUARDS.filter((g) => g.pattern.test(handWritten)).map((g) => g.name);
+}
+
 describe('hand-written migration DDL has no existence guards', () => {
     const current = loadMigrations('sqlserver').filter((m) => flywayVersion(m.name) >= GUARD_RULE_FROM_VERSION);
 
@@ -220,11 +227,19 @@ describe('hand-written migration DDL has no existence guards', () => {
         expect(current.length).toBeGreaterThan(0);
     });
 
+    it('finds a guard that a comment mentioning CODEGEN sits above', () => {
+        const sql = "-- CODEGEN note\nIF OBJECT_ID(N'x.y', N'V') IS NOT NULL EXEC sp_refreshview N'x.y';\nGO\n";
+        expect(findExistenceGuards(sql)).toEqual(['IF OBJECT_ID(...)']);
+    });
+
+    it('ignores guards below the CODEGEN OUTPUT banner', () => {
+        const sql = "EXEC sp_addextendedproperty N'MS_Description';\nGO\n/****\n * CODEGEN OUTPUT\n ****/\nIF NOT EXISTS (SELECT 1 FROM sys.objects) BEGIN SELECT 1 END;\n";
+        expect(findExistenceGuards(sql)).toEqual([]);
+    });
+
     for (const migration of current) {
         it(`sqlserver: ${migration.name}`, () => {
-            const handWritten = handWrittenPart(migration.sql);
-            const found = EXISTENCE_GUARDS.filter((g) => g.pattern.test(handWritten)).map((g) => g.name);
-            expect(found, `existence guards above the CodeGen banner in ${migration.name}`).toEqual([]);
+            expect(findExistenceGuards(migration.sql), `existence guards above the CodeGen banner in ${migration.name}`).toEqual([]);
         });
     }
 });
