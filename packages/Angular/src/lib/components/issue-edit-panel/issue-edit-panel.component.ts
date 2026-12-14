@@ -61,6 +61,7 @@ const ISSUE_EDIT_CSS = `
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-width: 0;
 }
 
 .mji-label {
@@ -70,6 +71,10 @@ const ISSUE_EDIT_CSS = `
 }
 
 .mji-input, .mji-select, .mji-textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     background: var(--mj-bg-surface-sunken, #090e1a);
     border: 1px solid var(--mj-border-default, #223254);
     border-radius: 6px;
@@ -133,6 +138,37 @@ const ISSUE_EDIT_CSS = `
 @keyframes mjiModalPop {
     from { opacity: 0; transform: scale(0.96); }
     to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 640px) {
+    .mji-modal-scrim {
+        padding: var(--mj-space-3);
+    }
+
+    .mji-modal {
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100dvh - var(--mj-space-6));
+    }
+
+    .mji-modal-header {
+        padding: var(--mj-space-3) var(--mj-space-4);
+    }
+
+    .mji-modal-body {
+        padding: var(--mj-space-4);
+        max-height: none;
+        flex: 1 1 auto;
+    }
+
+    .mji-row-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .mji-modal-footer {
+        padding: var(--mj-space-3) var(--mj-space-4);
+        flex-wrap: wrap;
+    }
 }
 `;
 
