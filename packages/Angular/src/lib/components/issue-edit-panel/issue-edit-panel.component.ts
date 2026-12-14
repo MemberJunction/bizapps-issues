@@ -1,7 +1,8 @@
 import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Metadata } from '@memberjunction/core';
+import { LogError, Metadata } from '@memberjunction/core';
+import { SaveWithFeedback } from '../../shared/save-feedback';
 import type { mjBizAppsIssuesIssueStatusEntity, mjBizAppsIssuesIssueTypeEntity, mjBizAppsIssuesIssueEntity } from '@mj-biz-apps/issues-entities';
 
 const ISSUE_EDIT_CSS = `
@@ -130,6 +131,19 @@ const ISSUE_EDIT_CSS = `
     color: var(--mj-text-primary, #f8fafc);
 }
 
+.mji-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--mj-radius-md, 8px);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    color: var(--mj-status-error-text);
+    background: var(--mj-status-error-bg);
+    border: 1px solid var(--mj-status-error-border);
+}
+
 @keyframes mjiModalPop {
     from { opacity: 0; transform: scale(0.96); }
     to { opacity: 1; transform: scale(1); }
@@ -154,6 +168,13 @@ const ISSUE_EDIT_CSS = `
                 </div>
 
                 <div class="mji-modal-body">
+                    @if (ErrorMessage) {
+                        <div class="mji-error" role="alert">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span>{{ ErrorMessage }}</span>
+                        </div>
+                    }
+
                     <div class="mji-field">
                         <label class="mji-label">Issue Title *</label>
                         <input class="mji-input" [(ngModel)]="Title" placeholder="e.g. Broken link on checkout confirmation" />
@@ -233,6 +254,8 @@ export class IssueEditPanelComponent implements OnInit {
     public AppScope = 'Explorer';
     public ReporterEmail = '';
     public IsSaving = false;
+    /** Why the last save failed; shown in the modal. Null when there is nothing to report. */
+    public ErrorMessage: string | null = null;
 
     private cdr = inject(ChangeDetectorRef);
 
@@ -245,27 +268,30 @@ export class IssueEditPanelComponent implements OnInit {
     public async SaveIssue(): Promise<void> {
         if (!this.Title.trim() || this.IsSaving) return;
         this.IsSaving = true;
+        this.ErrorMessage = null;
 
         try {
             const md = new Metadata();
             const issueEntity = await md.GetEntityObject<mjBizAppsIssuesIssueEntity>('MJ_BizApps_Issues: Issues');
-            if (issueEntity) {
-                issueEntity.Title = this.Title.trim();
-                issueEntity.Description = this.Description.trim();
-                issueEntity.Severity = this.Severity;
-                issueEntity.Priority = this.Priority;
-                if (this.IssueTypeID) issueEntity.IssueTypeID = this.IssueTypeID;
-                if (this.Statuses.length > 0) issueEntity.StatusID = this.Statuses[0].ID;
-                issueEntity.AppScope = this.AppScope;
-                if (this.ReporterEmail) issueEntity.ReporterEmail = this.ReporterEmail.trim();
+            issueEntity.Title = this.Title.trim();
+            issueEntity.Description = this.Description.trim();
+            issueEntity.Severity = this.Severity;
+            issueEntity.Priority = this.Priority;
+            if (this.IssueTypeID) issueEntity.IssueTypeID = this.IssueTypeID;
+            if (this.Statuses.length > 0) issueEntity.StatusID = this.Statuses[0].ID;
+            issueEntity.AppScope = this.AppScope;
+            if (this.ReporterEmail) issueEntity.ReporterEmail = this.ReporterEmail.trim();
 
-                const success = await issueEntity.Save();
-                if (success) {
-                    this.Saved.emit();
-                }
+            const outcome = await SaveWithFeedback(issueEntity, 'IssueEditPanel.SaveIssue', 'Could not create the issue.');
+            if (outcome.Success) {
+                this.Saved.emit();
+            } else {
+                this.ErrorMessage = outcome.ErrorMessage;
             }
         } catch (e) {
-            console.error('[IssueEdit] Failed to create issue:', e);
+            // GetEntityObject failed (e.g. entity metadata missing); SaveWithFeedback handles save errors.
+            this.ErrorMessage = `Could not create the issue: ${e instanceof Error ? e.message : String(e)}`;
+            LogError(`IssueEditPanel.SaveIssue: ${this.ErrorMessage}`);
         } finally {
             this.IsSaving = false;
             this.cdr.detectChanges();
