@@ -1,5 +1,16 @@
 # @mj-biz-apps/issues-ng
 
+## 7.1.0
+
+### Minor Changes
+
+- d57c9f2: New Issues can be saved again on v7 (#130). A new migration registers `Issue.AssigneeRecordUUID` and `Issue.SourceRecordUUID` as read-only EntityFields and, on SQL Server, refreshes `vwIssuesGenerated` and `vwIssues`, so the save no longer fails with "Column name or number of supplied values does not match table definition". The entity class and GraphQL type now carry both fields. The Report Issue modal and the comment box now show why a save failed instead of failing silently, and the modal picks a default Issue Type even when the types load after it opens.
+
+### Patch Changes
+
+- Updated dependencies [d57c9f2]
+  - @mj-biz-apps/issues-entities@7.1.0
+
 ## 7.0.0
 
 ### Major Changes
