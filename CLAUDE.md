@@ -499,6 +499,7 @@ MemberJunction uses `@RegisterClass` decorators with a dynamic class factory (`M
 
 ## Database Migrations
 - See `/migrations/CLAUDE.md` for comprehensive migration guidelines
+- **This repo:** read [docs/migrations.md](docs/migrations.md) before writing a migration or appending CodeGen output: no existence guards in hand-written SQL, diff CodeGen output against the released objects before pasting it, and when (and how) to keep only part of a CodeGen run.
 - **Migration folder**: Always use the highest-numbered `migrations/v*/` folder (currently `migrations/v5/`). Check `ls migrations/v*/` if unsure.
 - Key points:
   - Use format `VYYYYMMDDHHMM__v[VERSION].x_[DESCRIPTION].sql`

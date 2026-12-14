@@ -1,12 +1,13 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RunView, CompositeKey, Metadata } from '@memberjunction/core';
+import { RunView, CompositeKey, Metadata, LogError } from '@memberjunction/core';
 
 import { NavigationService } from '@memberjunction/ng-shared';
 import type { IssueCardItem } from '../issue-kanban/issue-kanban.component';
 import type { mjBizAppsIssuesIssueStatusEntity, mjBizAppsIssuesIssueCommentEntity } from '@mj-biz-apps/issues-entities';
 import { ISSUE_COMMENT_FIELDS, type IssueCommentSimpleRow } from '../../shared/issue-query-types';
+import { SaveWithFeedback } from '../../shared/save-feedback';
 
 /**
  * Escape a value for inlining into an ExtraFilter string literal (NUL-strip + quote doubling).
@@ -206,6 +207,17 @@ const ISSUE_DETAIL_CSS = `
     from { transform: translateX(100%); }
     to { transform: translateX(0); }
 }
+
+.mji-comment-error {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: var(--mj-radius-md, 8px);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    color: var(--mj-status-error-text);
+    background: var(--mj-status-error-bg);
+    border: 1px solid var(--mj-status-error-border);
+}
 `;
 
 @Component({
@@ -302,6 +314,11 @@ const ISSUE_DETAIL_CSS = `
                                 Send
                             </button>
                         </div>
+                        @if (CommentError) {
+                            <div class="mji-comment-error" role="alert">
+                                <i class="fa-solid fa-triangle-exclamation"></i> {{ CommentError }}
+                            </div>
+                        }
                     </div>
                 </div>
             </div>
@@ -319,6 +336,8 @@ export class IssueDetailPanelComponent implements OnInit, OnChanges {
     public Comments: IssueCommentView[] = [];
     public NewComment = '';
     public IsSavingComment = false;
+    /** Why the last comment failed to post; shown under the composer. */
+    public CommentError: string | null = null;
 
     public get CreatedDateLabel(): string {
         if (!this.Issue?.CreatedAt) return '—';
@@ -369,22 +388,25 @@ export class IssueDetailPanelComponent implements OnInit, OnChanges {
     public async PostComment(): Promise<void> {
         if (!this.NewComment.trim() || !this.Issue?.ID || this.IsSavingComment) return;
         this.IsSavingComment = true;
+        this.CommentError = null;
 
         try {
             const md = new Metadata();
             const commentEntity = await md.GetEntityObject<mjBizAppsIssuesIssueCommentEntity>('MJ_BizApps_Issues: Issue Comments');
-            if (commentEntity) {
-                commentEntity.IssueID = this.Issue.ID;
-                commentEntity.Body = this.NewComment.trim();
-                commentEntity.Source = 'internal';
-                const success = await commentEntity.Save();
-                if (success) {
-                    this.NewComment = '';
-                    await this.LoadComments();
-                }
+            commentEntity.IssueID = this.Issue.ID;
+            commentEntity.Body = this.NewComment.trim();
+            commentEntity.Source = 'internal';
+            const outcome = await SaveWithFeedback(commentEntity, `IssueDetailPanel.PostComment (issue ${this.Issue.ID})`, 'Could not post the comment.');
+            if (outcome.Success) {
+                this.NewComment = '';
+                await this.LoadComments();
+            } else {
+                this.CommentError = outcome.ErrorMessage;
             }
         } catch (e) {
-            console.error('[IssueDetail] Failed to save comment:', e);
+            // GetEntityObject or the comment reload failed; SaveWithFeedback handles save errors.
+            this.CommentError = `Could not post the comment: ${e instanceof Error ? e.message : String(e)}`;
+            LogError(`IssueDetailPanel.PostComment (issue ${this.Issue?.ID}): ${this.CommentError}`);
         } finally {
             this.IsSavingComment = false;
             this.cdr.detectChanges();
