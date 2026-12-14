@@ -184,9 +184,47 @@ describe('migrations register every added column as an EntityField (issue #130)'
         expect(addIndex).toBeGreaterThanOrEqual(0);
         const later = migrations.slice(addIndex + 1).map((m) => stripComments(m.sql)).join('\n');
         for (const view of ['vwIssuesGenerated', 'vwIssues']) {
-            const refreshed = new RegExp(String.raw`sp_refreshview\s+N?'\[?\$\{flyway:defaultSchema\}\]?\.\[?${view}\]?'`, 'i');
+            // CodeGen refreshes a layered view inside sp_executesql, so its name may sit in doubled quotes ('').
+            const refreshed = new RegExp(String.raw`sp_refreshview\s+N?'{1,2}\[?\$\{flyway:defaultSchema\}\]?\.\[?${view}\]?'`, 'i');
             const recreated = new RegExp(String.raw`CREATE\s+(OR\s+ALTER\s+)?VIEW\s+\[?\$\{flyway:defaultSchema\}\]?\.\[?${view}\]?\s`, 'i');
             expect(refreshed.test(later) || recreated.test(later), `${view} must be refreshed after V202612081500`).toBe(true);
         }
     });
+});
+
+/**
+ * MJ's migration rules forbid existence guards in hand-written DDL: Skyway runs each migration once, so a
+ * guard only hides schema drift, and `mj migrate convert` cannot translate them (it silently drops a
+ * guarded `sp_refreshview` and emits invalid PL/pgSQL for `sys.extended_properties` lookups). CodeGen's
+ * own output may contain guards, so only the hand-written part above the CodeGen banner is checked.
+ * Released migrations are immutable, so the rule applies from the first migration written after it.
+ */
+const GUARD_RULE_FROM_VERSION = '202612131830';
+const CODEGEN_BANNER = /CODEGEN/;
+const EXISTENCE_GUARDS: ReadonlyArray<{ name: string; pattern: RegExp }> = [
+    { name: 'IF OBJECT_ID(...)', pattern: /\bIF\s+OBJECT_ID\s*\(/i },
+    { name: 'IF COL_LENGTH(...)', pattern: /\bIF\s+COL_LENGTH\s*\(/i },
+    { name: 'IF [NOT] EXISTS (SELECT ... sys.*)', pattern: /\bIF\s+(?:NOT\s+)?EXISTS\s*\(\s*SELECT[\s\S]{0,400}?\bsys\./i },
+    { name: 'DROP ... IF EXISTS', pattern: /\bDROP\s+\w+\s+IF\s+EXISTS\b/i },
+];
+
+function handWrittenPart(sql: string): string {
+    const banner = CODEGEN_BANNER.exec(sql);
+    return stripComments(banner ? sql.slice(0, banner.index) : sql);
+}
+
+describe('hand-written migration DDL has no existence guards', () => {
+    const current = loadMigrations('sqlserver').filter((m) => flywayVersion(m.name) >= GUARD_RULE_FROM_VERSION);
+
+    it('applies to at least one migration', () => {
+        expect(current.length).toBeGreaterThan(0);
+    });
+
+    for (const migration of current) {
+        it(`sqlserver: ${migration.name}`, () => {
+            const handWritten = handWrittenPart(migration.sql);
+            const found = EXISTENCE_GUARDS.filter((g) => g.pattern.test(handWritten)).map((g) => g.name);
+            expect(found, `existence guards above the CodeGen banner in ${migration.name}`).toEqual([]);
+        });
+    }
 });
