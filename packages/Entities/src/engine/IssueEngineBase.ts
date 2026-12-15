@@ -37,8 +37,8 @@ export class IssueEngineBase extends BaseEngine<IssueEngineBase> {
   }
 
   private _activeProvider?: IMetadataProvider;
-  private _IssueTypes: mjBizAppsIssuesIssueTypeEntity[] = [];
-  private _IssueStatuses: mjBizAppsIssuesIssueStatusEntity[] = [];
+  private _issueTypes: mjBizAppsIssuesIssueTypeEntity[] = [];
+  private _issueStatuses: mjBizAppsIssuesIssueStatusEntity[] = [];
 
   /**
    * Returns the active provider explicitly supplied to {@link Config}, falling back to
@@ -82,12 +82,12 @@ export class IssueEngineBase extends BaseEngine<IssueEngineBase> {
     const candidates: Array<{ EntityName: string; PropertyName: string; CacheLocal: boolean }> = [
       {
         EntityName: ISSUE_TYPES_ENTITY,
-        PropertyName: '_IssueTypes',
+        PropertyName: '_issueTypes',
         CacheLocal: true,
       },
       {
         EntityName: ISSUE_STATUS_ENTITY,
-        PropertyName: '_IssueStatuses',
+        PropertyName: '_issueStatuses',
         CacheLocal: true,
       },
     ];
@@ -136,12 +136,12 @@ export class IssueEngineBase extends BaseEngine<IssueEngineBase> {
 
   /** Observable stream of cached Issue Types; re-emits on any change. */
   public get IssueTypes$(): Observable<mjBizAppsIssuesIssueTypeEntity[]> {
-    return this.ObserveProperty<mjBizAppsIssuesIssueTypeEntity>('_IssueTypes');
+    return this.ObserveProperty<mjBizAppsIssuesIssueTypeEntity>('_issueTypes');
   }
 
   /** Observable stream of cached Issue Statuses; re-emits on any change. */
   public get IssueStatuses$(): Observable<mjBizAppsIssuesIssueStatusEntity[]> {
-    return this.ObserveProperty<mjBizAppsIssuesIssueStatusEntity>('_IssueStatuses');
+    return this.ObserveProperty<mjBizAppsIssuesIssueStatusEntity>('_issueStatuses');
   }
 
   // ========================================================================
@@ -150,7 +150,7 @@ export class IssueEngineBase extends BaseEngine<IssueEngineBase> {
 
   /** All cached Issue Types. */
   public get IssueTypes(): mjBizAppsIssuesIssueTypeEntity[] {
-    return this._IssueTypes ?? [];
+    return this._issueTypes ?? [];
   }
 
   /** Active Issue Types sorted alphabetically by Name. */
@@ -162,7 +162,7 @@ export class IssueEngineBase extends BaseEngine<IssueEngineBase> {
 
   /** All cached Issue Statuses. */
   public get IssueStatuses(): mjBizAppsIssuesIssueStatusEntity[] {
-    return this._IssueStatuses ?? [];
+    return this._issueStatuses ?? [];
   }
 
   /** Issue Statuses ordered by Sequence ascending (workflow / Kanban column order). */

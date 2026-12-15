@@ -17,7 +17,7 @@ export const ISSUES_ENTITY_NAME = 'MJ_BizApps_Issues: Issues';
 const MAX_APP_SCOPE_LENGTH = 50;
 
 /** A dialect-specific statement plus the bound parameters it expects. */
-export interface SequenceSQL {
+export interface SequenceSQL {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
   sql: string;
   parameters: string[] | undefined;
 }
@@ -44,7 +44,7 @@ export const ISSUE_NUMBERING_POLICY: IDocumentNumberPolicy = {
  * Registers the `MJ_BizApps_Issues: Issues` auto-numbering policy on `DocumentNumberingEngine.Instance`.
  * Safe to call repeatedly (idempotent) and resilient when `@memberjunction/core` is partially mocked in unit tests.
  */
-export function registerIssueNumberingPolicy(): void {
+export function registerIssueNumberingPolicy(): void {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
   const engine = (DocumentNumberingEngine as { Instance?: DocumentNumberingEngine } | undefined)?.Instance;
   engine?.RegisterPolicy?.(ISSUES_ENTITY_NAME, ISSUE_NUMBERING_POLICY);
 }
@@ -110,7 +110,7 @@ export class SequenceService {
    * Formats an `IssueNumber` for the given `appScope` and 1-based `sequenceNumber`
    * using `DocumentNumberingEngine` and {@link ISSUE_NUMBERING_POLICY}.
    */
-  public static formatIssueNumber(
+  public static formatIssueNumber(  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     appScope: string | null,
     sequenceNumber: number,
     entity?: BaseEntity,
@@ -135,7 +135,7 @@ export class SequenceService {
   /**
    * Derives the `DocumentNumberingEngine` partition `ScopeKey` for a given `appScope`.
    */
-  public static buildIssueScopeKey(appScope: string | null, entity?: BaseEntity): string {
+  public static buildIssueScopeKey(appScope: string | null, entity?: BaseEntity): string {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     const engine = (DocumentNumberingEngine as { Instance?: DocumentNumberingEngine } | undefined)?.Instance;
     if (engine?.BuildScopeKey) {
       const targetEntity = this.createScopeEntityView(appScope, entity);
@@ -162,7 +162,7 @@ export class SequenceService {
    * @param appScope The Issue's AppScope (may be null/blank — defaults to 'ISS').
    * @param entity   The Issue entity instance driving the save (supplies the provider + user).
    */
-  public static async assignNextIssueNumber(
+  public static async assignNextIssueNumber(  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     appScope: string | null,
     entity: BaseEntity,
   ): Promise<string> {
@@ -221,7 +221,7 @@ export class SequenceService {
   /**
    * Builds the platform-specific parameterized SQL statement invoking `spAssignNextIssueNumber`.
    */
-  public static buildRoutineSQLForPlatform(
+  public static buildRoutineSQLForPlatform(  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     platform: 'sqlserver' | 'postgresql',
     appScope: string | null,
   ): SequenceSQL {
