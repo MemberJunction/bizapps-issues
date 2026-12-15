@@ -1791,6 +1791,69 @@ END $$;
          )
       ON CONFLICT DO NOTHING;
 
+
+         INSERT INTO __mj."EntityField"
+         (
+            "ID",
+            "EntityID",
+            "Sequence",
+            "Name",
+            "DisplayName",
+            "Description",
+            "Type",
+            "Length",
+            "Precision",
+            "Scale",
+            "AllowsNull",
+            "DefaultValue",
+            "AutoIncrement",
+            "AllowUpdateAPI",
+            "IsVirtual",
+            "IsComputed",
+            "RelatedEntityID",
+            "RelatedEntityFieldName",
+            "IsNameField",
+            "IncludeInUserSearchAPI",
+            "IncludeRelatedEntityNameFieldInBaseView",
+            "DefaultInView",
+            "IsPrimaryKey",
+            "IsUnique",
+            "RelatedEntityDisplayType",
+            "__mj_CreatedAt",
+            "__mj_UpdatedAt"
+         )
+         VALUES
+         (
+            'eb7f87d2-a232-46a5-9ae8-c76ad3de8efc',
+            'b08fb976-cc72-4dac-b950-a5c86dd04267', -- Entity: MJ_BizApps_Issues: Issue Types
+            (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = 'b08fb976-cc72-4dac-b950-a5c86dd04267'),
+            'ExtensionEntity',
+            'Extension Entity',
+            'Optional MemberJunction Entity name (e.g. MJ_ManagedIT: Managed IT Tickets) of the disjoint 1-level IS-A child of MJ_BizApps_Issues: Issues provisioned for issues of this type. Read declaratively by Issue SubtypeSelector (IssueTypeID.ExtensionEntity).',
+            'nvarchar',
+            510,
+            0,
+            0,
+            true,
+            NULL,
+            false,
+            true,
+            false,
+            false,
+            NULL,
+            NULL,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            'Search',
+            NOW(),
+            NOW()
+         )
+      ON CONFLICT DO NOTHING;
+
 /* SQL to fix virtual field nullability */
 
 UPDATE __mj."EntityField" vf

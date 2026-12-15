@@ -697,11 +697,11 @@ export class mjBizAppsIssuesIssue_ {
     @Field({nullable: true, description: "Timestamp when this issue was last scored by the predictive escalation model."}) 
     PredictedEscalationScoredAt?: Date;
         
-    @Field({nullable: true}) 
+    @Field({nullable: true, description: `Persisted computed UUID extracted from AssigneeRecordID for indexed RecordAccessGrant RLS lookups. Read-only.`}) 
     @MaxLength(36)
     AssigneeRecordUUID?: string;
         
-    @Field({nullable: true}) 
+    @Field({nullable: true, description: `Persisted computed UUID extracted from SourceRecordID for indexed RecordAccessGrant RLS lookups. Read-only.`}) 
     @MaxLength(36)
     SourceRecordUUID?: string;
         

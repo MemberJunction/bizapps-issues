@@ -1094,6 +1094,7 @@ export class mjBizAppsIssuesIssueEntity extends BaseEntity<mjBizAppsIssuesIssueE
     * * Field Name: AssigneeRecordUUID
     * * Display Name: Assignee Record UUID
     * * SQL Data Type: uniqueidentifier
+    * * Description: Persisted computed UUID extracted from AssigneeRecordID for indexed RecordAccessGrant RLS lookups. Read-only.
     */
     get AssigneeRecordUUID(): string | null {
         return this.Get('AssigneeRecordUUID');
@@ -1103,6 +1104,7 @@ export class mjBizAppsIssuesIssueEntity extends BaseEntity<mjBizAppsIssuesIssueE
     * * Field Name: SourceRecordUUID
     * * Display Name: Source Record UUID
     * * SQL Data Type: uniqueidentifier
+    * * Description: Persisted computed UUID extracted from SourceRecordID for indexed RecordAccessGrant RLS lookups. Read-only.
     */
     get SourceRecordUUID(): string | null {
         return this.Get('SourceRecordUUID');

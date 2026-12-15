@@ -419,11 +419,13 @@ export const mjBizAppsIssuesIssueSchema = z.object({
     AssigneeRecordUUID: z.string().nullable().describe(`
         * * Field Name: AssigneeRecordUUID
         * * Display Name: Assignee Record UUID
-        * * SQL Data Type: uniqueidentifier`),
+        * * SQL Data Type: uniqueidentifier
+        * * Description: Persisted computed UUID extracted from AssigneeRecordID for indexed RecordAccessGrant RLS lookups. Read-only.`),
     SourceRecordUUID: z.string().nullable().describe(`
         * * Field Name: SourceRecordUUID
         * * Display Name: Source Record UUID
-        * * SQL Data Type: uniqueidentifier`),
+        * * SQL Data Type: uniqueidentifier
+        * * Description: Persisted computed UUID extracted from SourceRecordID for indexed RecordAccessGrant RLS lookups. Read-only.`),
     OrganizationID: z.string().nullable().describe(`
         * * Field Name: OrganizationID
         * * Display Name: Organization ID

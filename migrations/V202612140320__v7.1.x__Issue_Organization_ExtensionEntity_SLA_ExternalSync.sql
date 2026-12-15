@@ -24,223 +24,118 @@ GO
 ---------------------------------------------------------------------------
 -- 1. IssueType: Add ExtensionEntity column
 ---------------------------------------------------------------------------
-IF COL_LENGTH(N'${flyway:defaultSchema}.IssueType', N'ExtensionEntity') IS NULL
-BEGIN
-    ALTER TABLE [${flyway:defaultSchema}].[IssueType]
-        ADD [ExtensionEntity] NVARCHAR(255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL;
-END;
+ALTER TABLE [${flyway:defaultSchema}].[IssueType]
+    ADD [ExtensionEntity] NVARCHAR(255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL;
 GO
 
-IF NOT EXISTS (
-    SELECT 1 FROM sys.extended_properties
-    WHERE major_id = OBJECT_ID(N'[${flyway:defaultSchema}].[IssueType]')
-      AND minor_id = COLUMNPROPERTY(OBJECT_ID(N'[${flyway:defaultSchema}].[IssueType]'), N'ExtensionEntity', 'ColumnId')
-      AND name = N'MS_Description'
-)
-BEGIN
-    EXEC sp_addextendedproperty
-        @name = N'MS_Description',
-        @value = N'Optional MemberJunction Entity name (e.g. MJ_ManagedIT: Managed IT Tickets) of the disjoint 1-level IS-A child of MJ_BizApps_Issues: Issues provisioned for issues of this type. Read declaratively by Issue SubtypeSelector (IssueTypeID.ExtensionEntity).',
-        @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
-        @level1type = N'TABLE',  @level1name = N'IssueType',
-        @level2type = N'COLUMN', @level2name = N'ExtensionEntity';
-END;
+EXEC sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'Optional MemberJunction Entity name (e.g. MJ_ManagedIT: Managed IT Tickets) of the disjoint 1-level IS-A child of MJ_BizApps_Issues: Issues provisioned for issues of this type. Read declaratively by Issue SubtypeSelector (IssueTypeID.ExtensionEntity).',
+    @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
+    @level1type = N'TABLE',  @level1name = N'IssueType',
+    @level2type = N'COLUMN', @level2name = N'ExtensionEntity';
 GO
 
 ---------------------------------------------------------------------------
 -- 2. Issue: Add OrganizationID, SLA deadline/response timestamps & ExternalSync
 ---------------------------------------------------------------------------
-IF COL_LENGTH(N'${flyway:defaultSchema}.Issue', N'OrganizationID') IS NULL
-BEGIN
-    ALTER TABLE [${flyway:defaultSchema}].[Issue]
-        ADD [OrganizationID] UNIQUEIDENTIFIER NULL;
-END;
+ALTER TABLE [${flyway:defaultSchema}].[Issue]
+    ADD [OrganizationID] UNIQUEIDENTIFIER NULL;
 GO
 
-IF NOT EXISTS (
-    SELECT 1 FROM sys.foreign_keys
-    WHERE name = N'FK_Issue_Organization'
-      AND parent_object_id = OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]')
-)
-BEGIN
-    ALTER TABLE [${flyway:defaultSchema}].[Issue]
-        ADD CONSTRAINT [FK_Issue_Organization]
-            FOREIGN KEY ([OrganizationID])
-            REFERENCES [${mjSchema}_BizAppsCommon].[Organization]([ID]);
-END;
+ALTER TABLE [${flyway:defaultSchema}].[Issue]
+    ADD CONSTRAINT [FK_Issue_Organization]
+        FOREIGN KEY ([OrganizationID])
+        REFERENCES [${mjSchema}_BizAppsCommon].[Organization]([ID]);
 GO
 
-IF COL_LENGTH(N'${flyway:defaultSchema}.Issue', N'FirstResponseDueAt') IS NULL
-BEGIN
-    ALTER TABLE [${flyway:defaultSchema}].[Issue]
-        ADD [FirstResponseDueAt] DATETIMEOFFSET NULL;
-END;
+ALTER TABLE [${flyway:defaultSchema}].[Issue]
+    ADD [FirstResponseDueAt] DATETIMEOFFSET NULL;
 GO
 
-IF COL_LENGTH(N'${flyway:defaultSchema}.Issue', N'ResolutionDueAt') IS NULL
-BEGIN
-    ALTER TABLE [${flyway:defaultSchema}].[Issue]
-        ADD [ResolutionDueAt] DATETIMEOFFSET NULL;
-END;
+ALTER TABLE [${flyway:defaultSchema}].[Issue]
+    ADD [ResolutionDueAt] DATETIMEOFFSET NULL;
 GO
 
-IF COL_LENGTH(N'${flyway:defaultSchema}.Issue', N'FirstRespondedAt') IS NULL
-BEGIN
-    ALTER TABLE [${flyway:defaultSchema}].[Issue]
-        ADD [FirstRespondedAt] DATETIMEOFFSET NULL;
-END;
+ALTER TABLE [${flyway:defaultSchema}].[Issue]
+    ADD [FirstRespondedAt] DATETIMEOFFSET NULL;
 GO
 
-IF COL_LENGTH(N'${flyway:defaultSchema}.Issue', N'ExternalSyncKey') IS NULL
-BEGIN
-    ALTER TABLE [${flyway:defaultSchema}].[Issue]
-        ADD [ExternalSyncKey] NVARCHAR(255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL;
-END;
+ALTER TABLE [${flyway:defaultSchema}].[Issue]
+    ADD [ExternalSyncKey] NVARCHAR(255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL;
 GO
 
-IF COL_LENGTH(N'${flyway:defaultSchema}.Issue', N'ExternalSyncProvider') IS NULL
-BEGIN
-    ALTER TABLE [${flyway:defaultSchema}].[Issue]
-        ADD [ExternalSyncProvider] NVARCHAR(100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL;
-END;
+ALTER TABLE [${flyway:defaultSchema}].[Issue]
+    ADD [ExternalSyncProvider] NVARCHAR(100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL;
 GO
 
 ---------------------------------------------------------------------------
 -- 3. Filtered indexes for OrganizationID, ExternalSync, and open SLA deadlines
 ---------------------------------------------------------------------------
-IF NOT EXISTS (
-    SELECT 1 FROM sys.indexes
-    WHERE name = N'IDX_Issue_OrganizationID'
-      AND object_id = OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]')
-)
-BEGIN
-    CREATE NONCLUSTERED INDEX [IDX_Issue_OrganizationID]
-        ON [${flyway:defaultSchema}].[Issue] ([OrganizationID])
-        WHERE [OrganizationID] IS NOT NULL;
-END;
+CREATE NONCLUSTERED INDEX [IDX_Issue_OrganizationID]
+    ON [${flyway:defaultSchema}].[Issue] ([OrganizationID])
+    WHERE [OrganizationID] IS NOT NULL;
 GO
 
-IF NOT EXISTS (
-    SELECT 1 FROM sys.indexes
-    WHERE name = N'IDX_Issue_ExternalSync'
-      AND object_id = OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]')
-)
-BEGIN
-    CREATE NONCLUSTERED INDEX [IDX_Issue_ExternalSync]
-        ON [${flyway:defaultSchema}].[Issue] ([ExternalSyncProvider], [ExternalSyncKey])
-        WHERE [ExternalSyncProvider] IS NOT NULL AND [ExternalSyncKey] IS NOT NULL;
-END;
+CREATE NONCLUSTERED INDEX [IDX_Issue_ExternalSync]
+    ON [${flyway:defaultSchema}].[Issue] ([ExternalSyncProvider], [ExternalSyncKey])
+    WHERE [ExternalSyncProvider] IS NOT NULL AND [ExternalSyncKey] IS NOT NULL;
 GO
 
-IF NOT EXISTS (
-    SELECT 1 FROM sys.indexes
-    WHERE name = N'IDX_Issue_SLA_Deadlines'
-      AND object_id = OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]')
-)
-BEGIN
-    CREATE NONCLUSTERED INDEX [IDX_Issue_SLA_Deadlines]
-        ON [${flyway:defaultSchema}].[Issue] ([FirstResponseDueAt], [ResolutionDueAt])
-        WHERE [ResolvedAt] IS NULL;
-END;
+CREATE NONCLUSTERED INDEX [IDX_Issue_SLA_Deadlines]
+    ON [${flyway:defaultSchema}].[Issue] ([FirstResponseDueAt], [ResolutionDueAt])
+    WHERE [ResolvedAt] IS NULL;
 GO
 
 ---------------------------------------------------------------------------
 -- 4. Extended properties (MS_Description) on new Issue columns
 ---------------------------------------------------------------------------
-IF NOT EXISTS (
-    SELECT 1 FROM sys.extended_properties
-    WHERE major_id = OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]')
-      AND minor_id = COLUMNPROPERTY(OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]'), N'OrganizationID', 'ColumnId')
-      AND name = N'MS_Description'
-)
-BEGIN
-    EXEC sp_addextendedproperty
-        @name = N'MS_Description',
-        @value = N'Optional organization (from MJ_BizApps_Common: Organizations) that owns or is the subject of this issue for multi-client service delivery and reporting.',
-        @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
-        @level1type = N'TABLE',  @level1name = N'Issue',
-        @level2type = N'COLUMN', @level2name = N'OrganizationID';
-END;
+EXEC sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'Optional organization (from MJ_BizApps_Common: Organizations) that owns or is the subject of this issue for multi-client service delivery and reporting.',
+    @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
+    @level1type = N'TABLE',  @level1name = N'Issue',
+    @level2type = N'COLUMN', @level2name = N'OrganizationID';
 GO
 
-IF NOT EXISTS (
-    SELECT 1 FROM sys.extended_properties
-    WHERE major_id = OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]')
-      AND minor_id = COLUMNPROPERTY(OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]'), N'FirstResponseDueAt', 'ColumnId')
-      AND name = N'MS_Description'
-)
-BEGIN
-    EXEC sp_addextendedproperty
-        @name = N'MS_Description',
-        @value = N'SLA target timestamp by which an initial human or automated substantive response must be recorded on this issue.',
-        @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
-        @level1type = N'TABLE',  @level1name = N'Issue',
-        @level2type = N'COLUMN', @level2name = N'FirstResponseDueAt';
-END;
+EXEC sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'SLA target timestamp by which an initial human or automated substantive response must be recorded on this issue.',
+    @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
+    @level1type = N'TABLE',  @level1name = N'Issue',
+    @level2type = N'COLUMN', @level2name = N'FirstResponseDueAt';
 GO
 
-IF NOT EXISTS (
-    SELECT 1 FROM sys.extended_properties
-    WHERE major_id = OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]')
-      AND minor_id = COLUMNPROPERTY(OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]'), N'ResolutionDueAt', 'ColumnId')
-      AND name = N'MS_Description'
-)
-BEGIN
-    EXEC sp_addextendedproperty
-        @name = N'MS_Description',
-        @value = N'SLA target timestamp by which this issue must reach a resolved status.',
-        @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
-        @level1type = N'TABLE',  @level1name = N'Issue',
-        @level2type = N'COLUMN', @level2name = N'ResolutionDueAt';
-END;
+EXEC sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'SLA target timestamp by which this issue must reach a resolved status.',
+    @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
+    @level1type = N'TABLE',  @level1name = N'Issue',
+    @level2type = N'COLUMN', @level2name = N'ResolutionDueAt';
 GO
 
-IF NOT EXISTS (
-    SELECT 1 FROM sys.extended_properties
-    WHERE major_id = OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]')
-      AND minor_id = COLUMNPROPERTY(OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]'), N'FirstRespondedAt', 'ColumnId')
-      AND name = N'MS_Description'
-)
-BEGIN
-    EXEC sp_addextendedproperty
-        @name = N'MS_Description',
-        @value = N'Timestamp when the first substantive response was recorded on this issue, used alongside FirstResponseDueAt to measure SLA attainment.',
-        @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
-        @level1type = N'TABLE',  @level1name = N'Issue',
-        @level2type = N'COLUMN', @level2name = N'FirstRespondedAt';
-END;
+EXEC sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'Timestamp when the first substantive response was recorded on this issue, used alongside FirstResponseDueAt to measure SLA attainment.',
+    @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
+    @level1type = N'TABLE',  @level1name = N'Issue',
+    @level2type = N'COLUMN', @level2name = N'FirstRespondedAt';
 GO
 
-IF NOT EXISTS (
-    SELECT 1 FROM sys.extended_properties
-    WHERE major_id = OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]')
-      AND minor_id = COLUMNPROPERTY(OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]'), N'ExternalSyncKey', 'ColumnId')
-      AND name = N'MS_Description'
-)
-BEGIN
-    EXEC sp_addextendedproperty
-        @name = N'MS_Description',
-        @value = N'Optional external ticketing identifier (e.g. ServiceNow sys_id, Jira key, Autotask ticket number) when mirroring this issue with an external system.',
-        @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
-        @level1type = N'TABLE',  @level1name = N'Issue',
-        @level2type = N'COLUMN', @level2name = N'ExternalSyncKey';
-END;
+EXEC sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'Optional external ticketing identifier (e.g. ServiceNow sys_id, Jira key, Autotask ticket number) when mirroring this issue with an external system.',
+    @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
+    @level1type = N'TABLE',  @level1name = N'Issue',
+    @level2type = N'COLUMN', @level2name = N'ExternalSyncKey';
 GO
 
-IF NOT EXISTS (
-    SELECT 1 FROM sys.extended_properties
-    WHERE major_id = OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]')
-      AND minor_id = COLUMNPROPERTY(OBJECT_ID(N'[${flyway:defaultSchema}].[Issue]'), N'ExternalSyncProvider', 'ColumnId')
-      AND name = N'MS_Description'
-)
-BEGIN
-    EXEC sp_addextendedproperty
-        @name = N'MS_Description',
-        @value = N'Optional identifier of the external ticketing provider associated with ExternalSyncKey (e.g. ServiceNow, Jira, Zendesk, Autotask).',
-        @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
-        @level1type = N'TABLE',  @level1name = N'Issue',
-        @level2type = N'COLUMN', @level2name = N'ExternalSyncProvider';
-END;
+EXEC sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'Optional identifier of the external ticketing provider associated with ExternalSyncKey (e.g. ServiceNow, Jira, Zendesk, Autotask).',
+    @level0type = N'SCHEMA', @level0name = N'${flyway:defaultSchema}',
+    @level1type = N'TABLE',  @level1name = N'Issue',
+    @level2type = N'COLUMN', @level2name = N'ExternalSyncProvider';
 GO
 
 ---------------------------------------------------------------------------
@@ -303,6 +198,13 @@ GO
 
 
 
+
+/*************************************************************************************
+ * CODEGEN OUTPUT
+ *
+ * Everything below this banner was generated by the MemberJunction CodeGen tool
+ * (`mj codegen`). Do NOT edit this section by hand.
+ *************************************************************************************/
 
 /* SQL text to update existing entities from schema */
 EXEC [${mjSchema}].[spUpdateExistingEntitiesFromSchema] @ExcludedSchemaNames='', @IncludedSchemaNames='${flyway:defaultSchema}';
@@ -1085,7 +987,7 @@ LEFT OUTER JOIN
   ON
     [i].[IssueID] = mjBizAppsIssuesIssue_IssueID.[ID]
 LEFT OUTER JOIN
-    [__mj_BizAppsCommon].[Person] AS mjBizAppsCommonPerson_AuthorPersonID
+    [${mjSchema}_BizAppsCommon].[Person] AS mjBizAppsCommonPerson_AuthorPersonID
   ON
     [i].[AuthorPersonID] = mjBizAppsCommonPerson_AuthorPersonID.[ID]
 GO
@@ -1790,7 +1692,7 @@ SELECT
 FROM
     [${flyway:defaultSchema}].[IssueType] AS i
 LEFT OUTER JOIN
-    [__mj_BizAppsTasks].[TaskType] AS mjBizAppsTasksTaskType_DefaultTaskTypeID
+    [${mjSchema}_BizAppsTasks].[TaskType] AS mjBizAppsTasksTaskType_DefaultTaskTypeID
   ON
     [i].[DefaultTaskTypeID] = mjBizAppsTasksTaskType_DefaultTaskTypeID.[ID]
 LEFT OUTER JOIN
@@ -2391,7 +2293,7 @@ LEFT OUTER JOIN
   ON
     [i].[StatusID] = mjBizAppsIssuesIssueStatus_StatusID.[ID]
 LEFT OUTER JOIN
-    [__mj_BizAppsCommon].[Person] AS mjBizAppsCommonPerson_ReporterPersonID
+    [${mjSchema}_BizAppsCommon].[Person] AS mjBizAppsCommonPerson_ReporterPersonID
   ON
     [i].[ReporterPersonID] = mjBizAppsCommonPerson_ReporterPersonID.[ID]
 LEFT OUTER JOIN
@@ -2403,11 +2305,11 @@ LEFT OUTER JOIN
   ON
     [i].[SourceEntityID] = MJEntity_SourceEntityID.[ID]
 LEFT OUTER JOIN
-    [__mj_BizAppsCommon].[Person] AS mjBizAppsCommonPerson_CreatedByPersonID
+    [${mjSchema}_BizAppsCommon].[Person] AS mjBizAppsCommonPerson_CreatedByPersonID
   ON
     [i].[CreatedByPersonID] = mjBizAppsCommonPerson_CreatedByPersonID.[ID]
 LEFT OUTER JOIN
-    [__mj_BizAppsCommon].[Organization] AS mjBizAppsCommonOrganization_OrganizationID
+    [${mjSchema}_BizAppsCommon].[Organization] AS mjBizAppsCommonOrganization_OrganizationID
   ON
     [i].[OrganizationID] = mjBizAppsCommonOrganization_OrganizationID.[ID]
 GO
@@ -2865,9 +2767,6 @@ GRANT EXECUTE ON [${flyway:defaultSchema}].[spDeleteIssue] TO [cdp_Developer], [
 REVOKE EXECUTE ON [${flyway:defaultSchema}].[spDeleteIssue] FROM [cdp_Developer]
 REVOKE EXECUTE ON [${flyway:defaultSchema}].[spDeleteIssue] FROM [cdp_Integration]
 GRANT EXECUTE ON [${flyway:defaultSchema}].[spDeleteIssue] TO [cdp_Developer], [cdp_Integration];
-
-/* SQL text to delete unneeded entity fields */
-EXEC [${mjSchema}].[spDeleteUnneededEntityFields] @ExcludedSchemaNames='', @IncludedSchemaNames='${flyway:defaultSchema}';
 
 /* SQL text to insert 2 new entity field(s) */
 

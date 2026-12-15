@@ -76,6 +76,7 @@ const MY_ISSUES_CSS = `
     display: flex;
     align-items: center;
     gap: var(--mj-space-3);
+    min-width: 0;
 }
 
 .mji-avatar {
@@ -107,6 +108,7 @@ const MY_ISSUES_CSS = `
 .mji-tabs {
     display: flex;
     gap: var(--mj-space-2);
+    flex-wrap: wrap;
 }
 
 .mji-tab-btn {
@@ -132,7 +134,7 @@ const MY_ISSUES_CSS = `
 
 .mji-metrics-strip {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
     gap: var(--mj-space-3);
     padding-top: var(--mj-space-3);
     border-top: 1px solid var(--mj-border-subtle);
@@ -170,12 +172,16 @@ const MY_ISSUES_CSS = `
 .mji-row-meta {
     font-size: var(--mj-text-xs);
     color: var(--mj-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .mji-row-badges {
     display: inline-flex;
     align-items: center;
     gap: var(--mj-space-1-5);
+    flex-wrap: wrap;
 }
 
 .mji-empty-state {
@@ -183,6 +189,49 @@ const MY_ISSUES_CSS = `
     text-align: center;
     color: var(--mj-text-muted);
     font-size: var(--mj-text-xs);
+}
+
+@media (max-width: 640px) {
+    .mji-my-issues {
+        padding: var(--mj-space-3);
+        gap: var(--mj-space-3);
+    }
+
+    .mji-header.mj-card {
+        --mj-card-padding: var(--mj-space-3) var(--mj-space-4);
+    }
+
+    .mji-list-body mj-row,
+    .mji-list-body .mj-row {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: var(--mj-space-2);
+    }
+
+    .mji-issue-num {
+        min-width: auto;
+    }
+
+    .mji-list-body [mjRowContent],
+    .mji-list-body .mj-row-content {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .mji-row-title {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .mji-row-meta {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .mji-row-badges {
+        flex: 1 0 100%;
+        justify-content: flex-start;
+    }
 }
 `;
 
