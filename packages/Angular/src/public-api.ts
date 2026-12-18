@@ -51,10 +51,22 @@ export { IssueTypesPageComponent } from './lib/pages/issue-types.page';
 export {
     IssuesOpenQueueWidgetComponent,
     IssuesMyAssignedWidgetComponent,
+    IssuesSlaHealthWidgetComponent,
+    IssuesStatusBreakdownWidgetComponent,
+    IssuesRecentActivityWidgetComponent,
+    IssuesQuickReportWidgetComponent,
     ISSUES_OPEN_QUEUE_WIDGET_CLASS,
     ISSUES_MY_ASSIGNED_WIDGET_CLASS,
+    ISSUES_SLA_HEALTH_WIDGET_CLASS,
+    ISSUES_STATUS_BREAKDOWN_WIDGET_CLASS,
+    ISSUES_RECENT_ACTIVITY_WIDGET_CLASS,
+    ISSUES_QUICK_REPORT_WIDGET_CLASS,
     ISSUES_OPEN_QUEUE_DISCOVERY_METADATA,
     ISSUES_MY_ASSIGNED_DISCOVERY_METADATA,
+    ISSUES_SLA_HEALTH_DISCOVERY_METADATA,
+    ISSUES_STATUS_BREAKDOWN_DISCOVERY_METADATA,
+    ISSUES_RECENT_ACTIVITY_DISCOVERY_METADATA,
+    ISSUES_QUICK_REPORT_DISCOVERY_METADATA,
     LoadIssuesWidgets,
 } from './lib/widgets/index';
 

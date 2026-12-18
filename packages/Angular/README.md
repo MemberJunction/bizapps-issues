@@ -29,7 +29,7 @@ LoadBizAppsIssuesClient();
 
 ## Pluggable Compiled Angular Widgets
 
-Both widgets are standalone Angular components registered with `@RegisterClass(BaseDashboardPart, ...)` and retained from tree-shaking via `LoadIssuesWidgets()` (called automatically by `LoadBizAppsIssuesClient()`). Neither widget is declared or exported in `IssuesModule`.
+All six widgets are standalone Angular components registered with `@RegisterClass(BaseDashboardPart, ...)` and retained from tree-shaking via `LoadIssuesWidgets()` (called automatically by `LoadBizAppsIssuesClient()`). None of the widgets are declared or exported in `IssuesModule`.
 
 ### Widget Catalog
 
@@ -37,13 +37,17 @@ Both widgets are standalone Angular components registered with `@RegisterClass(B
 | --- | --- | --- | --- | --- | --- | --- |
 | `IssuesOpenQueueWidget` | `IssuesOpenQueueWidgetComponent` | Open Issue Queue | `fa-solid fa-bug` | `compiled-angular` | `Issues` | `home`, `dashboard`, `desktop-widget` |
 | `IssuesMyAssignedWidget` | `IssuesMyAssignedWidgetComponent` | My Assigned Issues | `fa-solid fa-list-check` | `compiled-angular` | `Issues` | `home`, `dashboard`, `tray`, `companion` |
+| `IssuesSlaHealthWidget` | `IssuesSlaHealthWidgetComponent` | SLA & Triage Health | `fa-solid fa-stopwatch-20` | `compiled-angular` | `Issues` | `home`, `dashboard`, `desktop-widget`, `companion` |
+| `IssuesStatusBreakdownWidget` | `IssuesStatusBreakdownWidgetComponent` | Issue Status Breakdown | `fa-solid fa-chart-bar` | `compiled-angular` | `Issues` | `home`, `dashboard`, `desktop-widget` |
+| `IssuesRecentActivityWidget` | `IssuesRecentActivityWidgetComponent` | Recent Issue Activity | `fa-solid fa-comments` | `compiled-angular` | `Issues` | `home`, `dashboard`, `tray`, `companion` |
+| `IssuesQuickReportWidget` | `IssuesQuickReportWidgetComponent` | Quick Report Issue | `fa-solid fa-circle-plus` | `compiled-angular` | `Issues` | `home`, `dashboard`, `tray`, `companion` |
 
 ### Widget Architecture & Security Guarantees
 
-- **Canonical Host & Discovery Contract**: Both components implement `WidgetHostProps` (`@memberjunction/interactive-component-types`) and expose `static readonly WidgetDiscoveryMetadata: WidgetDiscoveryMetadata` (`@memberjunction/ng-dashboard-viewer`) using only canonical `WIDGET_SURFACES` values.
-- **Fail-Closed Identity & Scope Resolution**: `ResolveIssuesWidgetScope()` returns `'denied'` when `CurrentUser` is missing, `CurrentUser.ID` is blank or non-UUID, or a supplied/required host `userId` or `organizationId` is blank or non-UUID. Denied scopes short-circuit to an empty state with zero `RunView` queries.
-- **Lightweight Batched Data Access**: `LoadOpenQueueWidgetData()` and `LoadMyAssignedWidgetData()` query `MJ_BizApps_Issues: Issues` with `ResultType: 'simple'`, explicit field projections, and batched `ExtraFilter` predicates (`ClosedAt IS NULL`, `StatusID IN (...)`, `AssigneeRecordID IN (...)`). Load failures log via `LogError` with explicit operation names (`IssuesOpenQueueWidget: load queue` / `IssuesMyAssignedWidget: load assigned issues`).
-- **UI Primitives & Tokens**: Templates compose `@memberjunction/ui-primitives-core/angular` (`mj-surface` with `Level="bare"`, `[Frameless]="true"`, `Padding="none"`, `mj-card`, `mj-metric`, `mj-badge`, `mj-row`, and `mj-icon`) styled exclusively with `--mj-*` CSS custom properties and Slice 1 tone/label helpers from `src/lib/pages/issues-presentation.ts`.
+- **Canonical Host & Discovery Contract**: All widget components implement `WidgetHostProps` (`@memberjunction/interactive-component-types`) and expose `static readonly WidgetDiscoveryMetadata: WidgetDiscoveryMetadata` (`@memberjunction/ng-dashboard-viewer`) using only canonical `WIDGET_SURFACES` values.
+- **Fail-Closed Identity & Scope Resolution**: `ResolveIssuesWidgetScope()` returns `'denied'` when `CurrentUser` is missing, `CurrentUser.ID` is blank or non-UUID, or a supplied/required host `userId` or `organizationId` is blank or non-UUID. Denied scopes short-circuit to an empty state with zero `RunView` queries and zero `IssueEngineBase.Config` calls.
+- **Lightweight Batched Data Access**: `LoadOpenQueueWidgetData()`, `LoadMyAssignedWidgetData()`, `LoadSlaHealthWidgetData()`, `LoadStatusBreakdownWidgetData()`, and `LoadRecentActivityWidgetData()` query `MJ_BizApps_Issues: Issues` / `MJ_BizApps_Issues: Issue Comments` with `ResultType: 'simple'`, explicit field projections, and batched `ExtraFilter` predicates. Load and submission failures log via `LogError` with explicit operation names.
+- **UI Primitives & Tokens**: Templates compose `@memberjunction/ui-primitives-core/angular` (`mj-surface` with `Level="bare"`, `[Frameless]="true"`, `Padding="none"`, `mj-card`, `mj-metric`, `mj-badge`, `mj-row`, and `mj-icon`) styled exclusively with `--mj-*` CSS custom properties and presentation helpers from `src/lib/pages/issues-presentation.ts`.
 
 ### Visual Verification
 
