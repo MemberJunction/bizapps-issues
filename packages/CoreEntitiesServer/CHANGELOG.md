@@ -1,5 +1,13 @@
 # @mj-biz-apps/issues-core-entities-server
 
+## 7.2.0
+
+### Patch Changes
+
+- Updated dependencies [9225bf8]
+  - @mj-biz-apps/issues-entities@7.2.0
+  - @mj-biz-apps/issues-core@7.2.0
+
 ## 7.1.0
 
 ### Patch Changes
