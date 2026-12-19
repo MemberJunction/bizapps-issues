@@ -7,7 +7,8 @@
       "BaseViewGenerated": false,
       "GeneratedBaseViewName": "vwIssuesGenerated",
       "AllowUserSearchAPI": true,
-      "AutoUpdateAllowUserSearchAPI": false
+      "AutoUpdateAllowUserSearchAPI": false,
+      "SubtypeSelector": "{\"Path\": \"IssueTypeID.ExtensionEntity\", \"AutoEnsureOnSave\": true, \"OnSubtypeChange\": \"Replace\", \"FoldIntoForm\": true}"
     },
     "relatedEntities": {
       "MJ: Entity Fields": [
@@ -55,8 +56,8 @@
       ]
     },
     "sync": {
-      "lastModified": "2026-09-17T23:07:48.738Z",
-      "checksum": "0baff3649c31ed20ff60ec19d166dca22a08387e38072e637e0d28aec06cf5d6"
+      "lastModified": "2026-12-14T03:21:44.334Z",
+      "checksum": "d1f787890cf1b77b0f2d47484c4a0eb1d14dae610f419a51d9f1c014d9efad9c"
     }
   },
   {

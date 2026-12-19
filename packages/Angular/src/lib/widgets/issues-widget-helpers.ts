@@ -79,6 +79,9 @@ export const ISSUES_WIDGET_SHARED_CSS = `
 .mji-widget-row-meta {
   font-size: var(--mj-text-xs);
   color: var(--mj-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mji-widget-row-trailing {
@@ -86,6 +89,7 @@ export const ISSUES_WIDGET_SHARED_CSS = `
   align-items: center;
   gap: var(--mj-space-2);
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .mji-widget-state-text {
@@ -96,6 +100,18 @@ export const ISSUES_WIDGET_SHARED_CSS = `
 @media (max-width: 480px) {
   .mji-widget-metrics {
     grid-template-columns: 1fr;
+  }
+
+  .mji-widget-rows mj-row,
+  .mji-widget-rows .mj-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--mj-space-2);
+  }
+
+  .mji-widget-row-trailing {
+    flex-basis: 100%;
+    justify-content: flex-start;
   }
 }
 `;
