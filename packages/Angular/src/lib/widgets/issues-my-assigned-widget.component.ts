@@ -207,6 +207,7 @@ export class IssuesMyAssignedWidgetComponent extends BaseDashboardPart {
     });
   }
 
+  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
   public async loadContent(): Promise<void> {
     this.ErrorMessage = null;
     const provider = this.ProviderToUse;
