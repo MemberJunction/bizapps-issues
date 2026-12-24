@@ -1,0 +1,327 @@
+[
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "Name": "Issues — Triage & Lifecycle Kanban Board",
+      "Description": "Visual issue lifecycle Kanban board spanning New through Closed with Priority swimlanes, Severity badges, SLA resolution due dates, and drag-and-drop triage.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": [
+          { "field": "Status", "operator": "neq", "value": "Won't Fix" }
+        ]
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"ResolutionDueAt\",\"direction\":\"asc\"},{\"field\":\"__mj_CreatedAt\",\"direction\":\"desc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Kanban",
+      "GridState": {
+        "sortSettings": [
+          { "field": "ResolutionDueAt", "dir": "asc" },
+          { "field": "__mj_CreatedAt", "dir": "desc" }
+        ],
+        "columnSettings": [
+          { "Name": "IssueNumber", "DisplayName": "Key", "orderIndex": 0, "width": 140, "pinned": "left" },
+          { "Name": "Title", "DisplayName": "Title", "orderIndex": 1, "width": 270 },
+          { "Name": "Status", "DisplayName": "Status", "orderIndex": 2, "width": 145 },
+          { "Name": "IssueType", "DisplayName": "Type", "orderIndex": 3, "width": 135 },
+          { "Name": "Severity", "DisplayName": "Severity", "orderIndex": 4, "width": 105 },
+          { "Name": "Priority", "DisplayName": "Priority", "orderIndex": 5, "width": 105 },
+          { "Name": "AppScope", "DisplayName": "Scope", "orderIndex": 6, "width": 130 },
+          { "Name": "ReporterPerson", "DisplayName": "Reporter", "orderIndex": 7, "width": 160 },
+          { "Name": "ResolutionDueAt", "DisplayName": "SLA Due", "orderIndex": 8, "width": 155, "format": { "type": "datetime", "dateFormat": "medium" } },
+          { "Name": "CommentsCount", "DisplayName": "Comments", "orderIndex": 9, "width": 95, "format": { "type": "number", "decimals": 0, "align": "right" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Kanban",
+            "config": {
+              "groupByField": "Status",
+              "columnOrder": ["New", "Triaged", "In Progress", "Waiting on Reporter", "Resolved", "Closed"],
+              "swimlaneField": "Priority",
+              "summaryField": "ID",
+              "summaryOp": "count",
+              "summaryFormat": "integer",
+              "titleField": "Title",
+              "subtitleField": "IssueNumber",
+              "badgeField": "Severity",
+              "dueDateField": "ResolutionDueAt",
+              "priorityField": "Priority",
+              "sortByField": "ResolutionDueAt",
+              "sortDirection": "asc",
+              "includeUnassignedColumn": false,
+              "allowCardDrag": true,
+              "enableQuickAdd": false
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "96E49B27-95C1-45F9-8741-0682C58F0ADE"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "Name": "Issues — Triage & SLA Command Console",
+      "Description": "High-density Master-Detail triage grid with Severity, Priority, Status, and predictive escalation risk badges, sticky comment totals, live Issue Overview panel, SLA summary, and threaded Issue Comments in Grid and Timeline modes.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"__mj_CreatedAt\",\"direction\":\"desc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Grid",
+      "GridState": {
+        "sortSettings": [
+          { "field": "__mj_CreatedAt", "dir": "desc" }
+        ],
+        "columnSettings": [
+          { "Name": "IssueNumber", "DisplayName": "Key", "orderIndex": 0, "width": 140, "pinned": "left" },
+          { "Name": "Title", "DisplayName": "Title", "orderIndex": 1, "width": 270 },
+          { "Name": "Status", "DisplayName": "Status", "orderIndex": 2, "width": 145 },
+          { "Name": "IssueType", "DisplayName": "Type", "orderIndex": 3, "width": 135 },
+          { "Name": "Severity", "DisplayName": "Severity", "orderIndex": 4, "width": 105 },
+          { "Name": "Priority", "DisplayName": "Priority", "orderIndex": 5, "width": 105 },
+          { "Name": "PredictedEscalationRiskBand", "DisplayName": "Escalation Risk", "orderIndex": 6, "width": 130 },
+          { "Name": "AppScope", "DisplayName": "Scope", "orderIndex": 7, "width": 130 },
+          { "Name": "ReporterPerson", "DisplayName": "Reporter", "orderIndex": 8, "width": 160 },
+          { "Name": "FirstResponseDueAt", "DisplayName": "1st Resp. Due", "orderIndex": 9, "width": 155, "format": { "type": "datetime", "dateFormat": "medium" } },
+          { "Name": "ResolutionDueAt", "DisplayName": "Resolution Due", "orderIndex": 10, "width": 155, "format": { "type": "datetime", "dateFormat": "medium" } },
+          { "Name": "CommentsCount", "DisplayName": "Comments", "orderIndex": 11, "width": 95, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "__mj_CreatedAt", "DisplayName": "Opened", "orderIndex": 12, "width": 155, "format": { "type": "datetime", "dateFormat": "medium" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Grid",
+            "config": {
+              "density": "comfortable",
+              "showColumnFilters": false,
+              "showTotalsFooter": true,
+              "columnSummaries": {
+                "IssueNumber": "count",
+                "CommentsCount": "sum"
+              },
+              "conditionalFormatRules": [
+                { "id": "sev-critical", "field": "Severity", "style": "badge", "op": "eq", "value": "Critical", "tone": "error" },
+                { "id": "sev-high", "field": "Severity", "style": "badge", "op": "eq", "value": "High", "tone": "warning" },
+                { "id": "sev-medium", "field": "Severity", "style": "badge", "op": "eq", "value": "Medium", "tone": "info" },
+                { "id": "sev-low", "field": "Severity", "style": "badge", "op": "eq", "value": "Low", "tone": "neutral" },
+                { "id": "esc-critical", "field": "PredictedEscalationRiskBand", "style": "badge", "op": "eq", "value": "Critical", "tone": "error" },
+                { "id": "esc-high", "field": "PredictedEscalationRiskBand", "style": "badge", "op": "eq", "value": "High", "tone": "warning" },
+                { "id": "status-new", "field": "Status", "style": "badge", "op": "eq", "value": "New", "tone": "warning" },
+                { "id": "status-progress", "field": "Status", "style": "badge", "op": "eq", "value": "In Progress", "tone": "info" },
+                { "id": "status-resolved", "field": "Status", "style": "badge", "op": "eq", "value": "Resolved", "tone": "success" },
+                { "id": "status-closed", "field": "Status", "style": "badge", "op": "eq", "value": "Closed", "tone": "neutral" }
+              ],
+              "masterDetail": {
+                "enabled": true,
+                "layout": "tabbed",
+                "maxDepth": 2,
+                "allowMultipleExpanded": true,
+                "panels": [
+                  {
+                    "id": "issue-overview-panel",
+                    "type": "form-contribution",
+                    "title": "Issue Overview",
+                    "contributionKey": "overview",
+                    "registrationKey": "form-panel:Issues:overview",
+                    "source": "class",
+                    "showChrome": false
+                  },
+                  {
+                    "id": "issue-sla-summary",
+                    "type": "record-overview",
+                    "title": "SLA & Escalation",
+                    "fields": ["IssueNumber", "IssueType", "Status", "Severity", "Priority", "AppScope", "ReporterPerson", "ReporterEmail", "FirstResponseDueAt", "FirstRespondedAt", "ResolutionDueAt", "ResolvedAt", "PredictedEscalationRiskBand", "PredictedCriticalEscalationProbability"],
+                    "columns": 3,
+                    "showOpenRecordButton": true,
+                    "mode": "summary"
+                  },
+                  {
+                    "id": "issue-comments-grid",
+                    "type": "related-view",
+                    "title": "Discussion Thread",
+                    "relatedEntityName": "MJ_BizApps_Issues: Issue Comments",
+                    "foreignKeyField": "IssueID",
+                    "viewType": "Grid",
+                    "maxRows": 50
+                  },
+                  {
+                    "id": "issue-comments-timeline",
+                    "type": "related-view",
+                    "title": "Comment Timeline",
+                    "relatedEntityName": "MJ_BizApps_Issues: Issue Comments",
+                    "foreignKeyField": "IssueID",
+                    "viewType": "Timeline",
+                    "displayConfig": {
+                      "layoutMode": "feed",
+                      "dateFieldName": "__mj_CreatedAt",
+                      "colorByField": "Source",
+                      "orientation": "vertical",
+                      "sortOrder": "asc",
+                      "segmentGrouping": "day"
+                    },
+                    "maxRows": 50
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "B17B49DB-62C3-4838-8950-920E3291F11E"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "Name": "Issues — Backlog Matrix by Type & Status",
+      "Description": "Multi-level IssueType → Severity × Status Pivot table with per-column data bars, outcome share %, and average comment counts for instant backlog bottleneck analysis and click-to-drill-down.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"IssueType\",\"direction\":\"asc\"},{\"field\":\"Severity\",\"direction\":\"asc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Pivot",
+      "GridState": {
+        "sortSettings": [
+          { "field": "IssueType", "dir": "asc" },
+          { "field": "Severity", "dir": "asc" }
+        ],
+        "columnSettings": [
+          { "Name": "IssueNumber", "DisplayName": "Key", "orderIndex": 0, "width": 140, "pinned": "left" },
+          { "Name": "Title", "DisplayName": "Title", "orderIndex": 1, "width": 265 },
+          { "Name": "IssueType", "DisplayName": "Type", "orderIndex": 2, "width": 135 },
+          { "Name": "Severity", "DisplayName": "Severity", "orderIndex": 3, "width": 105 },
+          { "Name": "Priority", "DisplayName": "Priority", "orderIndex": 4, "width": 105 },
+          { "Name": "Status", "DisplayName": "Status", "orderIndex": 5, "width": 145 },
+          { "Name": "AppScope", "DisplayName": "Scope", "orderIndex": 6, "width": 130 },
+          { "Name": "CommentsCount", "DisplayName": "Comments", "orderIndex": 7, "width": 95, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "__mj_CreatedAt", "DisplayName": "Opened", "orderIndex": 8, "width": 155, "format": { "type": "datetime", "dateFormat": "medium" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Pivot",
+            "config": {
+              "rowFields": ["IssueType", "Severity"],
+              "columnFields": ["Status"],
+              "values": [
+                { "field": "ID", "op": "count", "label": "Issues", "format": "integer" },
+                { "field": "ID", "op": "count", "label": "Status Share", "showAs": "percent_of_row", "format": "percent", "decimals": 1 },
+                { "field": "CommentsCount", "op": "avg", "label": "Avg Comments", "format": "number", "decimals": 1 }
+              ],
+              "showGrandTotals": true,
+              "showSubtotals": true,
+              "cellVisualization": "databars",
+              "colorScale": "distinct-columns",
+              "colorByColumn": true,
+              "iconSet": "dots"
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "2BF19791-4F3B-4CBE-AD55-B67FC37FD9DD"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "Name": "Issues — Intake & Severity Trend",
+      "Description": "Monthly stacked bar chart tracking incoming issue volume segmented by Severity with interactive click-to-drill-down into underlying cases.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"__mj_CreatedAt\",\"direction\":\"desc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Chart",
+      "GridState": {
+        "sortSettings": [
+          { "field": "__mj_CreatedAt", "dir": "desc" }
+        ],
+        "columnSettings": [
+          { "Name": "IssueNumber", "DisplayName": "Key", "orderIndex": 0, "width": 140, "pinned": "left" },
+          { "Name": "Title", "DisplayName": "Title", "orderIndex": 1, "width": 265 },
+          { "Name": "Severity", "DisplayName": "Severity", "orderIndex": 2, "width": 105 },
+          { "Name": "Priority", "DisplayName": "Priority", "orderIndex": 3, "width": 105 },
+          { "Name": "IssueType", "DisplayName": "Type", "orderIndex": 4, "width": 135 },
+          { "Name": "Status", "DisplayName": "Status", "orderIndex": 5, "width": 145 },
+          { "Name": "AppScope", "DisplayName": "Scope", "orderIndex": 6, "width": 130 },
+          { "Name": "__mj_CreatedAt", "DisplayName": "Opened", "orderIndex": 7, "width": 155, "format": { "type": "datetime", "dateFormat": "medium" } },
+          { "Name": "ResolvedAt", "DisplayName": "Resolved", "orderIndex": 8, "width": 155, "format": { "type": "datetime", "dateFormat": "medium" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Chart",
+            "config": {
+              "chartType": "bar",
+              "stacked": true,
+              "orientation": "vertical",
+              "categoryField": "__mj_CreatedAt",
+              "dateBucket": "month",
+              "seriesField": "Severity",
+              "valueField": "ID",
+              "op": "count",
+              "sortBy": "category",
+              "valueFormat": "integer",
+              "legendPosition": "bottom",
+              "showDataLabels": false
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "D8221F3B-6A29-4095-ADA8-D24E5C37D31E"
+    }
+  }
+]

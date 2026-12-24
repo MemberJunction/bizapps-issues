@@ -50,7 +50,7 @@ const ISSUE_DETAIL_CSS = `
     flex-direction: column;
     z-index: 1000;
     box-shadow: -8px 0 24px rgba(0, 0, 0, 0.4);
-    animation: mjiSlideIn 0.2s ease;
+    animation: mjiSlideIn 0.12s ease;
 }
 
 .mji-drawer-header {
@@ -59,6 +59,7 @@ const ISSUE_DETAIL_CSS = `
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--mj-space-2);
     background: var(--mj-bg-surface-card, #141f36);
 }
 
@@ -66,6 +67,8 @@ const ISSUE_DETAIL_CSS = `
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
+    flex-wrap: wrap;
 }
 
 .mji-drawer-body {
@@ -104,6 +107,7 @@ const ISSUE_DETAIL_CSS = `
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-width: 0;
 }
 
 .mji-stat-label {
@@ -115,6 +119,7 @@ const ISSUE_DETAIL_CSS = `
     font-size: 13px;
     font-weight: 600;
     color: var(--mj-text-primary, #f8fafc);
+    overflow-wrap: anywhere;
 }
 
 .mji-comments-list {
@@ -134,6 +139,8 @@ const ISSUE_DETAIL_CSS = `
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--mj-space-1);
     font-size: 11px;
     color: var(--mj-text-muted, #64748b);
     margin-bottom: 4px;
@@ -144,6 +151,7 @@ const ISSUE_DETAIL_CSS = `
     color: var(--mj-text-secondary, #94a3b8);
     line-height: 1.4;
     margin: 0;
+    overflow-wrap: anywhere;
 }
 
 .mji-composer {
@@ -151,8 +159,13 @@ const ISSUE_DETAIL_CSS = `
     gap: 8px;
 }
 
+.mji-composer .mji-btn {
+    flex-shrink: 0;
+}
+
 .mji-input {
     flex: 1;
+    min-width: 0;
     background: var(--mj-bg-surface-sunken, #090e1a);
     border: 1px solid var(--mj-border-default, #223254);
     border-radius: 6px;
@@ -217,6 +230,27 @@ const ISSUE_DETAIL_CSS = `
     color: var(--mj-status-error-text);
     background: var(--mj-status-error-bg);
     border: 1px solid var(--mj-status-error-border);
+}
+
+@media (max-width: 640px) {
+    .mji-drawer {
+        width: 100%;
+        max-width: 100vw;
+        border-left: none;
+    }
+
+    .mji-drawer-header {
+        padding: var(--mj-space-3) var(--mj-space-4);
+    }
+
+    .mji-drawer-body {
+        padding: var(--mj-space-4);
+        gap: var(--mj-space-4);
+    }
+
+    .mji-grid-stats {
+        grid-template-columns: 1fr;
+    }
 }
 `;
 

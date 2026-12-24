@@ -1,5 +1,12 @@
 # @mj-biz-apps/issues-entities
 
+## 7.2.0
+
+### Minor Changes
+
+- 0c7bb92: Add four Layer 2 built-in `MJ: User Views` for Issues (Triage & Lifecycle Kanban Board, Triage & SLA Command Console, Backlog Matrix by Type & Status, and Intake & Severity Trend) with paired `UI`-role `MJ: Resource Permissions`, sync ordering, and `docs/BUILT_IN_VIEWS.md`.
+- 9225bf8: Add additive `OrganizationID`, `IssueType.ExtensionEntity` (plus `Issue` `SubtypeSelector`), SLA deadline/response timestamps (`FirstResponseDueAt`, `ResolutionDueAt`, `FirstRespondedAt`), optional `ExternalSyncKey`/`ExternalSyncProvider` columns, dual-DB SQL Server + PostgreSQL migrations, and `IssueService` SLA helpers.
+
 ## 7.1.0
 
 ### Minor Changes

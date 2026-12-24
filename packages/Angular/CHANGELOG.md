@@ -1,5 +1,19 @@
 # @mj-biz-apps/issues-ng
 
+## 7.2.0
+
+### Minor Changes
+
+- d5c4a45: Expose four additional standalone compiled Angular Home/dashboard widgets (`IssuesSlaHealthWidget`, `IssuesStatusBreakdownWidget`, `IssuesRecentActivityWidget`, `IssuesQuickReportWidget`) with matching `MJ: Components` metadata, fail-closed data loaders, pure summary/validation helpers, and unit tests.
+- 9225bf8: Add additive `OrganizationID`, `IssueType.ExtensionEntity` (plus `Issue` `SubtypeSelector`), SLA deadline/response timestamps (`FirstResponseDueAt`, `ResolutionDueAt`, `FirstRespondedAt`), optional `ExternalSyncKey`/`ExternalSyncProvider` columns, dual-DB SQL Server + PostgreSQL migrations, and `IssueService` SLA helpers.
+
+### Patch Changes
+
+- ad392cf: Add responsive mobile layouts (<=640px/768px) across BizApps Issues Angular views, panels, tables, and dashboard widgets to prevent horizontal overflow, text crushing, and clipping on narrow viewports while preserving desktop layouts.
+- Updated dependencies [0c7bb92]
+- Updated dependencies [9225bf8]
+  - @mj-biz-apps/issues-entities@7.2.0
+
 ## 7.1.0
 
 ### Minor Changes

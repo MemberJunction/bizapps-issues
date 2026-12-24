@@ -1,5 +1,9 @@
 # @mj-biz-apps/issues-actions
 
+## 7.2.0
+
+No changes in this release.
+
 ## 7.1.0
 
 No changes in this release.
