@@ -1,5 +1,20 @@
 # @mj-biz-apps/issues-server
 
+## 7.2.0
+
+### Minor Changes
+
+- 9225bf8: Add additive `OrganizationID`, `IssueType.ExtensionEntity` (plus `Issue` `SubtypeSelector`), SLA deadline/response timestamps (`FirstResponseDueAt`, `ResolutionDueAt`, `FirstRespondedAt`), optional `ExternalSyncKey`/`ExternalSyncProvider` columns, dual-DB SQL Server + PostgreSQL migrations, and `IssueService` SLA helpers.
+
+### Patch Changes
+
+- Updated dependencies [0c7bb92]
+- Updated dependencies [9225bf8]
+  - @mj-biz-apps/issues-entities@7.2.0
+  - @mj-biz-apps/issues-core@7.2.0
+  - @mj-biz-apps/issues-core-entities-server@7.2.0
+  - @mj-biz-apps/issues-actions@7.2.0
+
 ## 7.1.0
 
 ### Minor Changes
