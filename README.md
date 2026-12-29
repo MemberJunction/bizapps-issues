@@ -155,6 +155,7 @@ pnpm run screenshots:refresh -- --url http://localhost:4209 --out docs/images/re
 
 ### Documentation & Reusable Skills
 
+- **[`docs/BUILT_IN_VIEWS.md`](docs/BUILT_IN_VIEWS.md)** — Catalog of 4 out-of-the-box Kanban, SLA Master-Detail Console, Backlog Pivot, and Intake Trend views with stable deep links & admin governance.
 - **[`docs/SHOWCASE_GUIDE.md`](docs/SHOWCASE_GUIDE.md)** — Complete International Cheese Federation (More Cheese) functional & architectural walkthrough, AI prompts, permission matrix, and test coverage.
 - **[`.claude/skills/refresh-readme-screenshots/SKILL.md`](.claude/skills/refresh-readme-screenshots/SKILL.md)** (mirrored in [`.agents/skills/refresh-readme-screenshots/SKILL.md`](.agents/skills/refresh-readme-screenshots/SKILL.md)) — Reusable coding-agent skill to re-seed, capture, and visually QA README screenshots.
 - **[`docs/README_SCREENSHOTS_PLAYBOOK.md`](docs/README_SCREENSHOTS_PLAYBOOK.md)** — End-to-end screenshot pipeline and 7-point visual QA rubric.
