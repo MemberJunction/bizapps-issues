@@ -1,0 +1,198 @@
+[
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "Name": "Issues: CreatedByPerson Owner",
+      "Description": "Grants the issue creator (Person) and reporting-chain managers Read/Update access and linked attachment propagation.",
+      "PolicyKind": "Owner",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "TargetRecordField": "ID",
+      "PrincipalSourceType": "Person",
+      "PrincipalIDField": "CreatedByPersonID",
+      "VisibilityField": null,
+      "VisibilityTierMapJSON": null,
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "ParentEntityField": null,
+      "ConditionRulesJSON": null,
+      "IsActive": true,
+      "Sequence": 10
+    },
+    "primaryKey": {
+      "ID": "67A3A1DE-677C-49FE-9CF1-4EF38B27FD7B"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "Name": "Issues: ReporterPerson Owner",
+      "Description": "Grants the issue reporter (Person) and reporting-chain managers Read/Update access.",
+      "PolicyKind": "Owner",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "TargetRecordField": "ID",
+      "PrincipalSourceType": "Person",
+      "PrincipalIDField": "ReporterPersonID",
+      "VisibilityField": null,
+      "VisibilityTierMapJSON": null,
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "ParentEntityField": null,
+      "ConditionRulesJSON": null,
+      "IsActive": true,
+      "Sequence": 20
+    },
+    "primaryKey": {
+      "ID": "6BCEFF5D-171A-4A75-8B67-64F15C210416"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "Name": "Issues: Assignee User",
+      "Description": "Grants the polymorphic MJ: Users assignee and reporting-chain managers Read/Update access.",
+      "PolicyKind": "Owner",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "TargetRecordField": "ID",
+      "PrincipalSourceType": "User",
+      "PrincipalIDField": "AssigneeRecordID",
+      "VisibilityField": null,
+      "VisibilityTierMapJSON": null,
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "ParentEntityField": null,
+      "ConditionRulesJSON": "[{\"Field\":\"AssigneeEntityID\",\"Op\":\"=\",\"Values\":[\"E1238F34-2837-EF11-86D4-6045BDEE16E6\"]}]",
+      "IsActive": true,
+      "Sequence": 30
+    },
+    "primaryKey": {
+      "ID": "7FACAD8F-8385-44F9-B15E-1EF02FE3C909"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "Name": "Issues: Assignee Employee",
+      "Description": "Grants the polymorphic MJ: Employees assignee and reporting-chain managers Read/Update access.",
+      "PolicyKind": "Owner",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "TargetRecordField": "ID",
+      "PrincipalSourceType": "Employee",
+      "PrincipalIDField": "AssigneeRecordID",
+      "VisibilityField": null,
+      "VisibilityTierMapJSON": null,
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "ParentEntityField": null,
+      "ConditionRulesJSON": "[{\"Field\":\"AssigneeEntityID\",\"Op\":\"=\",\"Values\":[\"D5238F34-2837-EF11-86D4-6045BDEE16E6\"]}]",
+      "IsActive": true,
+      "Sequence": 40
+    },
+    "primaryKey": {
+      "ID": "3C09F964-33A0-4ECC-861C-CD8E3348635C"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "Name": "Issues: Assignee Person",
+      "Description": "Grants the polymorphic MJ_BizApps_Common: People assignee and reporting-chain managers Read/Update access.",
+      "PolicyKind": "Owner",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "TargetRecordField": "ID",
+      "PrincipalSourceType": "Person",
+      "PrincipalIDField": "AssigneeRecordID",
+      "VisibilityField": null,
+      "VisibilityTierMapJSON": null,
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "ParentEntityField": null,
+      "ConditionRulesJSON": "[{\"Field\":\"AssigneeEntityID\",\"Op\":\"=\",\"Values\":[\"7A94ADA9-7880-4FAE-97D8-DB0E934C3F5F\"]}]",
+      "IsActive": true,
+      "Sequence": 50
+    },
+    "primaryKey": {
+      "ID": "0ECF9FCE-C3B4-4A11-A4E5-F051EC460650"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issue Comments",
+      "Name": "IssueComments: Author Person",
+      "Description": "Grants the comment author (Person) Read/Update access with Source-derived visibility tiers.",
+      "PolicyKind": "Owner",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issue Comments",
+      "TargetRecordField": "ID",
+      "PrincipalSourceType": "Person",
+      "PrincipalIDField": "AuthorPersonID",
+      "VisibilityField": "Source",
+      "VisibilityTierMapJSON": "{\"inbound\":2,\"internal\":1,\"outbound\":2}",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": true,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "ParentEntityField": null,
+      "ConditionRulesJSON": null,
+      "IsActive": true,
+      "Sequence": 10
+    },
+    "primaryKey": {
+      "ID": "8F42D10D-8086-441E-8CA3-BFF119F46701"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issue Comments",
+      "Name": "IssueComments: Parent Issue Inherit",
+      "Description": "Inherits Read and Update grants from the parent Issue via IssueID.",
+      "PolicyKind": "ParentInherit",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "TargetRecordField": "ID",
+      "PrincipalSourceType": null,
+      "PrincipalIDField": null,
+      "VisibilityField": null,
+      "VisibilityTierMapJSON": null,
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": false,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "ParentEntityField": "IssueID",
+      "ConditionRulesJSON": null,
+      "IsActive": true,
+      "Sequence": 20
+    },
+    "primaryKey": {
+      "ID": "F255CB03-6E27-4D27-AEB7-D7C3FB104182"
+    }
+  }
+]

@@ -620,13 +620,11 @@ describe('Issues Pluggable Widgets — Batched ExtraFilter, Summaries & Error Lo
   });
 });
 
-describe('Issues Pluggable Widgets — README Catalog, Changeset & Hygiene Parity', () => {
-  it('lists exact registered widget surfaces in packages/Angular/README.md and includes the changeset', () => {
+describe('Issues Pluggable Widgets — README Catalog & Hygiene Parity', () => {
+  it('lists exact registered widget surfaces in packages/Angular/README.md', () => {
     const readmePath = join(ANGULAR_PKG_ROOT, 'README.md');
-    const changesetPath = join(REPO_ROOT, '.changeset/s6-issues-pluggable-widgets.md');
 
     expect(existsSync(readmePath)).toBe(true);
-    expect(existsSync(changesetPath)).toBe(true);
 
     const readme = readFileSync(readmePath, 'utf8');
     expect(readme).toContain(ISSUES_OPEN_QUEUE_WIDGET_CLASS);

@@ -66,12 +66,14 @@ const TRIAGE_CSS = `
     justify-content: space-between;
     gap: var(--mj-space-3);
     width: 100%;
+    flex-wrap: wrap;
 }
 
 .mji-triage-identity {
     display: flex;
     align-items: center;
     gap: var(--mj-space-3);
+    min-width: 0;
 }
 
 .mji-triage-avatar {
@@ -102,7 +104,7 @@ const TRIAGE_CSS = `
 
 .mji-sla-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: var(--mj-space-3);
 }
 
@@ -153,12 +155,16 @@ const TRIAGE_CSS = `
 .mji-row-meta {
     font-size: var(--mj-text-xs);
     color: var(--mj-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .mji-row-badges {
     display: inline-flex;
     align-items: center;
     gap: var(--mj-space-1-5);
+    flex-wrap: wrap;
 }
 
 .mji-empty-state {
@@ -166,6 +172,53 @@ const TRIAGE_CSS = `
     text-align: center;
     color: var(--mj-text-muted);
     font-size: var(--mj-text-xs);
+}
+
+@media (max-width: 640px) {
+    .mji-triage-page {
+        padding: var(--mj-space-3);
+        gap: var(--mj-space-3);
+    }
+
+    .mji-triage-header.mj-card {
+        --mj-card-padding: var(--mj-space-3) var(--mj-space-4);
+    }
+
+    .mji-triage-header__row {
+        align-items: flex-start;
+    }
+
+    .mji-backlog-body mj-row,
+    .mji-backlog-body .mj-row {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: var(--mj-space-2);
+    }
+
+    .mji-issue-num {
+        min-width: auto;
+    }
+
+    .mji-backlog-body [mjRowContent],
+    .mji-backlog-body .mj-row-content {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .mji-row-title {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .mji-row-meta {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .mji-row-badges {
+        flex: 1 0 100%;
+        justify-content: flex-start;
+    }
 }
 `;
 

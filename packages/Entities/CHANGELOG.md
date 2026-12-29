@@ -1,5 +1,41 @@
 # @mj-biz-apps/issues-entities
 
+## 7.1.0
+
+### Minor Changes
+
+- d57c9f2: New Issues can be saved again on v7 (#130). A new migration registers `Issue.AssigneeRecordUUID` and `Issue.SourceRecordUUID` as read-only EntityFields and, on SQL Server, refreshes `vwIssuesGenerated` and `vwIssues`, so the save no longer fails with "Column name or number of supplied values does not match table definition". The entity class and GraphQL type now carry both fields. The Report Issue modal and the comment box now show why a save failed instead of failing silently, and the modal picks a default Issue Type even when the types load after it opens.
+
+## 7.0.0
+
+### Major Changes
+
+- 98039ee: Release `v7.0.0` for the MemberJunction `6.3` release line (`>=6.3.0-edge.4 <6.4.0`) and BizApps `7.0.0` (`common`, `tasks`), including MJ 6.3 Record Access RLS migrations and metadata sync.
+
+### Minor Changes
+
+- 21b9792: Fix SQL Server `Msg 10609` filtered-index creation failure in `V202612081500__v1.5.x__RecordAccess_RLS` (and its PostgreSQL twin) by filtering on the non-computed `AssigneeEntityID` and `SourceEntityID` columns instead of persisted computed `*RecordUUID` columns.
+- 8dcbd2e: Adopt MJ Core Record Access & Hierarchy RLS framework (Slice 7B): declarative EntityAccessPolicy metadata, persisted AssigneeRecordUUID/SourceRecordUUID columns, dual-DB projection triggers, atomic backfill, and Native/Native RLS filters for Issues and Issue Comments.
+
+### Patch Changes
+
+- 4de1f6a: Add shared `IssueEngineBase` (`BaseEngine` with active `ProviderToUse` override and `CanRead` gating), harden `IssueEngine`, replace repeated Issue Types/Statuses `RunView` waterfalls in Angular views with cached engine lookups, tighten typed `simple` projections with explicit `Fields`, and document the 5-Rule BizApps Performance & Caching Standard in `CLAUDE.md` and `AGENTS.md`.
+
+## 1.5.0
+
+### Minor Changes
+
+- 6090587: `mj sync push --dir metadata` now succeeds on a fresh database.
+  
+  - `metadata/.mj-sync.json` lists every metadata folder in `directoryOrder`, ending with `record-processes`, `ml-training-pipelines`, `ml-models` and `ml-model-scoring-bindings`. Folders left out of the list are pushed afterwards in alphabetical order, so `ml-model-scoring-bindings` was pushed before the model and record process it references and the push rolled back on `FK_MLModelScoringBinding_MLModel`.
+  - The shipped ML model no longer carries `ArtifactFileID`. It pointed at a `__mj.File` row nothing ships, so the push failed on `FK_MLModel_ArtifactFile`. The trained artifact's bytes live on the machine that trained it (MemberJunction/MJ#4991), so the model scores only after it is trained on the host; until then each scheduled scoring run fails with `has no ArtifactFileID` (MemberJunction/MJ#4829).
+- aed3bff: Add the v1.5.0 Metadata_Sync migration. It ships no rows: the only metadata changes since v1.4.0 drop the ML model's ArtifactFileID and reorder the push directories, and the ML records stay out of migrations as the v1.4.x seed explains.
+- 88e4353: Achieve 100% PostgreSQL migration parity for `lts/6.2` / `lts/6.1` (all missing `migrations-pg/*.pg.sql` counterparts added and verified on clean-room PostgreSQL 17).
+
+### Patch Changes
+
+- 934cdc5: Add a `<6.0.0` upper bound to the `@mj-biz-apps/common-entities` dependency range in `@mj-biz-apps/issues-integration-tests` so private packages stay bounded within the current major release line.
+
 ## 1.4.0
 
 ### Minor Changes

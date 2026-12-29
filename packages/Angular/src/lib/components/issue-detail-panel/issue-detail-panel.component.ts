@@ -1,12 +1,13 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RunView, CompositeKey, Metadata } from '@memberjunction/core';
+import { RunView, CompositeKey, Metadata, LogError } from '@memberjunction/core';
 
 import { NavigationService } from '@memberjunction/ng-shared';
 import type { IssueCardItem } from '../issue-kanban/issue-kanban.component';
 import type { mjBizAppsIssuesIssueStatusEntity, mjBizAppsIssuesIssueCommentEntity } from '@mj-biz-apps/issues-entities';
 import { ISSUE_COMMENT_FIELDS, type IssueCommentSimpleRow } from '../../shared/issue-query-types';
+import { SaveWithFeedback } from '../../shared/save-feedback';
 
 /**
  * Escape a value for inlining into an ExtraFilter string literal (NUL-strip + quote doubling).
@@ -49,7 +50,7 @@ const ISSUE_DETAIL_CSS = `
     flex-direction: column;
     z-index: 1000;
     box-shadow: -8px 0 24px rgba(0, 0, 0, 0.4);
-    animation: mjiSlideIn 0.2s ease;
+    animation: mjiSlideIn 0.12s ease;
 }
 
 .mji-drawer-header {
@@ -58,6 +59,7 @@ const ISSUE_DETAIL_CSS = `
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--mj-space-2);
     background: var(--mj-bg-surface-card, #141f36);
 }
 
@@ -65,6 +67,8 @@ const ISSUE_DETAIL_CSS = `
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
+    flex-wrap: wrap;
 }
 
 .mji-drawer-body {
@@ -103,6 +107,7 @@ const ISSUE_DETAIL_CSS = `
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-width: 0;
 }
 
 .mji-stat-label {
@@ -114,6 +119,7 @@ const ISSUE_DETAIL_CSS = `
     font-size: 13px;
     font-weight: 600;
     color: var(--mj-text-primary, #f8fafc);
+    overflow-wrap: anywhere;
 }
 
 .mji-comments-list {
@@ -133,6 +139,8 @@ const ISSUE_DETAIL_CSS = `
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--mj-space-1);
     font-size: 11px;
     color: var(--mj-text-muted, #64748b);
     margin-bottom: 4px;
@@ -143,6 +151,7 @@ const ISSUE_DETAIL_CSS = `
     color: var(--mj-text-secondary, #94a3b8);
     line-height: 1.4;
     margin: 0;
+    overflow-wrap: anywhere;
 }
 
 .mji-composer {
@@ -150,8 +159,13 @@ const ISSUE_DETAIL_CSS = `
     gap: 8px;
 }
 
+.mji-composer .mji-btn {
+    flex-shrink: 0;
+}
+
 .mji-input {
     flex: 1;
+    min-width: 0;
     background: var(--mj-bg-surface-sunken, #090e1a);
     border: 1px solid var(--mj-border-default, #223254);
     border-radius: 6px;
@@ -205,6 +219,38 @@ const ISSUE_DETAIL_CSS = `
 @keyframes mjiSlideIn {
     from { transform: translateX(100%); }
     to { transform: translateX(0); }
+}
+
+.mji-comment-error {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: var(--mj-radius-md, 8px);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    color: var(--mj-status-error-text);
+    background: var(--mj-status-error-bg);
+    border: 1px solid var(--mj-status-error-border);
+}
+
+@media (max-width: 640px) {
+    .mji-drawer {
+        width: 100%;
+        max-width: 100vw;
+        border-left: none;
+    }
+
+    .mji-drawer-header {
+        padding: var(--mj-space-3) var(--mj-space-4);
+    }
+
+    .mji-drawer-body {
+        padding: var(--mj-space-4);
+        gap: var(--mj-space-4);
+    }
+
+    .mji-grid-stats {
+        grid-template-columns: 1fr;
+    }
 }
 `;
 
@@ -302,6 +348,11 @@ const ISSUE_DETAIL_CSS = `
                                 Send
                             </button>
                         </div>
+                        @if (CommentError) {
+                            <div class="mji-comment-error" role="alert">
+                                <i class="fa-solid fa-triangle-exclamation"></i> {{ CommentError }}
+                            </div>
+                        }
                     </div>
                 </div>
             </div>
@@ -319,6 +370,8 @@ export class IssueDetailPanelComponent implements OnInit, OnChanges {
     public Comments: IssueCommentView[] = [];
     public NewComment = '';
     public IsSavingComment = false;
+    /** Why the last comment failed to post; shown under the composer. */
+    public CommentError: string | null = null;
 
     public get CreatedDateLabel(): string {
         if (!this.Issue?.CreatedAt) return '—';
@@ -369,22 +422,25 @@ export class IssueDetailPanelComponent implements OnInit, OnChanges {
     public async PostComment(): Promise<void> {
         if (!this.NewComment.trim() || !this.Issue?.ID || this.IsSavingComment) return;
         this.IsSavingComment = true;
+        this.CommentError = null;
 
         try {
             const md = new Metadata();
             const commentEntity = await md.GetEntityObject<mjBizAppsIssuesIssueCommentEntity>('MJ_BizApps_Issues: Issue Comments');
-            if (commentEntity) {
-                commentEntity.IssueID = this.Issue.ID;
-                commentEntity.Body = this.NewComment.trim();
-                commentEntity.Source = 'internal';
-                const success = await commentEntity.Save();
-                if (success) {
-                    this.NewComment = '';
-                    await this.LoadComments();
-                }
+            commentEntity.IssueID = this.Issue.ID;
+            commentEntity.Body = this.NewComment.trim();
+            commentEntity.Source = 'internal';
+            const outcome = await SaveWithFeedback(commentEntity, `IssueDetailPanel.PostComment (issue ${this.Issue.ID})`, 'Could not post the comment.');
+            if (outcome.Success) {
+                this.NewComment = '';
+                await this.LoadComments();
+            } else {
+                this.CommentError = outcome.ErrorMessage;
             }
         } catch (e) {
-            console.error('[IssueDetail] Failed to save comment:', e);
+            // GetEntityObject or the comment reload failed; SaveWithFeedback handles save errors.
+            this.CommentError = `Could not post the comment: ${e instanceof Error ? e.message : String(e)}`;
+            LogError(`IssueDetailPanel.PostComment (issue ${this.Issue?.ID}): ${this.CommentError}`);
         } finally {
             this.IsSavingComment = false;
             this.cdr.detectChanges();

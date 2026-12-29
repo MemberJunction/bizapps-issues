@@ -14,7 +14,11 @@
     "ml-training-pipelines",
     "ml-models",
     "ml-model-scoring-bindings",
-    "chief-of-staff-skills"
+    "chief-of-staff-skills",
+    "entity-access-policies",
+    "row-level-security-filters",
+    "user-views",
+    "resource-permissions"
   ],
   "sqlLogging": {
     "enabled": true,
