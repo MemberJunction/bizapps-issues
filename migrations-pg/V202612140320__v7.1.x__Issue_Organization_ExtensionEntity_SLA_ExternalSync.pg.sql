@@ -1766,7 +1766,7 @@ END $$;
          )
          VALUES
          (
-            '51158079-2644-4c1e-878c-1ce58f4155eb',
+            'a89e02fb-5705-415d-ae77-4dc8fae35494',
             '7124a46d-ea35-4c8b-bbbb-f19287ed0f9b', -- Entity: MJ_BizApps_Issues: Issue Comments
             (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '7124a46d-ea35-4c8b-bbbb-f19287ed0f9b'),
             'Issue',
