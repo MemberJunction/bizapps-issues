@@ -275,13 +275,13 @@ export class IssueHeroHeaderPanel extends BaseFormPanel<mjBizAppsIssuesIssueEnti
     private cdr = inject(ChangeDetectorRef);
     public IsCollapsed = false;
 
-    private get StorageKey(): string {
+    private get storageKey(): string {
         const id = this.Record?.ID ? String(this.Record.ID).toLowerCase() : 'new';
         return `mj.issueHero.collapsed.${id}`;
     }
 
     public ngOnInit(): void {
-        const raw = UserInfoEngine.Instance.GetSetting(this.StorageKey);
+        const raw = UserInfoEngine.Instance.GetSetting(this.storageKey);
         if (raw) {
             try {
                 this.IsCollapsed = JSON.parse(raw) === true;
@@ -294,7 +294,7 @@ export class IssueHeroHeaderPanel extends BaseFormPanel<mjBizAppsIssuesIssueEnti
 
     public ToggleCollapse(): void {
         this.IsCollapsed = !this.IsCollapsed;
-        UserInfoEngine.Instance.SetSettingDebounced(this.StorageKey, JSON.stringify(this.IsCollapsed));
+        UserInfoEngine.Instance.SetSettingDebounced(this.storageKey, JSON.stringify(this.IsCollapsed));
         this.cdr.markForCheck();
     }
 

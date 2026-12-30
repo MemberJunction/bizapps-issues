@@ -25,8 +25,8 @@ interface TestTypeRow {
 }
 
 interface EngineCacheBacking {
-  _IssueStatuses: mjBizAppsIssuesIssueStatusEntity[];
-  _IssueTypes: mjBizAppsIssuesIssueTypeEntity[];
+  _issueStatuses: mjBizAppsIssuesIssueStatusEntity[];
+  _issueTypes: mjBizAppsIssuesIssueTypeEntity[];
   _activeProvider?: IMetadataProvider;
 }
 
@@ -53,8 +53,8 @@ function asTypeEntities(rows: TestTypeRow[]): mjBizAppsIssuesIssueTypeEntity[] {
 
 function seedEngineCache(engine: IssueEngine | IssueEngineBase): void {
   const backing = engine as object as EngineCacheBacking;
-  backing._IssueStatuses = asStatusEntities(STATUSES);
-  backing._IssueTypes = asTypeEntities(TYPES);
+  backing._issueStatuses = asStatusEntities(STATUSES);
+  backing._issueTypes = asTypeEntities(TYPES);
   backing._activeProvider = undefined;
 }
 
