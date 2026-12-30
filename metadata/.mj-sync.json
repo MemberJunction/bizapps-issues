@@ -18,7 +18,8 @@
     "entity-access-policies",
     "row-level-security-filters",
     "user-views",
-    "resource-permissions"
+    "resource-permissions",
+    "record-digest-type-sources"
   ],
   "sqlLogging": {
     "enabled": true,

@@ -16,6 +16,7 @@ import '@mj-biz-apps/issues-core';
 // Server-side entity subclasses — must come after issues-entities so the
 // priority-2 @RegisterClass registrations win over the priority-1 client entities.
 import { LoadBizAppsIssuesEntitiesServer } from '@mj-biz-apps/issues-core-entities-server';
+import { LoadIssuesRecordDigestProviders } from './custom/record-digest-providers.js';
 
 // Import generated GraphQL resolvers
 import './generated/generated.js';
@@ -36,13 +37,51 @@ export const RESOLVER_PATHS = [resolve(__dirname, 'generated/generated.{js,ts}')
 
 /**
  * Bootstrap function called by DynamicPackageLoader during MJAPI startup.
- * The static imports above handle all registration; this function ensures the
- * module is fully evaluated.
+ * The static imports above handle all registration; this function ensures
+ * the module is fully evaluated.
  */
 export function LoadBizAppsIssuesServer(): void {
   // Static imports above ensure entities/actions/core/resolvers are registered.
   // Explicitly load the server-side entity subclasses so their priority-2
   // @RegisterClass registrations (e.g. IssueEntityServer) fire and win.
   LoadBizAppsIssuesEntitiesServer();
+  // Register BizApps Issues Record Digest source providers (`issues.org.recent`,
+  // `issues.person.recent`) with startup-order-independent registry wiring.
+  LoadIssuesRecordDigestProviders();
   void CLASS_REGISTRATIONS;
 }
+
+export {
+  ISSUES_DIGEST_OWNER_APP,
+  ISSUES_DIGEST_TYPE_IDS,
+  ISSUES_DIGEST_PROVIDER_KEYS,
+  SanitizeDigestEvidenceText,
+  ComputeIssueSlaStatus,
+  IssuesOrgRecentDigestProvider,
+  IssuesPersonRecentDigestProvider,
+  CreateIssuesRecordDigestProviders,
+  RegisterIssuesRecordDigestProviders,
+  LoadIssuesRecordDigestProviders,
+  type IssueSlaIndicator,
+  type IssueSlaEvaluation,
+  type IssueDigestFieldName,
+  type IssueDigestRow,
+  type RecordDigestSourceKindLike,
+  type RecordDigestTrustTierLike,
+  type RecordDigestIdentityStatusLike,
+  type RecordDigestLimitReasonLike,
+  type RecordDigestEpochScopeKindLike,
+  type RecordDigestBuildLimitsLike,
+  type RecordDigestProfileInputLike,
+  type RecordDigestTypeSourceLike,
+  type RecordDigestTypeLike,
+  type RecordDigestEvidenceItemLike,
+  type RecordDigestDisambiguationCandidateLike,
+  type RecordDigestRevocationDependencyLike,
+  type RecordDigestSourceEstimateLike,
+  type RecordDigestSourceValidationResultLike,
+  type RecordDigestCollectionContextLike,
+  type RecordDigestCollectionResultLike,
+  type RecordDigestSourceProviderContract,
+  type RecordDigestSourceProviderRegistryLike,
+} from './custom/record-digest-providers.js';
