@@ -190,6 +190,34 @@ describe('migrations register every added column as an EntityField (issue #130)'
             expect(refreshed.test(later) || recreated.test(later), `${view} must be refreshed after V202612081500`).toBe(true);
         }
     });
+
+    for (const dialect of ['sqlserver', 'postgresql'] as const) {
+        it(`${dialect}: vwIssueComments exposes the Issue virtual column and registers its EntityField (#133)`, () => {
+            const migrations = loadMigrations(dialect);
+            const blocks = entityFieldInsertBlocks(migrations);
+            expect(isRegistered('Issue', blocks), 'Issue Comments.Issue EntityField must be registered').toBe(true);
+
+            const corpus = migrations.map((m) => stripComments(m.sql)).join('\n');
+            const issueColInView =
+                dialect === 'sqlserver'
+                    ? /\.\[IssueNumber\]\s+AS\s+\[Issue\]/i
+                    : /\."IssueNumber"\s+AS\s+"Issue"/i;
+            expect(issueColInView.test(corpus), `vwIssueComments must project IssueNumber AS Issue on ${dialect}`).toBe(true);
+        });
+
+        it(`${dialect}: vwIssuesGenerated exposes the Organization virtual column and registers its EntityField (#133)`, () => {
+            const migrations = loadMigrations(dialect);
+            const blocks = entityFieldInsertBlocks(migrations);
+            expect(isRegistered('Organization', blocks), 'Issues.Organization EntityField must be registered').toBe(true);
+
+            const corpus = migrations.map((m) => stripComments(m.sql)).join('\n');
+            const orgColInView =
+                dialect === 'sqlserver'
+                    ? /Organization_OrganizationID\.\[Name\]\s+AS\s+\[Organization\]/i
+                    : /Organization_OrganizationID\."Name"\s+AS\s+"Organization"/i;
+            expect(orgColInView.test(corpus), `vwIssuesGenerated must project Organization Name AS Organization on ${dialect}`).toBe(true);
+        });
+    }
 });
 
 /**

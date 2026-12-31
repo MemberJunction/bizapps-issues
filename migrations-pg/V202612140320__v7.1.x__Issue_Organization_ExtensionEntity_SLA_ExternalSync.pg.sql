@@ -358,7 +358,8 @@ SELECT
     mjBizAppsCommonPerson_ReporterPersonID."DisplayName" AS "ReporterPerson",
     MJEntity_AssigneeEntityID."Name" AS "AssigneeEntity",
     MJEntity_SourceEntityID."Name" AS "SourceEntity",
-    mjBizAppsCommonPerson_CreatedByPersonID."DisplayName" AS "CreatedByPerson"
+    mjBizAppsCommonPerson_CreatedByPersonID."DisplayName" AS "CreatedByPerson",
+    mjBizAppsCommonOrganization_OrganizationID."Name" AS "Organization"
 FROM
     "__mj_bizappsissues"."Issue" AS i
 LEFT OUTER JOIN
@@ -385,6 +386,10 @@ LEFT OUTER JOIN
     "__mj_bizappscommon"."Person" AS mjBizAppsCommonPerson_CreatedByPersonID
   ON
     "i"."CreatedByPersonID" = mjBizAppsCommonPerson_CreatedByPersonID."ID"
+LEFT OUTER JOIN
+    "__mj_bizappscommon"."Organization" AS mjBizAppsCommonOrganization_OrganizationID
+  ON
+    "i"."OrganizationID" = mjBizAppsCommonOrganization_OrganizationID."ID"
 $vsql$;
   v_target_reloptions TEXT[];
   v_needs_rls_opts BOOLEAN := FALSE;
@@ -1761,7 +1766,7 @@ END $$;
          )
          VALUES
          (
-            '51158079-2644-4c1e-878c-1ce58f4155eb',
+            'a89e02fb-5705-415d-ae77-4dc8fae35494',
             '7124a46d-ea35-4c8b-bbbb-f19287ed0f9b', -- Entity: MJ_BizApps_Issues: Issue Comments
             (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '7124a46d-ea35-4c8b-bbbb-f19287ed0f9b'),
             'Issue',
@@ -1839,6 +1844,68 @@ END $$;
             false,
             true,
             false,
+            false,
+            NULL,
+            NULL,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            'Search',
+            NOW(),
+            NOW()
+         )
+      ON CONFLICT DO NOTHING;
+
+         INSERT INTO __mj."EntityField"
+         (
+            "ID",
+            "EntityID",
+            "Sequence",
+            "Name",
+            "DisplayName",
+            "Description",
+            "Type",
+            "Length",
+            "Precision",
+            "Scale",
+            "AllowsNull",
+            "DefaultValue",
+            "AutoIncrement",
+            "AllowUpdateAPI",
+            "IsVirtual",
+            "IsComputed",
+            "RelatedEntityID",
+            "RelatedEntityFieldName",
+            "IsNameField",
+            "IncludeInUserSearchAPI",
+            "IncludeRelatedEntityNameFieldInBaseView",
+            "DefaultInView",
+            "IsPrimaryKey",
+            "IsUnique",
+            "RelatedEntityDisplayType",
+            "__mj_CreatedAt",
+            "__mj_UpdatedAt"
+         )
+         VALUES
+         (
+            'f82e6560-5072-4976-a3ff-6751eaa97587',
+            '65e7dad5-9930-4140-9a38-2184eb0097da', -- Entity: MJ_BizApps_Issues: Issues
+            (SELECT COALESCE(MAX("Sequence"), 0) + 1 FROM __mj."EntityField" WHERE "EntityID" = '65e7dad5-9930-4140-9a38-2184eb0097da'),
+            'Organization',
+            'Organization',
+            NULL,
+            'nvarchar',
+            510,
+            0,
+            0,
+            true,
+            NULL,
+            false,
+            false,
+            true,
             false,
             NULL,
             NULL,
@@ -2023,3 +2090,109 @@ BEGIN
     RETURN QUERY SELECT * FROM __mj_bizappsissues."vwIssueTypes" WHERE "ID" = p_id;
 END;
 $function$;
+
+-- ===================== vwIssueComments & IssueComment CRUD (Issue virtual field parity) =====================
+
+DROP VIEW IF EXISTS __mj_bizappsissues."vwIssueComments" CASCADE;
+CREATE VIEW __mj_bizappsissues."vwIssueComments" AS
+SELECT
+    i."ID",
+    i."IssueID",
+    i."Body",
+    i."AuthorPersonID",
+    i."AuthorEmail",
+    i."Source",
+    i."__mj_CreatedAt",
+    i."__mj_UpdatedAt",
+    mjbizappsissuesissue_issueid."IssueNumber" AS "Issue",
+    mjbizappscommonperson_authorpersonid."DisplayName" AS "AuthorPerson"
+FROM __mj_bizappsissues."IssueComment" i
+LEFT JOIN __mj_bizappsissues."Issue" mjbizappsissuesissue_issueid
+    ON i."IssueID" = mjbizappsissuesissue_issueid."ID"
+LEFT JOIN __mj_bizappscommon."Person" mjbizappscommonperson_authorpersonid
+    ON i."AuthorPersonID" = mjbizappscommonperson_authorpersonid."ID";
+
+DO $$ BEGIN GRANT SELECT ON __mj_bizappsissues."vwIssueComments" TO "cdp_UI", "cdp_Developer", "cdp_Integration"; EXCEPTION WHEN others THEN NULL; END $$;
+
+CREATE OR REPLACE FUNCTION __mj_bizappsissues."spCreateIssueComment"(
+    p_id uuid DEFAULT NULL::uuid,
+    p_issueid uuid DEFAULT NULL::uuid,
+    p_body text DEFAULT NULL::text,
+    p_authorpersonid_clear boolean DEFAULT false,
+    p_authorpersonid uuid DEFAULT NULL::uuid,
+    p_authoremail_clear boolean DEFAULT false,
+    p_authoremail character varying DEFAULT NULL::character varying,
+    p_source character varying DEFAULT NULL::character varying
+)
+RETURNS SETOF __mj_bizappsissues."vwIssueComments"
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_new_id UUID;
+BEGIN
+    v_new_id := COALESCE(p_id, gen_random_uuid());
+    INSERT INTO __mj_bizappsissues."IssueComment"
+        (
+            "ID",
+            "IssueID",
+            "Body",
+            "AuthorPersonID",
+            "AuthorEmail",
+            "Source"
+        )
+    VALUES
+        (
+            v_new_id,
+            p_issueid,
+            p_body,
+            CASE WHEN p_authorpersonid_clear = true THEN NULL ELSE COALESCE(p_authorpersonid, NULL) END,
+            CASE WHEN p_authoremail_clear = true THEN NULL ELSE COALESCE(p_authoremail, NULL) END,
+            COALESCE(p_source, 'internal')
+        );
+
+    RETURN QUERY
+    SELECT * FROM __mj_bizappsissues."vwIssueComments"
+    WHERE "ID" = v_new_id;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION __mj_bizappsissues."spUpdateIssueComment"(
+    p_id uuid,
+    p_issueid uuid DEFAULT NULL::uuid,
+    p_body text DEFAULT NULL::text,
+    p_authorpersonid_clear boolean DEFAULT false,
+    p_authorpersonid uuid DEFAULT NULL::uuid,
+    p_authoremail_clear boolean DEFAULT false,
+    p_authoremail character varying DEFAULT NULL::character varying,
+    p_source character varying DEFAULT NULL::character varying
+)
+RETURNS SETOF __mj_bizappsissues."vwIssueComments"
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE __mj_bizappsissues."IssueComment"
+    SET
+        "IssueID" = COALESCE(p_issueid, "IssueID"),
+        "Body" = COALESCE(p_body, "Body"),
+        "AuthorPersonID" = CASE WHEN p_authorpersonid_clear = true THEN NULL ELSE COALESCE(p_authorpersonid, "AuthorPersonID") END,
+        "AuthorEmail" = CASE WHEN p_authoremail_clear = true THEN NULL ELSE COALESCE(p_authoremail, "AuthorEmail") END,
+        "Source" = COALESCE(p_source, "Source")
+    WHERE
+        "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM __mj_bizappsissues."vwIssueComments"
+    WHERE "ID" = p_id;
+END;
+$function$;
+
+DO $$ BEGIN GRANT EXECUTE ON FUNCTION __mj_bizappsissues."spCreateIssueComment" TO "cdp_UI", "cdp_Developer", "cdp_Integration"; EXCEPTION WHEN others THEN NULL; END $$;
+DO $$ BEGIN GRANT EXECUTE ON FUNCTION __mj_bizappsissues."spUpdateIssueComment" TO "cdp_UI", "cdp_Developer", "cdp_Integration"; EXCEPTION WHEN others THEN NULL; END $$;
