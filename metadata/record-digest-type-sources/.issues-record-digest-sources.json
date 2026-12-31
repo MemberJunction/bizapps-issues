@@ -1,0 +1,48 @@
+[
+  {
+    "fields": {
+      "RecordDigestTypeID": "15E94300-9094-4DAF-9A46-7EA3B260782C",
+      "SourceKey": "issues.org.recent",
+      "OwnerApp": "BizApps Issues",
+      "Kind": "Plugin",
+      "ProviderKey": "issues.org.recent",
+      "ProviderVersion": "1.0.0",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "AllowedFieldsJSON": "[\"ID\",\"IssueNumber\",\"Title\",\"Description\",\"IssueType\",\"Status\",\"Severity\",\"Priority\",\"OrganizationID\",\"Organization\",\"ReporterPersonID\",\"ReporterPerson\",\"AssigneeEntityID\",\"AssigneeRecordID\",\"AssigneeRecordUUID\",\"SourceEntityID\",\"SourceRecordID\",\"SourceRecordUUID\",\"AppScope\",\"IsCriticalEscalation\",\"PredictedEscalationRiskBand\",\"PredictedEscalationScoredAt\",\"FirstResponseDueAt\",\"FirstRespondedAt\",\"ResolutionDueAt\",\"ResolvedAt\",\"ClosedAt\",\"CommentsCount\",\"__mj_CreatedAt\",\"__mj_UpdatedAt\"]",
+      "Guidance": "Collect recent open (or configured) issues directly associated with or sourced from the target Organization, highlighting severity, priority, escalation risk, SLA health, and comment activity under RLS/FLS.",
+      "Sequence": 70,
+      "TrustTier": "High",
+      "MaxRecords": 15,
+      "MaxDepth": 1,
+      "MaxCostUSD": 0,
+      "ConfigurationJSON": "{\"lookbackDays\":180,\"includeClosed\":false}",
+      "Enabled": true
+    },
+    "primaryKey": {
+      "ID": "29227AFB-6FC2-47AE-9A49-C0CD4EF3E8A1"
+    }
+  },
+  {
+    "fields": {
+      "RecordDigestTypeID": "49A96E4D-F633-41F8-A0C3-ACA8FD58D679",
+      "SourceKey": "issues.person.recent",
+      "OwnerApp": "BizApps Issues",
+      "Kind": "Plugin",
+      "ProviderKey": "issues.person.recent",
+      "ProviderVersion": "1.0.0",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Issues: Issues",
+      "AllowedFieldsJSON": "[\"ID\",\"IssueNumber\",\"Title\",\"Description\",\"IssueType\",\"Status\",\"Severity\",\"Priority\",\"OrganizationID\",\"Organization\",\"ReporterPersonID\",\"ReporterPerson\",\"AssigneeEntityID\",\"AssigneeRecordID\",\"AssigneeRecordUUID\",\"SourceEntityID\",\"SourceRecordID\",\"SourceRecordUUID\",\"AppScope\",\"IsCriticalEscalation\",\"PredictedEscalationRiskBand\",\"PredictedEscalationScoredAt\",\"FirstResponseDueAt\",\"FirstRespondedAt\",\"ResolutionDueAt\",\"ResolvedAt\",\"ClosedAt\",\"CommentsCount\",\"__mj_CreatedAt\",\"__mj_UpdatedAt\"]",
+      "Guidance": "Collect recent open (or configured) issues reported by or assigned to the target Person, highlighting severity, priority, escalation risk, SLA health, and comment activity under RLS/FLS.",
+      "Sequence": 70,
+      "TrustTier": "High",
+      "MaxRecords": 15,
+      "MaxDepth": 1,
+      "MaxCostUSD": 0,
+      "ConfigurationJSON": "{\"lookbackDays\":180,\"includeClosed\":false}",
+      "Enabled": true
+    },
+    "primaryKey": {
+      "ID": "BB8ADBB2-FE36-4B7F-8A10-9673ECECE418"
+    }
+  }
+]

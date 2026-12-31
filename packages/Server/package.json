@@ -14,7 +14,8 @@
   "scripts": {
     "prebuild": "mj codegen manifest --exclude-packages @memberjunction --output ./src/generated/class-registrations-manifest.ts || echo 'Warning: mj codegen manifest not available, using existing manifest'",
     "build": "tsc && tsc-alias -f",
-    "test": "echo \"No tests configured yet\""
+    "test": "tsc -p tsconfig.typecheck.json && vitest run",
+    "test:watch": "vitest"
   },
   "author": "MemberJunction.com",
   "license": "BUSL-1.1",
@@ -22,7 +23,8 @@
     "@mj-biz-apps/common-entities": "7.0.0",
     "@mj-biz-apps/tasks-entities": "7.0.0",
     "@types/node": "^22.10.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
   },
   "dependencies": {
     "@mj-biz-apps/issues-actions": "7.1.0",
