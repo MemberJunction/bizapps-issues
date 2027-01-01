@@ -1,5 +1,24 @@
 # @mj-biz-apps/issues-core-entities-server
 
+## 7.2.0
+
+### Minor Changes
+
+- 741a286: Complete PostgreSQL migration parity for `vwIssueComments` (`Issue` projection), `vwIssuesGenerated` / `vwIssues` (`Organization` projection and EntityField), and align the `Issue Comments.Issue` EntityField ID with the SQL Server migration.
+- f628794: Add MemberJunction Unified Inbox notification support for BizApps Issues:
+  - Seed 4 `MJ: User Notification Types` metadata records (`Issues: Issue Assigned`, `Issues: SLA Breaching / Breached`, `Issues: Comment & Mention`, `Issues: Status Changed`) in `metadata/notification-types/` and register `"notification-types"` in `metadata/.mj-sync.json` `directoryOrder`.
+  - Wire server-side `NotificationEngine` dispatch and `ActionCompletedAt` auto-completion hooks in `IssueEntityServer` (assignment with High runtime priority for Critical/High issues, reassignment completion stamping, status resolution/closure completion stamping across assignment + SLA alerts, and reopen Normal priority notifications) and `IssueCommentEntityServer` (deduplicated comment & `@mention` notifications).
+  - Add idempotent server-side `IssueSlaNotifier` for `Issues: SLA Breaching / Breached` alerts to assignees and queue leads, and document all notification contracts in `docs/NOTIFICATIONS.md`.
+
+### Patch Changes
+
+- Updated dependencies [0c7bb92]
+- Updated dependencies [d5acbde]
+- Updated dependencies [9225bf8]
+- Updated dependencies [741a286]
+  - @mj-biz-apps/issues-entities@7.2.0
+  - @mj-biz-apps/issues-core@7.2.0
+
 ## 7.1.0
 
 ### Patch Changes

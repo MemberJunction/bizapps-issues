@@ -14,9 +14,74 @@
     <mj-collapsible-panel
         SectionKey="details"
         SectionName="Details"
-        Icon="fa fa-align-left"
+        Icon="fa-solid fa-align-left"
         [Form]="this"
         [FormContext]="formContext">
+        <mj-form-field 
+            [Record]="record"
+            [ShowLabel]="true"
+            FieldName="AssigneeRecordUUID"
+            Type="textbox"
+            [EditMode]="EditMode"
+            [FormContext]="formContext"
+        ></mj-form-field>
+        <mj-form-field 
+            [Record]="record"
+            [ShowLabel]="true"
+            FieldName="SourceRecordUUID"
+            Type="textbox"
+            [EditMode]="EditMode"
+            [FormContext]="formContext"
+        ></mj-form-field>
+        <mj-form-field 
+            [Record]="record"
+            [ShowLabel]="true"
+            FieldName="OrganizationID"
+            Type="textbox"
+            [EditMode]="EditMode"
+            [FormContext]="formContext"
+            LinkType="Record"
+        ></mj-form-field>
+        <mj-form-field 
+            [Record]="record"
+            [ShowLabel]="true"
+            FieldName="FirstResponseDueAt"
+            Type="datepicker"
+            [EditMode]="EditMode"
+            [FormContext]="formContext"
+        ></mj-form-field>
+        <mj-form-field 
+            [Record]="record"
+            [ShowLabel]="true"
+            FieldName="ResolutionDueAt"
+            Type="datepicker"
+            [EditMode]="EditMode"
+            [FormContext]="formContext"
+        ></mj-form-field>
+        <mj-form-field 
+            [Record]="record"
+            [ShowLabel]="true"
+            FieldName="FirstRespondedAt"
+            Type="datepicker"
+            [EditMode]="EditMode"
+            [FormContext]="formContext"
+        ></mj-form-field>
+        <mj-form-field 
+            [Record]="record"
+            [ShowLabel]="true"
+            FieldName="ExternalSyncKey"
+            Type="textbox"
+            [EditMode]="EditMode"
+            [FormContext]="formContext"
+        ></mj-form-field>
+        <mj-form-field 
+            [Record]="record"
+            [ShowLabel]="true"
+            FieldName="ExternalSyncProvider"
+            Type="textbox"
+            [EditMode]="EditMode"
+            [FormContext]="formContext"
+        ></mj-form-field>
 
     </mj-collapsible-panel>
 
@@ -24,7 +89,7 @@
     <mj-collapsible-panel
         SectionKey="issueOverview"
         SectionName="Issue Overview"
-        Icon="fa fa-info-circle"
+        Icon="fa-solid fa-circle-info"
         [Form]="this"
         [FormContext]="formContext">
         <mj-form-field 
@@ -90,7 +155,7 @@
     <mj-collapsible-panel
         SectionKey="classification"
         SectionName="Classification"
-        Icon="fa fa-tags"
+        Icon="fa-solid fa-tags"
         [Form]="this"
         [FormContext]="formContext">
         <mj-form-field 
@@ -134,7 +199,7 @@
     <mj-collapsible-panel
         SectionKey="stakeholders"
         SectionName="Stakeholders"
-        Icon="fa fa-users"
+        Icon="fa-solid fa-users"
         [Form]="this"
         [FormContext]="formContext">
         <mj-form-field 
@@ -186,7 +251,7 @@
     <mj-collapsible-panel
         SectionKey="context"
         SectionName="Context"
-        Icon="fa fa-link"
+        Icon="fa-solid fa-link"
         [Form]="this"
         [FormContext]="formContext">
         <mj-form-field 
@@ -213,7 +278,7 @@
     <mj-collapsible-panel
         SectionKey="timeline"
         SectionName="Timeline"
-        Icon="fa fa-calendar-alt"
+        Icon="fa-solid fa-calendar-alt"
         [Form]="this"
         [FormContext]="formContext">
         <mj-form-field 
@@ -248,7 +313,7 @@
     <mj-collapsible-panel
         SectionKey="escalationIntelligence"
         SectionName="Escalation Intelligence"
-        Icon="fa fa-exclamation-triangle"
+        Icon="fa-solid fa-exclamation-triangle"
         [Form]="this"
         [FormContext]="formContext">
         <mj-form-field 
@@ -290,7 +355,7 @@
     <mj-collapsible-panel
         SectionKey="systemMetadata"
         SectionName="System Metadata"
-        Icon="fa fa-cog"
+        Icon="fa-solid fa-gear"
         [Form]="this"
         [FormContext]="formContext">
         <mj-form-field 
@@ -322,7 +387,7 @@
     <mj-collapsible-panel
         SectionKey="mJBizAppsIssuesIssueComments"
         SectionName="Issue Comments"
-        Icon="fa fa-table"
+        Icon="fa-solid fa-table"
         Variant="related-entity"
         [Form]="this"
         [FormContext]="formContext"

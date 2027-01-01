@@ -124,6 +124,153 @@
           "primaryKey": {
             "ID": "F49E6CED-4AEB-4676-B53F-72A830C2C756"
           }
+        },
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "IssuesSlaHealthWidget",
+            "Namespace": "Issues/Widgets",
+            "Version": "1.0.0",
+            "Title": "SLA & Triage Health",
+            "Description": "Live SLA attainment, overdue response and resolution targets, and untriaged issue backlog.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "IssuesSlaHealthWidget",
+            "Icon": "fa-solid fa-stopwatch-20",
+            "Category": "Issues",
+            "SupportedSurfaces": "home,dashboard,desktop-widget,companion",
+            "Specification": {
+              "name": "IssuesSlaHealthWidget",
+              "namespace": "Issues/Widgets",
+              "version": "1.0.0",
+              "title": "SLA & Triage Health",
+              "description": "Live SLA attainment, overdue response and resolution targets, and untriaged issue backlog.",
+              "type": "widget",
+              "driverClass": "IssuesSlaHealthWidget",
+              "defaultColSpan": 6,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "desktop-widget",
+                "companion"
+              ]
+            }
+          },
+          "primaryKey": {
+            "ID": "E5254666-9DD2-4F00-BBCE-D975B6E83BBD"
+          }
+        },
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "IssuesStatusBreakdownWidget",
+            "Namespace": "Issues/Widgets",
+            "Version": "1.0.0",
+            "Title": "Issue Status Breakdown",
+            "Description": "Distribution of active, resolved, and closed issues across workflow statuses and severity tiers.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "IssuesStatusBreakdownWidget",
+            "Icon": "fa-solid fa-chart-bar",
+            "Category": "Issues",
+            "SupportedSurfaces": "home,dashboard,desktop-widget",
+            "Specification": {
+              "name": "IssuesStatusBreakdownWidget",
+              "namespace": "Issues/Widgets",
+              "version": "1.0.0",
+              "title": "Issue Status Breakdown",
+              "description": "Distribution of active, resolved, and closed issues across workflow statuses and severity tiers.",
+              "type": "widget",
+              "driverClass": "IssuesStatusBreakdownWidget",
+              "defaultColSpan": 6,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "desktop-widget"
+              ]
+            }
+          },
+          "primaryKey": {
+            "ID": "F0A31486-258F-463E-B85F-86606899CC47"
+          }
+        },
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "IssuesRecentActivityWidget",
+            "Namespace": "Issues/Widgets",
+            "Version": "1.0.0",
+            "Title": "Recent Issue Activity",
+            "Description": "Latest comments and updates across tracked issues with direct links to each thread.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "IssuesRecentActivityWidget",
+            "Icon": "fa-solid fa-comments",
+            "Category": "Issues",
+            "SupportedSurfaces": "home,dashboard,tray,companion",
+            "Specification": {
+              "name": "IssuesRecentActivityWidget",
+              "namespace": "Issues/Widgets",
+              "version": "1.0.0",
+              "title": "Recent Issue Activity",
+              "description": "Latest comments and updates across tracked issues with direct links to each thread.",
+              "type": "widget",
+              "driverClass": "IssuesRecentActivityWidget",
+              "defaultColSpan": 6,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "tray",
+                "companion"
+              ]
+            }
+          },
+          "primaryKey": {
+            "ID": "94ABD745-20B1-4B8E-B93D-B670E118C236"
+          }
+        },
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "IssuesQuickReportWidget",
+            "Namespace": "Issues/Widgets",
+            "Version": "1.0.0",
+            "Title": "Quick Report Issue",
+            "Description": "Submit a new bug, feedback item, or support request directly from Home or any dashboard.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "IssuesQuickReportWidget",
+            "Icon": "fa-solid fa-circle-plus",
+            "Category": "Issues",
+            "SupportedSurfaces": "home,dashboard,tray,companion",
+            "Specification": {
+              "name": "IssuesQuickReportWidget",
+              "namespace": "Issues/Widgets",
+              "version": "1.0.0",
+              "title": "Quick Report Issue",
+              "description": "Submit a new bug, feedback item, or support request directly from Home or any dashboard.",
+              "type": "widget",
+              "driverClass": "IssuesQuickReportWidget",
+              "defaultColSpan": 4,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "tray",
+                "companion"
+              ]
+            }
+          },
+          "primaryKey": {
+            "ID": "5EC1461A-0BD5-442C-8B97-26CB49EE4153"
+          }
         }
       ]
     },

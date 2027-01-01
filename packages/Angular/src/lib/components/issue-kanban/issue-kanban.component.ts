@@ -109,6 +109,7 @@ const ISSUE_KANBAN_CSS = `
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
 }
 
 .mji-issue-num {
@@ -122,6 +123,7 @@ const ISSUE_KANBAN_CSS = `
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
 }
 
 .mji-pill {
@@ -177,6 +179,12 @@ const ISSUE_KANBAN_CSS = `
     font-size: 11.5px;
     color: var(--mj-text-muted, #64748b);
     font-style: italic;
+}
+
+@media (max-width: 640px) {
+    .mji-column {
+        flex: 0 0 min(290px, 85vw);
+    }
 }
 `;
 

@@ -48,7 +48,7 @@ vi.mock('../IssueEngine.js', () => ({
   },
 }));
 
-import { IssueService } from '../IssueService.js';
+import { EvaluateIssueSlaStatus, IssueService } from '../IssueService.js';
 
 interface FakeIssue {
   [key: string]: unknown;
@@ -156,5 +156,96 @@ describe('IssueService.Close (thin wrapper)', () => {
     expect(ok).toBe(true);
     expect(issue.StatusID).toBe('S-CLOSED'); // the IsTerminal status
     expect(issue.Save).toHaveBeenCalledOnce();
+  });
+});
+
+describe('IssueService SLA, OrganizationID & ExternalSync support', () => {
+  it('propagates OrganizationID, SLA timestamps, and external sync fields on CreateIssue', async () => {
+    const issue = makeFakeIssue();
+    getEntityObjectMock.mockResolvedValueOnce(issue);
+    const firstDue = new Date('2026-12-14T04:00:00Z');
+    const resDue = new Date('2026-12-15T04:00:00Z');
+
+    const result = await new IssueService().CreateIssue(
+      {
+        Title: 'MFA lockout',
+        IssueTypeID: 'T-BUG',
+        OrganizationID: 'ORG-123',
+        FirstResponseDueAt: firstDue,
+        ResolutionDueAt: resDue,
+        ExternalSyncKey: 'T20261214.0001',
+        ExternalSyncProvider: 'Autotask',
+      },
+      ctx,
+    );
+
+    expect(result).toBe(issue);
+    expect(issue.OrganizationID).toBe('ORG-123');
+    expect(issue.FirstResponseDueAt).toBe(firstDue);
+    expect(issue.ResolutionDueAt).toBe(resDue);
+    expect(issue.FirstRespondedAt).toBeNull();
+    expect(issue.ExternalSyncKey).toBe('T20261214.0001');
+    expect(issue.ExternalSyncProvider).toBe('Autotask');
+  });
+
+  it('idempotently records FirstRespondedAt only once', async () => {
+    const issue = makeFakeIssue();
+    const first = new Date('2026-12-14T03:30:00Z');
+    const second = new Date('2026-12-14T03:45:00Z');
+
+    expect(await new IssueService().RecordFirstResponse(issue as never, first)).toBe(true);
+    expect(issue.FirstRespondedAt).toBe(first);
+    expect(issue.Save).toHaveBeenCalledOnce();
+
+    expect(await new IssueService().RecordFirstResponse(issue as never, second)).toBe(true);
+    expect(issue.FirstRespondedAt).toBe(first);
+    expect(issue.Save).toHaveBeenCalledOnce();
+  });
+
+  it('evaluates Met, Pending, Breached, and NotConfigured SLA states deterministically', () => {
+    const now = new Date('2026-12-14T12:00:00Z');
+
+    expect(
+      EvaluateIssueSlaStatus(
+        { FirstResponseDueAt: null, FirstRespondedAt: null, ResolutionDueAt: null, ResolvedAt: null },
+        now,
+      ),
+    ).toEqual({
+      FirstResponseStatus: 'NotConfigured',
+      ResolutionStatus: 'NotConfigured',
+      IsAnyBreached: false,
+    });
+
+    expect(
+      EvaluateIssueSlaStatus(
+        {
+          FirstResponseDueAt: new Date('2026-12-14T11:00:00Z'),
+          FirstRespondedAt: new Date('2026-12-14T10:45:00Z'),
+          ResolutionDueAt: new Date('2026-12-14T16:00:00Z'),
+          ResolvedAt: null,
+        },
+        now,
+      ),
+    ).toEqual({
+      FirstResponseStatus: 'Met',
+      ResolutionStatus: 'Pending',
+      IsAnyBreached: false,
+    });
+
+    expect(
+      EvaluateIssueSlaStatus(
+        {
+          FirstResponseDueAt: new Date('2026-12-14T11:00:00Z'),
+          FirstRespondedAt: null,
+          ResolutionDueAt: new Date('2026-12-14T13:00:00Z'),
+          ResolvedAt: new Date('2026-12-14T13:15:00Z'),
+        },
+        now,
+      ),
+    ).toEqual({
+      FirstResponseStatus: 'Breached',
+      ResolutionStatus: 'Breached',
+      IsAnyBreached: true,
+    });
   });
 });

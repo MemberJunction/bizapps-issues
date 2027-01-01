@@ -8,7 +8,10 @@ const ISSUE_LIST_CSS = `
     background: var(--mj-bg-surface-card, #141f36);
     border: 1px solid var(--mj-border-default, #223254);
     border-radius: var(--mj-radius-lg, 12px);
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
 }
 
 .mji-table {
@@ -27,6 +30,7 @@ const ISSUE_LIST_CSS = `
     letter-spacing: 0.04em;
     border-bottom: 1px solid var(--mj-border-default, #223254);
     background: var(--mj-bg-surface, #111a2e);
+    white-space: nowrap;
 }
 
 .mji-table td {
@@ -45,6 +49,7 @@ const ISSUE_LIST_CSS = `
     font-family: 'JetBrains Mono', monospace;
     font-weight: 700;
     color: var(--mj-brand-primary, #38bdf8);
+    white-space: nowrap;
 }
 
 .mji-title-cell {
@@ -81,6 +86,17 @@ const ISSUE_LIST_CSS = `
     text-align: center;
     color: var(--mj-text-muted, #64748b);
     font-style: italic;
+}
+
+@media (max-width: 768px) {
+    .mji-table {
+        min-width: 760px;
+    }
+
+    .mji-table th,
+    .mji-table td {
+        padding: var(--mj-space-2-5) var(--mj-space-3);
+    }
 }
 `;
 

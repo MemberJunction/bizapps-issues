@@ -1,5 +1,11 @@
 # @mj-biz-apps/issues-actions
 
+## 7.2.0
+
+### Minor Changes
+
+- afbb410: Add V202612292326__v7.2.x__Metadata_Sync metadata sync migration for next.
+
 ## 7.1.0
 
 No changes in this release.

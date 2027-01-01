@@ -1,6 +1,18 @@
-import { BaseEntity, EntitySaveOptions, LogError, RunView, UserInfo } from '@memberjunction/core';
+import { BaseEntity, BaseEntityEvent, EntitySaveOptions, LogError, RunView, UserInfo } from '@memberjunction/core';
 import { EscapeSQLString, RegisterClass, UUIDsEqual } from '@memberjunction/global';
 import { mjBizAppsIssuesIssueCommentEntity } from '@mj-biz-apps/issues-entities';
+
+import {
+  ISSUES_APPLICATION_ID,
+  ISSUES_NOTIFICATION_ENTITY_NAME,
+  ISSUE_NOTIFICATION_TYPES,
+  dedupeUserIds,
+  formatIssueLabel,
+  resolveAssigneeUserIDs,
+  resolveMentionedUserIDs,
+  resolveReporterUserID,
+  sendIssueNotification,
+} from './IssueNotificationHelper.js';
 
 /** People entity (bizapps-common) — resolved at runtime by name; the comment's AuthorPersonID FKs into it. */
 const PEOPLE_ENTITY = 'MJ_BizApps_Common: People';
@@ -8,13 +20,30 @@ const PEOPLE_ENTITY = 'MJ_BizApps_Common: People';
 /** Comment fields whose modification is treated as a content edit (author-only). */
 const CONTENT_FIELDS = ['Body', 'Source', 'IssueID'] as const;
 
+/** Maximum excerpt length included in a comment notification body. */
+const MAX_COMMENT_EXCERPT_CHARS = 240;
+
+interface ParentIssueProjection {
+  ID: string;
+  IssueNumber: string | null;
+  Title: string | null;
+  ReporterPersonID: string | null;
+  ReporterEmail: string | null;
+  AssigneeEntityID: string | null;
+  AssigneeRecordID: string | null;
+  AssigneeEntity: string | null;
+}
+
+interface PendingCommentNotificationContext {
+  authorUserId: string | null;
+  authorDisplayName: string | null;
+}
+
 /**
  * Server-side subclass of {@link mjBizAppsIssuesIssueCommentEntity}.
  *
- * Owns the SERVER-ONLY authorship guarantees that must hold on EVERY save path
- * (UI, API, automation) — the client-shared entity accepts whatever the caller
- * sets, so without this class any user could create comments as someone else or
- * edit other people's comments:
+ * Owns the SERVER-ONLY authorship guarantees and Unified Inbox notification dispatch
+ * that must hold on EVERY save path (UI, API, automation):
  *
  *   1. **Author stamping (insert)** — AuthorPersonID / AuthorEmail are derived
  *      from `this.ContextCurrentUser`, overriding any client-supplied values.
@@ -25,18 +54,37 @@ const CONTENT_FIELDS = ['Body', 'Source', 'IssueID'] as const;
  *   2. **Author immutability + author-only edits (update)** — AuthorPersonID /
  *      AuthorEmail can never change after insert, and content edits (Body,
  *      Source, IssueID) are rejected unless the context user IS the author.
+ *   3. **Unified Inbox notifications (post-save on insert)** — dispatches
+ *      `Issues: Comment & Mention` via `NotificationEngine` to the parent issue's
+ *      Reporter, Assignee user(s)/role holders, and any `@mentioned` MJ users
+ *      (deduplicated, excluding the comment author).
  *
  * Registered at priority 2 so this server subclass wins over the priority-1
  * client-shared entity (same as IssueEntityServer).
  */
 @RegisterClass(BaseEntity, 'MJ_BizApps_Issues: Issue Comments', 2)
 export class IssueCommentEntityServer extends mjBizAppsIssuesIssueCommentEntity {
+  private _notificationHandlerRegistered = false;
+  private _pendingNotificationContext: PendingCommentNotificationContext | null = null;
+
   public override async Save(options?: EntitySaveOptions): Promise<boolean> {
-    if (!this.IsSaved) {
+    const isNew = !this.IsSaved;
+    this.ensureNotificationHandler();
+
+    if (isNew) {
       await this.stampAuthorFromContextUser();
+      this._pendingNotificationContext = {
+        authorUserId: this.ContextCurrentUser?.ID ?? null,
+        authorDisplayName:
+          this.ContextCurrentUser?.Name?.trim() ||
+          this.ContextCurrentUser?.Email?.trim() ||
+          null,
+      };
     } else {
       await this.enforceAuthorOnlyEdits();
+      this._pendingNotificationContext = null;
     }
+
     return super.Save(options);
   }
 
@@ -101,6 +149,153 @@ export class IssueCommentEntityServer extends mjBizAppsIssuesIssueCommentEntity 
     const authorEmail = this.AuthorEmail?.trim().toLowerCase() ?? '';
     const userEmail = user.Email?.trim().toLowerCase() ?? '';
     return authorEmail.length > 0 && userEmail.length > 0 && authorEmail === userEmail;
+  }
+
+  // ------------------------------------------------------------------
+  // 3. Post-save Unified Inbox notifications (Comment & Mention)
+  // ------------------------------------------------------------------
+
+  private ensureNotificationHandler(): void {
+    if (this._notificationHandlerRegistered || typeof this.RegisterEventHandler !== 'function') {
+      return;
+    }
+    this._notificationHandlerRegistered = true;
+
+    this.RegisterEventHandler((event: BaseEntityEvent) => {
+      if (event.type !== 'save') {
+        return;
+      }
+      const ctx = this._pendingNotificationContext;
+      this._pendingNotificationContext = null;
+      if (!ctx) {
+        return;
+      }
+      this.dispatchCommentNotifications(ctx).catch((err: Error) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        LogError(
+          `IssueCommentEntityServer: failed dispatching comment notifications for comment ${this.ID}: ${msg}`,
+        );
+      });
+    });
+  }
+
+  private async dispatchCommentNotifications(
+    ctx: PendingCommentNotificationContext,
+  ): Promise<void> {
+    const contextUser = this.ContextCurrentUser;
+    if (!contextUser || !this.IssueID) {
+      return;
+    }
+
+    const provider = this.RunViewProviderToUse;
+    const issue = await this.loadParentIssue(this.IssueID, contextUser);
+    if (!issue) {
+      return;
+    }
+
+    const [reporterUserId, assigneeUserIDs, mentionedUserIDs] = await Promise.all([
+      resolveReporterUserID(issue.ReporterPersonID, issue.ReporterEmail, contextUser, provider),
+      resolveAssigneeUserIDs(
+        issue.AssigneeEntityID,
+        issue.AssigneeRecordID,
+        contextUser,
+        provider,
+        issue.AssigneeEntity,
+      ),
+      resolveMentionedUserIDs(this.Body, contextUser, provider),
+    ]);
+
+    // Merge Reporter + Assignee(s) + @mentioned users into a single deduplicated set, excluding author.
+    const recipients = dedupeUserIds(
+      [reporterUserId, ...assigneeUserIDs, ...mentionedUserIDs],
+      ctx.authorUserId,
+    );
+    if (recipients.length === 0) {
+      return;
+    }
+
+    const mentionedSet = new Set(mentionedUserIDs.map((id) => id.toLowerCase()));
+    const issueLabel = formatIssueLabel(issue.IssueNumber, issue.Title);
+    const excerpt = this.buildExcerpt(this.Body);
+    const authorPrefix = ctx.authorDisplayName ? `${ctx.authorDisplayName}: ` : '';
+
+    for (const userId of recipients) {
+      const isMentioned = mentionedSet.has(userId.toLowerCase());
+      const title = isMentioned
+        ? `Mentioned on ${issueLabel}`
+        : `New Comment on ${issueLabel}`;
+      const message = excerpt
+        ? `${authorPrefix}${excerpt}`
+        : `${ctx.authorDisplayName ?? 'Someone'} commented on ${issueLabel}.`;
+
+      await sendIssueNotification(
+        {
+          userId,
+          typeNameOrId: ISSUE_NOTIFICATION_TYPES.COMMENT_AND_MENTION.Name,
+          title,
+          message,
+          priority: 'Normal',
+          needsAction: false,
+          resourceEntityName: ISSUES_NOTIFICATION_ENTITY_NAME,
+          resourceRecordId: this.IssueID,
+          sourceApplicationId: ISSUES_APPLICATION_ID,
+          resourceConfiguration: JSON.stringify({
+            issueId: this.IssueID,
+            commentId: this.ID,
+            issueNumber: issue.IssueNumber ?? null,
+            entityName: ISSUES_NOTIFICATION_ENTITY_NAME,
+            mentioned: isMentioned,
+          }),
+        },
+        contextUser,
+      );
+    }
+  }
+
+  private async loadParentIssue(
+    issueId: string,
+    contextUser: UserInfo,
+  ): Promise<ParentIssueProjection | null> {
+    try {
+      const rv = new RunView(this.RunViewProviderToUse);
+      const result = await rv.RunView<ParentIssueProjection>(
+        {
+          EntityName: ISSUES_NOTIFICATION_ENTITY_NAME,
+          ExtraFilter: `ID='${EscapeSQLString(issueId)}'`,
+          Fields: [
+            'ID',
+            'IssueNumber',
+            'Title',
+            'ReporterPersonID',
+            'ReporterEmail',
+            'AssigneeEntityID',
+            'AssigneeRecordID',
+            'AssigneeEntity',
+          ],
+          ResultType: 'simple',
+        },
+        contextUser,
+      );
+      if (!result.Success) {
+        LogError(
+          `IssueCommentEntityServer.loadParentIssue: RunView failed for issue ${issueId}: ${result.ErrorMessage ?? 'unknown error'}`,
+        );
+        return null;
+      }
+      return result.Results?.[0] ?? null;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      LogError(`IssueCommentEntityServer.loadParentIssue: error for issue ${issueId}: ${msg}`);
+      return null;
+    }
+  }
+
+  private buildExcerpt(body: string | null | undefined): string {
+    const normalized = (body ?? '').replace(/\s+/g, ' ').trim();
+    if (normalized.length <= MAX_COMMENT_EXCERPT_CHARS) {
+      return normalized;
+    }
+    return `${normalized.slice(0, MAX_COMMENT_EXCERPT_CHARS - 1).trimEnd()}…`;
   }
 
   // ------------------------------------------------------------------

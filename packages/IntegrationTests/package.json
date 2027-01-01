@@ -15,7 +15,7 @@
     "@memberjunction/global": "^6.3.0-edge.4",
     "@memberjunction/testing-integration": "^6.3.0-edge.4",
     "@mj-biz-apps/common-entities": ">=7.0.0 <8.0.0",
-    "@mj-biz-apps/issues-entities": "7.1.0"
+    "@mj-biz-apps/issues-entities": "7.2.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

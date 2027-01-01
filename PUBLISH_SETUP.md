@@ -43,7 +43,7 @@ feature PR ──▶ next ──backport label──▶ lts/6.1 ──(version.y
 > the door checks required and the branch up to date. The App is a `pull_request`-mode bypass
 > actor. `main` (`protect-main`): the `rr:` checks and `build` required, **one approval** with
 > dismiss-stale-reviews. `lts/*` (`protect-lts`): PR required, **one approval**, code-owner
-> review, the `lines:` checks, the door checks and `build`, with App `pull_request`-mode bypass
+> review, the `lines:` checks, the door checks and `build` (branch up to date), with App `pull_request`-mode bypass
 > for the back-merge and an older line's release PR.
 
 ## npm authentication — OIDC (no NPM_TOKEN secret)
