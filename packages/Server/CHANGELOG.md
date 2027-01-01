@@ -1,5 +1,30 @@
 # @mj-biz-apps/issues-server
 
+## 7.2.0
+
+### Minor Changes
+
+- 9225bf8: Add additive `OrganizationID`, `IssueType.ExtensionEntity` (plus `Issue` `SubtypeSelector`), SLA deadline/response timestamps (`FirstResponseDueAt`, `ResolutionDueAt`, `FirstRespondedAt`), optional `ExternalSyncKey`/`ExternalSyncProvider` columns, dual-DB SQL Server + PostgreSQL migrations, and `IssueService` SLA helpers.
+- 741a286: Complete PostgreSQL migration parity for `vwIssueComments` (`Issue` projection), `vwIssuesGenerated` / `vwIssues` (`Organization` projection and EntityField), and align the `Issue Comments.Issue` EntityField ID with the SQL Server migration.
+- f628794: Add MemberJunction Unified Inbox notification support for BizApps Issues:
+  - Seed 4 `MJ: User Notification Types` metadata records (`Issues: Issue Assigned`, `Issues: SLA Breaching / Breached`, `Issues: Comment & Mention`, `Issues: Status Changed`) in `metadata/notification-types/` and register `"notification-types"` in `metadata/.mj-sync.json` `directoryOrder`.
+  - Wire server-side `NotificationEngine` dispatch and `ActionCompletedAt` auto-completion hooks in `IssueEntityServer` (assignment with High runtime priority for Critical/High issues, reassignment completion stamping, status resolution/closure completion stamping across assignment + SLA alerts, and reopen Normal priority notifications) and `IssueCommentEntityServer` (deduplicated comment & `@mention` notifications).
+  - Add idempotent server-side `IssueSlaNotifier` for `Issues: SLA Breaching / Breached` alerts to assignees and queue leads, and document all notification contracts in `docs/NOTIFICATIONS.md`.
+- 771e919: Add BizApps Issues Record Digest source providers (`issues.org.recent`, `issues.person.recent`) with declarative `MJ: Record Digest Type Sources` metadata, RLS/FLS enforcement, cutoff-aware SLA status computation, escalation telemetry, and startup-order-independent registry wiring.
+
+### Patch Changes
+
+- Updated dependencies [0c7bb92]
+- Updated dependencies [d5acbde]
+- Updated dependencies [9225bf8]
+- Updated dependencies [741a286]
+- Updated dependencies [afbb410]
+- Updated dependencies [f628794]
+  - @mj-biz-apps/issues-entities@7.2.0
+  - @mj-biz-apps/issues-core@7.2.0
+  - @mj-biz-apps/issues-core-entities-server@7.2.0
+  - @mj-biz-apps/issues-actions@7.2.0
+
 ## 7.1.0
 
 ### Minor Changes

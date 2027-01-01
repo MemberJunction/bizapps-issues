@@ -1,5 +1,20 @@
 # @mj-biz-apps/issues-core
 
+## 7.2.0
+
+### Minor Changes
+
+- 9225bf8: Add additive `OrganizationID`, `IssueType.ExtensionEntity` (plus `Issue` `SubtypeSelector`), SLA deadline/response timestamps (`FirstResponseDueAt`, `ResolutionDueAt`, `FirstRespondedAt`), optional `ExternalSyncKey`/`ExternalSyncProvider` columns, dual-DB SQL Server + PostgreSQL migrations, and `IssueService` SLA helpers.
+- 741a286: Complete PostgreSQL migration parity for `vwIssueComments` (`Issue` projection), `vwIssuesGenerated` / `vwIssues` (`Organization` projection and EntityField), and align the `Issue Comments.Issue` EntityField ID with the SQL Server migration.
+
+### Patch Changes
+
+- Updated dependencies [0c7bb92]
+- Updated dependencies [d5acbde]
+- Updated dependencies [9225bf8]
+- Updated dependencies [741a286]
+  - @mj-biz-apps/issues-entities@7.2.0
+
 ## 7.1.0
 
 ### Patch Changes

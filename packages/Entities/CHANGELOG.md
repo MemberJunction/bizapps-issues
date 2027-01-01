@@ -1,5 +1,14 @@
 # @mj-biz-apps/issues-entities
 
+## 7.2.0
+
+### Minor Changes
+
+- 0c7bb92: Add four Layer 2 built-in `MJ: User Views` for Issues (Triage & Lifecycle Kanban Board, Triage & SLA Command Console, Backlog Matrix by Type & Status, and Intake & Severity Trend) with paired `UI`-role `MJ: Resource Permissions`, sync ordering, and `docs/BUILT_IN_VIEWS.md`.
+- d5acbde: Omit empty `WhereClause` on filtered built-in User Views so `UserViewEntityExtended.Save()`-generated `WhereClause` values remain idempotent across `mj sync push` replays.
+- 9225bf8: Add additive `OrganizationID`, `IssueType.ExtensionEntity` (plus `Issue` `SubtypeSelector`), SLA deadline/response timestamps (`FirstResponseDueAt`, `ResolutionDueAt`, `FirstRespondedAt`), optional `ExternalSyncKey`/`ExternalSyncProvider` columns, dual-DB SQL Server + PostgreSQL migrations, and `IssueService` SLA helpers.
+- 741a286: Complete PostgreSQL migration parity for `vwIssueComments` (`Issue` projection), `vwIssuesGenerated` / `vwIssues` (`Organization` projection and EntityField), and align the `Issue Comments.Issue` EntityField ID with the SQL Server migration.
+
 ## 7.1.0
 
 ### Minor Changes
