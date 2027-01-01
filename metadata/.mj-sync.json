@@ -19,7 +19,8 @@
     "row-level-security-filters",
     "user-views",
     "resource-permissions",
-    "record-digest-type-sources"
+    "record-digest-type-sources",
+    "notification-types"
   ],
   "sqlLogging": {
     "enabled": true,

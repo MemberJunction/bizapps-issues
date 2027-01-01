@@ -1,0 +1,82 @@
+[
+  {
+    "fields": {
+      "Name": "Issues: Issue Assigned",
+      "Description": "Notifies the newly assigned user or role holders when an issue is assigned or reassigned to them. Elevated to High priority at runtime for Critical or High priority/severity issues.",
+      "DefaultInApp": true,
+      "DefaultEmail": true,
+      "DefaultSMS": false,
+      "AllowUserPreference": true,
+      "Icon": "fa-circle-exclamation",
+      "Color": "#7B1FA2",
+      "AutoExpireDays": 30,
+      "Priority": 10,
+      "DefaultPriority": "Normal",
+      "DefaultNeedsAction": true,
+      "WrapInBrandKit": true
+    },
+    "primaryKey": {
+      "ID": "4B6E1D90-3A74-4F2C-9E51-82C4A01F6B11"
+    }
+  },
+  {
+    "fields": {
+      "Name": "Issues: SLA Breaching / Breached",
+      "Description": "Alerts the issue assignee and queue leads when a first-response or resolution SLA target is approaching breach or has breached.",
+      "DefaultInApp": true,
+      "DefaultEmail": true,
+      "DefaultSMS": false,
+      "AllowUserPreference": true,
+      "Icon": "fa-stopwatch",
+      "Color": "#C62828",
+      "AutoExpireDays": 30,
+      "Priority": 5,
+      "DefaultPriority": "High",
+      "DefaultNeedsAction": true,
+      "WrapInBrandKit": true
+    },
+    "primaryKey": {
+      "ID": "7C92E4A1-6D18-4B3F-A742-95E8D12C7A22"
+    }
+  },
+  {
+    "fields": {
+      "Name": "Issues: Comment & Mention",
+      "Description": "Notifies the issue reporter, assignee, and any @mentioned users when a new comment is posted on an issue.",
+      "DefaultInApp": true,
+      "DefaultEmail": false,
+      "DefaultSMS": false,
+      "AllowUserPreference": true,
+      "Icon": "fa-comment",
+      "Color": "#264FAF",
+      "AutoExpireDays": 30,
+      "Priority": 10,
+      "DefaultPriority": "Normal",
+      "DefaultNeedsAction": false,
+      "WrapInBrandKit": true
+    },
+    "primaryKey": {
+      "ID": "2D4F8B63-9E25-4C1A-8B64-31A7F54E9C33"
+    }
+  },
+  {
+    "fields": {
+      "Name": "Issues: Status Changed",
+      "Description": "Notifies the reporter (and assignee when reopened) when an issue transitions into a Resolved or Closed state or is reopened from Resolved or Closed.",
+      "DefaultInApp": true,
+      "DefaultEmail": false,
+      "DefaultSMS": false,
+      "AllowUserPreference": true,
+      "Icon": "fa-circle-check",
+      "Color": "#2E7D32",
+      "AutoExpireDays": 30,
+      "Priority": 20,
+      "DefaultPriority": "Low",
+      "DefaultNeedsAction": false,
+      "WrapInBrandKit": true
+    },
+    "primaryKey": {
+      "ID": "9E1A5C74-2B86-4D9E-B375-64F2C83A1D44"
+    }
+  }
+]
