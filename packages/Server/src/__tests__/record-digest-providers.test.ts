@@ -60,8 +60,9 @@ function makeMockUser(id = 'U1000000-0000-4000-8000-000000000001'): UserInfo {
 
 /**
  * Faithful EntityInfo fixture implementing the exact FLS hooks consumed by
- * `@memberjunction/core`'s `ProjectEntityValuesForUser` (`FieldLevelSecurityApplies`
- * + `GetDeniedReadFields`).
+ * `@memberjunction/core`'s `ProjectEntityValuesForUser` across both 6.3.0-edge.4
+ * (`FieldLevelSecurityApplies` + `GetDeniedReadFields`) and MJ `next`
+ * (`EffectiveReadFieldSecurityApplies` + `GetEffectiveDeniedReadFields`).
  */
 function makeMockEntity(
     name: string,
@@ -74,7 +75,11 @@ function makeMockEntity(
         Name: name,
         Fields: [],
         FieldLevelSecurityApplies: deniedSet.size > 0,
-        GetDeniedReadFields: () => deniedSet,
+        EffectiveReadFieldSecurityApplies: deniedSet.size > 0,
+        GetDeniedReadFields: (_user?: UserInfo) => deniedSet,
+        GetEffectiveDeniedReadFields(this: { GetDeniedReadFields: (user: UserInfo) => Set<string> }, user: UserInfo) {
+            return this.GetDeniedReadFields(user);
+        },
         GetUserPermisions: () => ({ CanRead: canRead, CanCreate: false, CanUpdate: false, CanDelete: false }),
     };
     return stub as unknown as EntityInfo;
