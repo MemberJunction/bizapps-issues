@@ -52,6 +52,24 @@ export function LoadBizAppsIssuesServer(): void {
 }
 
 export {
+  ISSUES_APPLICATION_ID,
+  ISSUES_NOTIFICATION_ENTITY_NAME,
+  ISSUE_NOTIFICATION_TYPES,
+  DEFAULT_SLA_WARNING_WINDOW_MS,
+  IssueSlaNotifier,
+  evaluateIssueSlaAlerts,
+  stampNotificationsActionCompleted,
+  type IssueSlaAlertStage,
+  type IssueSlaBreachCandidate,
+  type IssueSlaMilestone,
+  type IssueSlaRecord,
+  type IssueSlaSweepOptions,
+  type IssueSlaSweepResult,
+  type NotificationPriorityLevel,
+  type StampActionCompletedOptions,
+} from '@mj-biz-apps/issues-core-entities-server';
+
+export {
   ISSUES_DIGEST_OWNER_APP,
   ISSUES_DIGEST_TYPE_IDS,
   ISSUES_DIGEST_PROVIDER_KEYS,
